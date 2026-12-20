@@ -14,6 +14,8 @@
 - Okosabb gépi helyezkedés: védővonal, emberfogás, támogató futások, mélységi indulások
 - Generált hangok: közönség, sípszó, rúgás (M: némítás)
 - Stadion: kétszintes lelátók tetővel, kb. 13 000 animált néző (gólnál ugrálnak), vendégszektor, LED-reklámtáblák, eredményjelző kivetítők, villanyfények, vakuvillanások, esti égbolt, kopott gyep
+- Hangulat: meccs előtti kamerafelvezetés, fénycsóvák, filmes színkezelés, zászlók, molinók, fáklyák és füst, konfetti gólnál, játékvezető és partjelzők, fotósok, alagút
+- Grafikai beállítás: alacsony, közepes, magas
 - Kommentár-feliratok, gólünneplés, visszajátszás
 
 ## Irányítás (gépen)

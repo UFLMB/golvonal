@@ -49,7 +49,7 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 <div id="btns"><div id="b6">CSEL</div><div id="b3">MÉLYSÉGI</div><div id="b4">ÍVELÉS</div><div id="b5">SPRINT</div><div id="b1">PASSZ</div><div id="b2">LÖVÉS</div></div>
 <div class="ov" id="menu"><h1>GÓLVONAL</h1>
 <div class="row"><label>Csapatod<select id="sh"></select></label><label>Ellenfél<select id="sa"></select></label></div>
-<div class="row"><label>Felállás<select id="sf"></select></label><label>Nehézség<select id="sd"></select></label><label>Meccshossz<select id="sl"><option value="240">4 perc</option><option value="360">6 perc</option><option value="600">10 perc</option></select></label></div>
+<div class="row"><label>Felállás<select id="sf"></select></label><label>Nehézség<select id="sd"></select></label><label>Meccshossz<select id="sl"><option value="240">4 perc</option><option value="360">6 perc</option><option value="600">10 perc</option></select></label><label>Grafika<select id="sq"><option value="low">Alacsony</option><option value="med">Közepes</option><option value="high">Magas</option></select></label></div>
 <p>Nincs scripting: a gép a nehézségtől függően csak gyorsabban és okosabban dönt, a csapatok ugyanazok szerint a szabályok és értékek szerint játszanak, és a meccs alatt semmi sem változik.</p>
 <p>Gépen: WASD mozgás · Shift sprint · E passz/szerelés · Space lövés (nyomva tartva erősebb)/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben nyomva: finesse) · Q váltás · Esc/P szünet, cserék, felállás · M hang</p>
 <button id="go">Kezdés</button></div>
@@ -88,7 +88,7 @@ for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').inse
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e18);scene.fog=new THREE.Fog(0x10141f,170,340);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
 document.body.prepend(ren.domElement);
 const cam=new THREE.PerspectiveCamera(45,1,0.5,500);
 function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
@@ -100,7 +100,7 @@ const Mt=c=>new THREE.MeshLambertMaterial({color:c}),Mb=c=>new THREE.MeshBasicMa
 
 // Pálya
 const S=14,MG=6,cv=document.createElement('canvas');cv.width=(W+2*MG)*S;cv.height=(H+2*MG)*S;const c=cv.getContext('2d');
-for(let i=0;i*5.25*S<cv.width;i++){c.fillStyle=i%2?'#357a31':'#3e8a38';c.fillRect(i*5.25*S,0,5.25*S+1,cv.height)}
+for(let i=0;i*5.25*S<cv.width;i++){c.fillStyle=i%2?'#2f7a2a':'#38892f';c.fillRect(i*5.25*S,0,5.25*S+1,cv.height)}
 for(let j=1;j*6*S<cv.height;j+=2){c.fillStyle='rgba(255,255,255,0.035)';c.fillRect(0,j*6*S,cv.width,6*S)}
 for(let i=0;i<90000;i++){c.fillStyle=Math.random()<0.5?'rgba(0,40,0,0.18)':'rgba(170,220,120,0.12)';c.fillRect(Math.random()*cv.width,Math.random()*cv.height,2,2+Math.random()*3)}
 const px=x=>(x+HW+MG)*S,pz=z=>(z+HH+MG)*S;
@@ -116,7 +116,7 @@ for(const sd of[-1,1]){const gx=sd*HW;
  c.beginPath();const a=Math.acos(5.5/9.15);if(sd>0)c.arc(px(gx-11),pz(0),9.15*S,Math.PI-a,Math.PI+a);else c.arc(px(gx+11),pz(0),9.15*S,-a,a);c.stroke();}
 c.beginPath();c.arc(px(0),pz(0),0.3*S,0,7);c.fill();
 const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
-const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshLambertMaterial({map:tex}));
+const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshPhongMaterial({map:tex,shininess:8,specular:0x1c2a1c}));
 pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),Mt(0x2c5a2a));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;scene.add(ground);
 
@@ -146,16 +146,18 @@ const leds=[];
 function board(len,h,par,x,y,z,ry){const t=new THREE.CanvasTexture(ledC);t.wrapS=THREE.RepeatWrapping;t.repeat.x=len/(32*h);leds.push(t);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;par.add(m);
  const bk=new THREE.Mesh(new THREE.BoxGeometry(len,h,0.15),wallM);bk.position.set(x,y,z);bk.rotation.y=ry||0;bk.translateZ(-0.09);par.add(bk)}
 board(W+10,0.9,scene,0,0.45,-(HH+4),0);board(W+10,0.9,scene,0,0.45,HH+4,Math.PI);board(H,0.9,scene,HW+4,0.45,0,-Math.PI/2);board(H,0.9,scene,-(HW+4),0.45,0,Math.PI/2);
-const fanGeo=new THREE.BoxGeometry(0.44,0.95,0.32);fanGeo.translate(0,0.47,0);
-const fans=[...Array(6)].map(()=>({m:[],c:[]})),flashPts=[],NEU=[0xd8d8d8,0x2b2b2b,0xc9a26a,0x7a3b2e,0x3b5f8a,0xe8e0c8,0x556b2f];
+const fanGeo=new THREE.BoxGeometry(0.44,0.85,0.3);fanGeo.translate(0,0.42,0);const headGeo=new THREE.SphereGeometry(0.15,6,4);headGeo.translate(0,1.0,0);
+const fans=[...Array(6)].map(()=>({m:[],c:[]})),flashPts=[],teamPts=[[],[]],banners=[],photoPts=[],NEU=[0xd8d8d8,0x2b2b2b,0xc9a26a,0x7a3b2e,0x3b5f8a,0xe8e0c8,0x556b2f];
 const _q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 SIDES.forEach((sd,si)=>{const g=new THREE.Group();g.position.set(sd.o[0],0,sd.o[1]);g.rotation.y=sd.ry;scene.add(g);const L=sd.len;
  TIERS.forEach((tr,ti)=>{const D=tr.rows*tr.dep,Hh=tr.rows*tr.rise,al=Math.atan2(Hh,D),st=new THREE.CanvasTexture(seatC);st.wrapS=st.wrapT=THREE.RepeatWrapping;st.repeat.set(L/3,tr.rows/4);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(L,Math.hypot(D,Hh)),new THREE.MeshLambertMaterial({map:st}));pl.position.set(0,tr.y0+Hh/2,-(tr.d0+D/2));pl.rotation.x=-(Math.PI/2-al);g.add(pl);
-  const fw=new THREE.Mesh(new THREE.BoxGeometry(L,ti?1.4:1.1,0.4),concM);fw.position.set(0,ti?tr.y0-0.4:0.55,-(tr.d0-0.2));g.add(fw);
-  for(let r=0;r<tr.rows;r++)for(let x=-L/2+0.5;x<L/2-0.5;x+=0.8){if(Math.random()<0.15)continue;const d=tr.d0+r*tr.dep+tr.dep*0.55,y=tr.y0+r*tr.rise,[X,Z]=sd.f(x+rnd(-0.12,0.12),d);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(L,Math.hypot(D,Hh)),new THREE.MeshLambertMaterial({map:st}));pl.position.set(0,tr.y0+Hh/2,-(tr.d0+D/2));pl.rotation.x=-(Math.PI/2-al);g.add(pl);for(let x=-L/2;x<L/2;x+=12){const a=new THREE.Mesh(new THREE.PlaneGeometry(1.1,Math.hypot(D,Hh)),concM);a.position.set(x+0.6,tr.y0+Hh/2,-(tr.d0+D/2));a.rotation.x=pl.rotation.x;a.translateZ(0.05);g.add(a)}
+  const fw=new THREE.Mesh(new THREE.BoxGeometry(L,ti?1.4:1.1,0.4),concM);fw.position.set(0,ti?tr.y0-0.4:0.55,-(tr.d0-0.2));g.add(fw);const rl=new THREE.Mesh(new THREE.BoxGeometry(L,0.05,0.05),Mt(0x9aa0aa));rl.position.set(0,fw.position.y+(ti?0.7:0.55)+0.45,-(tr.d0-0.2));g.add(rl);
+  for(let r=0;r<tr.rows;r++)for(let x=-L/2+0.5;x<L/2-0.5;x+=0.8){if(Math.random()<0.15||((x+L/2)%12)<1.2)continue;const d=tr.d0+r*tr.dep+tr.dep*0.55,y=tr.y0+r*tr.rise,[X,Z]=sd.f(x+rnd(-0.12,0.12),d);
    let k=Math.random()<0.55?0:Math.random()<0.9?2:1;if(si===1&&ti===1&&x>-12)k=Math.random()<0.85?1:2;
-   const sc=rnd(0.85,1.1),f=fans[k*2+(Math.random()<0.5?0:1)];_q.setFromEuler(_e.set(0,sd.ry+rnd(-0.3,0.3),0));f.m.push(new THREE.Matrix4().compose(_v.set(X,y,Z),_q,_s.set(sc,sc*rnd(0.9,1.1),sc)));f.c.push(k===2?pick(NEU):k);if(Math.random()<0.03)flashPts.push([X,y+1.2,Z])}});
+   const sc=rnd(0.85,1.1),f=fans[k*2+(Math.random()<0.5?0:1)];_q.setFromEuler(_e.set(0,sd.ry+rnd(-0.3,0.3),0));f.m.push(new THREE.Matrix4().compose(_v.set(X,y,Z),_q,_s.set(sc,sc*rnd(0.9,1.1),sc)));f.c.push(k===2?pick(NEU):k);if(Math.random()<0.03)flashPts.push([X,y+1.2,Z]);if(k<2&&Math.random()<0.02)teamPts[k].push([X,y+1.2,Z,sd.ry])}});
+ if(si===1||si===2){const k=si===2?0:1,tr=TIERS[k],D=tr.rows*tr.dep,Hh=tr.rows*tr.rise,cv2=document.createElement('canvas');cv2.width=1024;cv2.height=200;const tt=new THREE.CanvasTexture(cv2),bn=new THREE.Mesh(new THREE.PlaneGeometry(30,6),new THREE.MeshBasicMaterial({map:tt}));
+  bn.position.set(k?14:0,tr.y0+Hh*0.5,-(tr.d0+D*0.5));bn.rotation.x=-(Math.PI/2-Math.atan2(Hh,D));bn.translateZ(1.2);g.add(bn);banners[k]={cv:cv2,tt}}
  board(L,1.3,g,0,8.6,-22.7,0);
  const cf=new THREE.Mesh(new THREE.BoxGeometry(L,0.5,2.4),concM);cf.position.set(0,7.6,-21.8);g.add(cf);
  const bw=new THREE.Mesh(new THREE.BoxGeometry(L+4,30,1),wallM);bw.position.set(0,15,-36.5);g.add(bw);
@@ -163,8 +165,12 @@ SIDES.forEach((sd,si)=>{const g=new THREE.Group();g.position.set(sd.o[0],0,sd.o[
  const sp=new THREE.Mesh(new THREE.BoxGeometry(L+6,0.3,0.4),stripM);sp.position.set(0,26.4,-18.2);g.add(sp);
  for(let x=-L/2+6;x<L/2;x+=12)glow(x,26,-18,5,g);
  for(let x=-L/2+10;x<L/2;x+=25){const c2=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.4,28,8),wallM);c2.position.set(x,14,-35.5);g.add(c2)}});
-const fanMeshes=fans.map(f=>{const im=new THREE.InstancedMesh(fanGeo,new THREE.MeshLambertMaterial(),f.m.length);f.m.forEach((m,i)=>im.setMatrixAt(i,m));scene.add(im);return im});
-function recolorCrowd(){const col=new THREE.Color();fanMeshes.forEach((im,i)=>{fans[i].c.forEach((c,j)=>{col.setHex(c===0?(Math.random()<0.7?kits[0].c:kits[0].sh):c===1?(Math.random()<0.7?kits[1].c:kits[1].sh):c);im.setColorAt(j,col)});im.instanceColor.needsUpdate=true})}
+const fanMeshes=fans.map(f=>{for(let i=f.m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[f.m[i],f.m[j]]=[f.m[j],f.m[i]];[f.c[i],f.c[j]]=[f.c[j],f.c[i]]}
+ const im=new THREE.InstancedMesh(fanGeo,new THREE.MeshLambertMaterial(),f.m.length),hm=new THREE.InstancedMesh(headGeo,new THREE.MeshLambertMaterial(),f.m.length),col=new THREE.Color(),SK=[0xe8c09a,0xc68e5f,0x8a5a3a];
+ f.m.forEach((m,i)=>{im.setMatrixAt(i,m);hm.setMatrixAt(i,m);hm.setColorAt(i,col.setHex(SK[i%3]))});im.add(hm);im.userData.n=f.m.length;scene.add(im);return im});
+function recolorCrowd(){const col=new THREE.Color();fanMeshes.forEach((im,i)=>{fans[i].c.forEach((c,j)=>{col.setHex(c===0?(Math.random()<0.7?kits[0].c:kits[0].sh):c===1?(Math.random()<0.7?kits[1].c:kits[1].sh):c);im.setColorAt(j,col)});im.instanceColor.needsUpdate=true});
+ flags.forEach(f=>f.fl.material.color.setHex(Math.random()<0.6?kits[f.k].c:kits[f.k].sh));
+ banners.forEach((b,k)=>{if(!b)return;const g=b.cv.getContext('2d'),K=kits[k];g.fillStyle=hex(K.c);g.fillRect(0,0,1024,200);g.fillStyle=hex(K.num);g.fillRect(0,0,1024,20);g.fillRect(0,180,1024,20);g.font='bold 92px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(K.n.toUpperCase(),512,104);b.tt.needsUpdate=true})}
 for(const sx of[-1,1])for(const sz of[-1,1]){const cb=new THREE.Mesh(new THREE.BoxGeometry(16,24,16),wallM);cb.position.set(sx*(HW+24),12,sz*(HH+24));cb.rotation.y=Math.PI/4;scene.add(cb);glow(sx*(HW+21),32,sz*(HH+19),16)}
 for(const x of[-9,9]){const dg=new THREE.Mesh(new THREE.BoxGeometry(6,1.7,1.4),Mt(0x1a1d24));dg.position.set(x,0.85,-(HH+2.6));scene.add(dg);
  const rf=new THREE.Mesh(new THREE.BoxGeometry(6.2,0.08,1.8),new THREE.MeshLambertMaterial({color:0xbfd8ff,transparent:true,opacity:0.35}));rf.position.set(x,1.75,-(HH+2.4));scene.add(rf)}
@@ -177,12 +183,37 @@ function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${sco
  g.font='bold 44px system-ui';g.fillStyle=hex(kits[0].num);g.fillText(kits[0].s,99,130);g.fillStyle=hex(kits[1].num);g.fillText(kits[1].s,413,130);
  g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(minute()+"'",256,200);sbT.needsUpdate=true}
 const exc=[0,0,0];let flashRate=1.5,sbTimer=0;const flashes=[...Array(24)].map(()=>{const f=glow(0,-60,0,1);f.userData.t=0;return f});
-function stadiumTick(dt,t){fanMeshes.forEach((im,i)=>{const k=i>>1,a=0.025+exc[k]*0.32;im.position.y=Math.max(0,Math.sin(t*(exc[k]>0.2?9:3)+(i&1?Math.PI:0)))*a});
+function stadiumTick(dt,t){fxTick(dt);confTick(dt,t);for(const f of flags){f.g.rotation.y=f.ry+Math.sin(t*1.4+f.ph)*0.5;f.fl.rotation.y=Math.sin(t*5+f.ph)*0.35}
+ if(state==='play'&&Math.abs(ball.pos.x)>HW-25&&Math.random()<dt*3){const sd=Math.sign(ball.pos.x),c=photoPts.filter(p=>p[3]===sd);if(c.length)spawnFlash(pick(c))}
+ fanMeshes.forEach((im,i)=>{const k=i>>1,a=0.025+exc[k]*0.32;im.position.y=Math.max(0,Math.sin(t*(exc[k]>0.2?9:3)+(i&1?Math.PI:0)))*a});
  for(let k=0;k<3;k++)exc[k]=Math.max(0,exc[k]-dt*0.18);
  for(const l of leds)l.offset.x=(l.offset.x+dt*0.03)%1;
  for(const f of flashes){if(f.userData.t>0){f.userData.t-=dt;if(f.userData.t<=0)f.position.y=-60}else if(flashPts.length&&Math.random()<dt*flashRate/6){const p=pick(flashPts);f.position.set(p[0],p[1],p[2]);f.userData.t=0.07}}
  flashRate=Math.max(1.5,flashRate-dt*8);if((sbTimer-=dt)<=0){sbTimer=0.5;drawSB()}}
-function crowdGoal(t){exc[t]=1;exc[2]=0.6;flashRate=40}
+function crowdGoal(t){exc[t]=1;exc[2]=0.6;flashRate=40;fxTeam=t;fxT=5;confStart(t)}
+function spawnFlash(p){const f=flashes.find(q=>q.userData.t<=0);if(f){f.position.set(p[0],p[1],p[2]);f.userData.t=0.07}}
+// Fénycsóvák, zászlók, fotósok, alagút, füst, fáklyák, konfetti
+const shafts=[];for(const sx of[-1,1])for(const sz of[-1,1]){const L0=new THREE.Vector3(sx*(HW+21),32,sz*(HH+19)),dv=new THREE.Vector3(sx*HW*0.35,0,sz*HH*0.35).sub(L0),len=dv.length();
+ const m=new THREE.Mesh(new THREE.CylinderGeometry(1.5,26,len,24,1,true),new THREE.MeshBasicMaterial({color:0xfff2cc,transparent:true,opacity:0.04,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+ m.position.copy(L0).addScaledVector(dv,0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dv.clone().negate().normalize());scene.add(m);shafts.push(m)}
+const flags=[];teamPts.forEach((pts,k)=>pts.filter((_,i)=>i%3===0).slice(0,24).forEach(([X,Y,Z,ry])=>{const g=new THREE.Group();g.position.set(X,Y-1.1,Z);g.rotation.y=ry;
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,2.4,4),Mt(0x888888));pole.position.y=1.2;g.add(pole);const fl=new THREE.Mesh(new THREE.PlaneGeometry(1.4,0.9),new THREE.MeshLambertMaterial({side:THREE.DoubleSide}));fl.position.set(0.72,1.95,0);g.add(fl);scene.add(g);flags.push({g,fl,k,ry,ph:Math.random()*6})}));
+const phM=Mt(0x1b1e24);for(const sd of[-1,1])for(let i=0;i<8;i++){const z=(i<4?-1:1)*(6+(i%4)*4.5),ph=new THREE.Group(),b=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.8,0.5),phM);b.position.y=0.4;ph.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,6),Mt(0xd9a77a));h.position.y=0.95;ph.add(h);const cm=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.45),Mt(0x0a0a0a));cm.position.set(0,0.95,0.3);ph.add(cm);ph.position.set(sd*(HW+3.2),0,z);ph.rotation.y=-sd*Math.PI/2;scene.add(ph);photoPts.push([sd*(HW+3.2),1.1,z,sd])}
+{const tm=new THREE.Mesh(new THREE.PlaneGeometry(4,2.6),Mb(0x050505));tm.position.set(0,1.3,-(HH+7.5));scene.add(tm);const fr=new THREE.Mesh(new THREE.BoxGeometry(4.8,3.1,0.5),concM);fr.position.set(0,1.55,-(HH+7.8));scene.add(fr)}
+const smC=document.createElement('canvas');smC.width=smC.height=64;{const g=smC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,0.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+const smT=new THREE.CanvasTexture(smC),puffs=[...Array(40)].map(()=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:smT,transparent:true,depthWrite:false,opacity:0}));q.visible=false;q.userData={t:0};scene.add(q);return q});
+const flares=[...Array(8)].map(()=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:glowM.map,color:0xff3a1a,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));q.visible=false;q.userData={t:0};scene.add(q);return q});
+let fxTeam=0,fxT=0;
+function fxTick(dt){if(fxT>0){fxT-=dt;const pts=teamPts[fxTeam];if(pts.length){for(const f of flares)if(!f.visible){const p=pick(pts);f.position.set(p[0],p[1]+0.5,p[2]);f.visible=true;f.userData.t=rnd(3,6)}
+  if(Math.random()<dt*14){const q=puffs.find(o=>!o.visible),f=pick(flares);if(q&&f.visible){q.position.copy(f.position);q.visible=true;q.userData.t=0;q.material.color.setHex(Math.random()<0.5?0xd04030:0x9a9a9a)}}}}
+ for(const f of flares)if(f.visible){f.userData.t-=dt;const k=1.8+Math.random()*0.9;f.scale.set(k,k,1);if(f.userData.t<=0)f.visible=false}
+ for(const q of puffs)if(q.visible){const a=q.userData.t+=dt;q.position.y+=dt*1.6;q.position.x+=dt*0.5;const sc=1.5+a*2.2;q.scale.set(sc,sc,1);q.material.opacity=Math.max(0,0.5-a*0.08);if(a>6)q.visible=false}}
+const confN=300,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.14,0.09),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),confN),cD=[...Array(confN)].map(()=>({p:new THREE.Vector3(),r:0})),_m=new THREE.Matrix4(),_c=new THREE.Color();let confT=0;conf.visible=false;scene.add(conf);
+function confStart(t){const sd=t===0?1:-1;cD.forEach((d,i)=>{d.p.set(sd*(HW+rnd(6,22)),rnd(16,26),rnd(-30,30));d.r=Math.random()*6;conf.setColorAt(i,_c.setHex(Math.random()<0.5?kits[t].c:0xffffff))});conf.instanceColor.needsUpdate=true;conf.visible=true;confT=7}
+function confTick(dt,t){if(confT<=0)return;confT-=dt;cD.forEach((d,i)=>{d.p.y=Math.max(0.5,d.p.y-dt*1.6);d.p.x+=Math.sin(t*2+d.r)*dt*0.8;_q.setFromEuler(_e.set(t*3+d.r,t*2+d.r,0));conf.setMatrixAt(i,_m.compose(d.p,_q,_s.set(1,1,1)))});conf.instanceMatrix.needsUpdate=true;if(confT<=0)conf.visible=false}
+function applyQ(q){ren.setPixelRatio(q==='low'?1:q==='med'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));const sh=q!=='low';if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+ const fr=q==='low'?0.35:q==='med'?0.7:1;fanMeshes.forEach(im=>{im.count=Math.floor(im.userData.n*fr);im.children[0].count=im.count});shafts.forEach(m=>m.visible=q==='high');flags.forEach(f=>f.g.visible=q!=='low');resize()}
 function chanceBuzz(){exc[2]=Math.max(exc[2],0.25)}
 
 // Játékosok
@@ -309,7 +340,7 @@ function foul(f,v,sev){if(state!=='play')return;const t=v.team,r=Math.random();l
  if(x*ad>HW-16.5&&Math.abs(z)<20.16){say(`BÜNTETŐ! ${f.name} szabálytalankodott a tizenhatoson belül.`);setPiece(t,ad*(HW-11),0,'pen')}
  else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk')}
 function sendOff(p){p.out=true;p.g.visible=false;p.pos.set(500,0,500);if(ball.owner===p)ball.owner=null;if(p===user)setUser(act(teams[0]).find(q=>q.role!=='GK'))}
-function offsideCall(p){banner('LES',1.2,'#ffd400');whistle(1);say(`Les! ${p.name} lesen állt a passznál.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}
+function offsideCall(p){banner('LES',1.2,'#ffd400');if(refs.length)refs[p.team===0?1:2].flagT=1.5;whistle(1);say(`Les! ${p.name} lesen állt a passznál.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}
 
 function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
  const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK'),gx=ad*HW;let tk;
@@ -483,6 +514,19 @@ function updBall(dt){const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if
   else if(mode==='head')header(best,sp);
   else if(b.y>R+0.15&&sp>5&&wantsVolley(best))volley(best);
   else receive(best,sp)}}
+let refs=[];
+function makeOfficial(col){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const sh=Mt(col),add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;b.add(o);return o};
+ add(gB,sh,0,1.29,0);add(gS,Mt(0x111111),0,0.86,0);add(gH,Mt(0xd9a77a),0,1.79,0);add(gHair,Mt(0x2a1a0a),0,1.82,-0.01);
+ const legs=[-0.13,0.13].map(o=>{const l=add(gL,Mt(0x111111),o,0.75,0),bt=new THREE.Mesh(gBoot,bootM);bt.position.set(0,-0.72,0.05);l.add(bt);return l}),arms=[-0.37,0.37].map(o=>add(gArm,sh,o,1.56,0));
+ scene.add(g);return{g,b,legs,arms,pos:g.position,vel:new THREE.Vector3(),ph:0,flagT:0}}
+function initOfficials(){refs=[makeOfficial(0x111111),makeOfficial(0xf2e14a),makeOfficial(0xf2e14a)];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
+ for(const r of[refs[1],refs[2]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));f.position.set(0.15,-0.6,0.1);r.arms[1].add(f)}}
+function moveRef(r,tx,tz,dt,fc){const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),sp=Math.min(7,d*1.5),k=Math.min(1,dt*4);r.vel.x+=((d>0.3?dx/d*sp:0)-r.vel.x)*k;r.vel.z+=((d>0.3?dz/d*sp:0)-r.vel.z)*k;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
+ const s=hyp(r.vel.x,r.vel.z);r.g.rotation.y=s>0.5?Math.atan2(r.vel.x,r.vel.z):Math.atan2(fc[0]-r.pos.x,fc[1]-r.pos.z);r.ph+=s*dt*2.3;const a=Math.sin(r.ph)*0.7*Math.min(1,s/5);
+ r.legs[0].rotation.x=a;r.legs[1].rotation.x=-a;r.arms[0].rotation.x=-a*0.8;if(r.flagT>0){r.flagT-=dt;r.arms[1].rotation.x=Math.PI}else r.arms[1].rotation.x=a*0.8}
+function updOfficials(dt){if(!refs.length)return;const b=ball.pos,f=[b.x,b.z];
+ moveRef(refs[0],clamp(b.x-8,-HW+4,HW-4),clamp(b.z+(b.z>0?-10:10),-HH+3,HH-3),dt,f);
+ moveRef(refs[1],clamp(Math.max(offLine[0],b.x),0,HW),-HH-1,dt,f);moveRef(refs[2],clamp(-Math.max(offLine[1],-b.x),-HW,0),HH+1,dt,f)}
 function hud(){$('hs').textContent=score[0];$('as').textContent=score[1];$('tm').textContent=minute()+"'"}
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;
  scorers.push(`${og?ball.last.name+' (öngól)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GÓÓÓL!',2);
@@ -498,7 +542,7 @@ function record(){const n=players.length,f=new Float32Array(n*5+3);players.forEa
 function endReplay(){$('rpl').style.display='none';kickoff(nextKick)}
 function finish(){whistle(3,0.5);crowd(0.05);state='end';const[a,b]=score;$('endt').textContent=a>b?'GYŐZELEM!':a<b?'VERESÉG':'DÖNTETLEN';
  const pt=poss[0]+poss[1]||1;$('ends').innerHTML=`${kits[0].n} ${a} – ${b} ${kits[1].n}<br>Labdabirtoklás: ${Math.round(poss[0]/pt*100)}% – ${Math.round(poss[1]/pt*100)}% · Lövések: ${shots[0]} – ${shots[1]}<br>${scorers.join('<br>')}`;$('end').style.display='flex'}
-function update(dt){
+function update(dt){if(state==='play'||state==='set')updOfficials(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
  if(state==='play'){clock+=dt*90/MATCH;
   if(half===1&&clock>=45){half=2;clock=45;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('FÉLIDŐ',2);whistle(2);say('Lefújják az első félidőt.');state='pause';pauseT=2.5;nextKick=1}
   else if(clock>=90){clock=90;hud();finish()}
@@ -524,8 +568,9 @@ function update(dt){
   ball.pos.set(f[n*5],f[n*5+1],f[n*5+2])}}
  for(const k in edge)edge[k]=0}
 
-const camT=new THREE.Vector3(),camP=new THREE.Vector3();
+const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.visible=live&&!!user;
+ if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
  if(state==='replay'){camP.set(goalSide*(HW+6),3.5,ball.pos.z*0.4+12);cam.position.lerp(camP,Math.min(1,dt*3));cam.lookAt(ball.pos.x,1,ball.pos.z);return}
  const f=Math.min(1,dt*3);camT.x+=(clamp(ball.pos.x,-HW+20,HW-20)-camT.x)*f;camT.z+=(ball.pos.z*0.35-camT.z)*Math.min(1,dt*2);
  cam.position.set(camT.x,19,camT.z+42);cam.lookAt(camT.x,0,camT.z-7);
@@ -546,9 +591,9 @@ function thud(v){if(!AC||muted||v<0.05)return;const o=AC.createOscillator(),t=AC
 
 // Irányítás
 const KM={KeyE:'b1',KeyK:'b1',Space:'b2',KeyR:'b3',KeyF:'b4',KeyC:'b6',KeyQ:'q'};
-addEventListener('keydown',e=>{if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='replay'){endReplay();return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0;if(KM[e.code])edge[KM[e.code]+'up']=1});
-addEventListener('pointerdown',()=>{if(state==='replay')endReplay()});
+addEventListener('pointerdown',()=>{if(state==='replay')endReplay();else if(state==='intro')state='set'});
 if(touch){$('joy').style.display='block';$('btns').style.display='grid'}
 const jy=$('joy'),kn=$('knob');let jid=null;
 jy.addEventListener('pointerdown',e=>{jid=e.pointerId;jy.setPointerCapture(jid);jm(e)});
@@ -561,12 +606,12 @@ for(const id of['b1','b2','b3','b4','b5','b6']){const el=$(id);
 
 function start(){initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('pb').style.display='block';$('snd').style.display='block';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
- setUser(teams[0][9]);kickoff(0);say(`Kezdődik a meccs: ${kits[0].n} – ${kits[1].n}!`);
+ setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);state='intro';introT=0;banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Üdvözöljük a Gólvonal Stadionban! ${kits[0].n} – ${kits[1].n}. (Koppints az átugráshoz.)`);
  if(touch){try{document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}}
 const togSnd=()=>{muted=!muted;$('snd').classList.toggle('off',muted);crowd(muted?0:0.08)};$('snd').onclick=togSnd;$('pb').onclick=pauseGame;$('res').onclick=resume;$('pmf').onchange=e=>{formKey=e.target.value;applyForm(0,formKey);say(`Új felállás: ${FN[formKey]}.`)};
 $('pm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o!=null){selOut=+b.dataset.o;renderPM()}else if(b.dataset.b!=null&&selOut!=null){doSub(0,selOut,+b.dataset.b);selOut=null;renderPM()}});
 $('go').onclick=start;$('again').onclick=()=>{$('end').style.display='none';$('menu').style.display='flex';state='menu'};
-buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';requestAnimationFrame(loop);
+buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);requestAnimationFrame(loop);
 }
 </script>
 </body>
