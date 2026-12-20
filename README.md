@@ -17,6 +17,8 @@
 - Hangulat: meccs előtti kamerafelvezetés, fénycsóvák, filmes színkezelés, zászlók, molinók, fáklyák és füst, konfetti gólnál, játékvezető és partjelzők, fotósok, alagút
 - Grafikai beállítás: alacsony, közepes, magas
 - Átvezetők több változatban: meccs előtti felvezetés (4), gólünneplés (5 ünneplés × 3 kamera + szurkolói kép), visszajátszás (4 kameraszög, néha két szögből), félidő és lefújás (2), lapok (2 kamera, piros lapnál levonulás), csere táblával, pontrúgás a rúgó mögül
+- Tévés felvezetés: nyitóképernyő (2 változat), meccskártya, 4 nyitókép, bevonulás az alagútból, felsorakozás, mindkét kezdőcsapat felállással, kapitányok
+- Levezetés: végeredmény a gólszerzőkkel, 3 változat (kézfogás, tiszteletkör, ünneplés középen), a meccs embere, statisztikák (birtoklás, lövés, passz, szerelés, szöglet, fault, lap)
 - Kommentár-feliratok
 
 ## Irányítás (gépen)
