@@ -11,6 +11,8 @@
 - Les, fault, sárga és piros lap, büntető, szabadrúgás, szöglet, bedobás, kirúgás
 - Labdafizika: gravitáció, légellenállás, Magnus-hatás (pörgés), pattanás és gurulás, kapufa és háló
 - Játékosfizika: tehetetlenség, fordulási korlát, labdavezetés, testtel takarás, ütközések, átvétel
+- Okosabb gépi helyezkedés: védővonal, emberfogás, támogató futások, mélységi indulások
+- Generált hangok: közönség, sípszó, rúgás (M: némítás)
 - Kommentár-feliratok, gólünneplés, visszajátszás
 
 ## Irányítás (gépen)
