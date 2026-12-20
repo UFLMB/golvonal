@@ -1,0 +1,17 @@
+# Gólvonal
+
+3D-s, böngészőben futó focijáték (Three.js), gyors meccs a gép ellen. Telefonon (fekvő mód) és gépen is játszható.
+
+**Indítás:** nyisd meg az `index.html`-t böngészőben, vagy kapcsold be a GitHub Pages-t (Settings → Pages → `main` ág).
+
+## Funkciók
+- 11 a 11 ellen, 7 kitalált csapat játékosértékelésekkel, 4 nehézségi szint, scripting nélkül
+- Felállások (4-3-3, 4-4-2, 4-2-3-1, 3-5-2, 5-3-2), 5 csere, állóképesség, szünet menü
+- Passz, mélységi, ívelés, lövés, finesse, kapásból lövés, fejelés, csel, szerelés, becsúszás, kísérgetés
+- Les, fault, sárga és piros lap, büntető, szabadrúgás, szöglet, bedobás, kirúgás
+- Labdafizika: gravitáció, légellenállás, Magnus-hatás (pörgés), pattanás és gurulás, kapufa és háló
+- Játékosfizika: tehetetlenség, fordulási korlát, labdavezetés, testtel takarás, ütközések, átvétel
+- Kommentár-feliratok, gólünneplés, visszajátszás
+
+## Irányítás (gépen)
+WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
