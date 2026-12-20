@@ -16,7 +16,8 @@
 - Stadion: kétszintes lelátók tetővel, kb. 13 000 animált néző (gólnál ugrálnak), vendégszektor, LED-reklámtáblák, eredményjelző kivetítők, villanyfények, vakuvillanások, esti égbolt, kopott gyep
 - Hangulat: meccs előtti kamerafelvezetés, fénycsóvák, filmes színkezelés, zászlók, molinók, fáklyák és füst, konfetti gólnál, játékvezető és partjelzők, fotósok, alagút
 - Grafikai beállítás: alacsony, közepes, magas
-- Kommentár-feliratok, gólünneplés, visszajátszás
+- Átvezetők több változatban: meccs előtti felvezetés (4), gólünneplés (5 ünneplés × 3 kamera + szurkolói kép), visszajátszás (4 kameraszög, néha két szögből), félidő és lefújás (2), lapok (2 kamera, piros lapnál levonulás), csere táblával, pontrúgás a rúgó mögül
+- Kommentár-feliratok
 
 ## Irányítás (gépen)
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet

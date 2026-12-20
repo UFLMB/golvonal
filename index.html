@@ -253,7 +253,7 @@ function buildTeams(hi,ai){players.forEach(p=>scene.remove(p.g));players=[];team
 function doSub(t,i,j){const old=teams[t][i],b=benches[t][j];if(!old||old.out||!b||subsLeft[t]<=0)return false;benches[t].splice(j,1);
  const p=makeP(t,old.role,old.base,b.st,b.name,b.num,i,Math.random);p.pos.copy(old.pos);p.dir.copy(old.dir);p.yc=0;scene.remove(old.g);
  teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;if(ball.target===old)ball.target=null;if(ball.last===old)ball.last=p;
- subsLeft[t]--;say(`Csere (${kits[t].s}): ${b.name} jön be, ${old.name} megy le.`);return true}
+ if(refs.length)cineQ.push(()=>cineSub(p,old.num));subsLeft[t]--;say(`Csere (${kits[t].s}): ${b.name} jön be, ${old.name} megy le.`);return true}
 function aiSubs(n){for(let k=0;k<n;k++){const c=teams[1].map((p,i)=>[p,i]).filter(([p])=>!p.out&&p.role!=='GK').sort((a,b)=>a[0].sta-b[0].sta)[0];if(!c||!benches[1].length)break;
  let j=benches[1].findIndex(b=>b.role===c[0].role);if(j<0)j=benches[1].findIndex(b=>b.role!=='GK');if(j<0)break;doSub(1,c[1],j)}}
 function renderPM(){$('pmf').value=formKey;$('pmc').textContent=`Hátralévő cserék: ${subsLeft[0]}`;
@@ -317,7 +317,7 @@ function shoot(p,pw,isUser,fin,vol){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.
  const b=ball.pos,dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w;
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}
  const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,th,sp,w);kick(p,v[0],v[2],v[1],w);
- ball.shot=true;say(vol?`${p.name} kapásból!`:fin?`${p.name} csavar kapura!`:`${p.name} lő!`,true)}
+ ball.shot=true;ball.shooter=p;say(vol?`${p.name} kapásból!`:fin?`${p.name} csavar kapura!`:`${p.name} lő!`,true)}
 function skill(p){if(p.skillCd>0)return;const v=inputVec(),cr=p.dir.x*v.z-p.dir.z*v.x;let sg=Math.abs(cr)>0.2?Math.sign(cr):(Math.random()<0.5?-1:1);
  if(p.team===1){const o=nearestOpp(p);if(o.p){const c2=p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x);sg=c2>0?-1:1}}
  const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=0.35;p.immune=0.6;p.skillCd=1.3;say(`${p.name} csellel lerázza az emberét.`,true)}
@@ -335,10 +335,11 @@ function foul(f,v,sev){if(state!=='play')return;const t=v.team,r=Math.random();l
  if(card==='yellow'&&++f.yc>=2)card='red2';
  whistle(1);say(`Szabálytalanság: ${f.name} buktatja ${v.name} játékost.`);
  if(card==='yellow')banner('SÁRGA LAP – '+f.name,1.6,'#ffd400');
- if(card.startsWith('red')){banner((card==='red2'?'2. SÁRGA → ':'')+'PIROS LAP – '+f.name,2,'#ff4a3a');sendOff(f)}
+ const red=card.startsWith('red');if(red)banner((card==='red2'?'2. SÁRGA → ':'')+'PIROS LAP – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;
  if(x*ad>HW-16.5&&Math.abs(z)<20.16){say(`BÜNTETŐ! ${f.name} szabálytalankodott a tizenhatoson belül.`);setPiece(t,ad*(HW-11),0,'pen')}
- else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk')}
+ else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk');
+ if(card&&refs.length)cineCard(f,red,red?()=>sendOff(f):null);else if(red)sendOff(f)}
 function sendOff(p){p.out=true;p.g.visible=false;p.pos.set(500,0,500);if(ball.owner===p)ball.owner=null;if(p===user)setUser(act(teams[0]).find(q=>q.role!=='GK'))}
 function offsideCall(p){banner('LES',1.2,'#ffd400');if(refs.length)refs[p.team===0?1:2].flagT=1.5;whistle(1);say(`Les! ${p.name} lesen állt a passznál.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}
 
@@ -349,7 +350,7 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
  else if(type==='corner'||type==='fk')tk=[...A].sort((a,b)=>b.st.pas-a.st.pas)[0];
  else tk=[...A].sort((a,b)=>hyp(a.pos.x-x,a.pos.z-z)-hyp(b.pos.x-x,b.pos.z-z))[0];
  let dx=gx-x,dz=-z;if(type==='thr'||type==='gk'){dx=ad*20;dz=-z*0.5}if(type==='kick'){dx=-ad;dz=0.01}
- const l=hyp(dx,dz)||1;tk.dir.set(dx/l,0,dz/l);tk.pos.set(x-tk.dir.x*0.7,0,z-tk.dir.z*0.7);
+ const l=hyp(dx,dz)||1;tk.dir.set(dx/l,0,dz/l);setDir0={x:dx/l,z:dz/l};setCam=type==='pen'?'behind':(type==='corner'||type==='fk')&&Math.random()<0.6?'behind':'tv';tk.pos.set(x-tk.dir.x*0.7,0,z-tk.dir.z*0.7);
  ball.owner=tk;ball.lastTouch=t;ball.last=tk;tk.hold=0;setTaker=tk;ball.noOff=type==='thr'||type==='corner'||type==='gk';
  for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=0;p.stun=0}
  if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);
@@ -357,7 +358,7 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
  if(t===0)setUser(tk);
  const L={kick:'KEZDŐRÚGÁS',thr:'BEDOBÁS',corner:'SZÖGLET',gk:'KIRÚGÁS',fk:'SZABADRÚGÁS',pen:'BÜNTETŐ'};banner(L[type],1.1)}
-function kickoff(t){for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.x=0}setPiece(t,0,0,'kick')}
+function kickoff(t){for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.set(0,0,0);p.pose=null;p.arms[0].rotation.set(0,0,-0.15);p.arms[1].rotation.set(0,0,0.15)}setPiece(t,0,0,'kick')}
 function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  if(setType==='pen')shoot(tk,rnd(0.5,0.85),false);
  else if(setType==='fk'&&d<28&&Math.random()<0.65)shoot(tk,rnd(0.45,0.8),false,true);
@@ -365,7 +366,7 @@ function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  else if(!aiPass(tk,false)&&!aiPass(tk,true)){kick(tk,ad*16,rnd(-4,4),setType==='gk'?8:0.3)}}
 
 function inputVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y++;if(keys.KeyS||keys.ArrowDown)y--;
- x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}return{x,z:-y}}
+ x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}return{x,z:-y}}
 function steer(p,tx,tz,sp){const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz);if(d<0.4){p.want.set(0,0,0);return d}const s=Math.min(sp,d*2);p.want.set(dx/d*s,0,dz/d*s);return d}
 function possTeam(){return ball.owner?ball.owner.team:-1}
 function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*ad,bA0=p.base.x*ad,bz=p.base.z,att=pt===t||(pt<0&&ball.lastTouch===t),sm=D.smart>=1;let A,z;
@@ -510,7 +511,7 @@ function updBall(dt){const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if
   let m='';if(gk&&d<1.4+p.st.gk*0.004&&b.y<2.7)m='gk';else if(d<0.95&&b.y<1.25)m='feet';else if(d<0.8&&b.y>=1.25&&b.y<2.45)m='head';
   if(m&&d<bd){best=p;bd=d;mode=m}}
  if(best){const sp=v.length();
-  if(mode==='gk'){if(sp>8+best.st.gk*0.12&&Math.random()<0.75){v.x*=-0.35;v.z+=rnd(-6,6);v.y=3;ball.w.set(0,0,0);ball.kicker=best;ball.last=best;ball.cool=0.4;ball.lastTouch=best.team;ball.offside=null;ball.pen=false;if(ball.shot){banner('VÉDÉS!',0.8);cheer(0.4,1.2);chanceBuzz();say(`${best.name} kiüti a lövést!`)}ball.shot=false}else give(best)}
+  if(mode==='gk'){if(sp>8+best.st.gk*0.12&&Math.random()<0.75){v.x*=-0.35;v.z+=rnd(-6,6);v.y=3;ball.w.set(0,0,0);ball.kicker=best;ball.last=best;ball.cool=0.4;ball.lastTouch=best.team;ball.offside=null;ball.pen=false;if(ball.shot){banner('VÉDÉS!',0.8);if(ball.shooter)setPose(ball.shooter,'head',1.4);cheer(0.4,1.2);chanceBuzz();say(`${best.name} kiüti a lövést!`)}ball.shot=false}else give(best)}
   else if(mode==='head')header(best,sp);
   else if(b.y>R+0.15&&sp>5&&wantsVolley(best))volley(best);
   else receive(best,sp)}}
@@ -520,6 +521,8 @@ function makeOfficial(col){const g=new THREE.Group(),b=new THREE.Group();g.add(b
  const legs=[-0.13,0.13].map(o=>{const l=add(gL,Mt(0x111111),o,0.75,0),bt=new THREE.Mesh(gBoot,bootM);bt.position.set(0,-0.72,0.05);l.add(bt);return l}),arms=[-0.37,0.37].map(o=>add(gArm,sh,o,1.56,0));
  scene.add(g);return{g,b,legs,arms,pos:g.position,vel:new THREE.Vector3(),ph:0,flagT:0}}
 function initOfficials(){refs=[makeOfficial(0x111111),makeOfficial(0xf2e14a),makeOfficial(0xf2e14a)];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
+ cardM=new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.17),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));cardM.position.set(0,-0.62,0.05);cardM.visible=false;refs[0].arms[1].add(cardM);
+ fo4=makeOfficial(0x111111);fo4.pos.set(4,0,-(HH+1.6));b4C=document.createElement('canvas');b4C.width=128;b4C.height=72;board4=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b4C)}));board4.position.set(3.4,2.1,-(HH+1.3));board4.visible=false;scene.add(board4);
  for(const r of[refs[1],refs[2]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));f.position.set(0.15,-0.6,0.1);r.arms[1].add(f)}}
 function moveRef(r,tx,tz,dt,fc){const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),sp=Math.min(7,d*1.5),k=Math.min(1,dt*4);r.vel.x+=((d>0.3?dx/d*sp:0)-r.vel.x)*k;r.vel.z+=((d>0.3?dz/d*sp:0)-r.vel.z)*k;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
  const s=hyp(r.vel.x,r.vel.z);r.g.rotation.y=s>0.5?Math.atan2(r.vel.x,r.vel.z):Math.atan2(fc[0]-r.pos.x,fc[1]-r.pos.z);r.ph+=s*dt*2.3;const a=Math.sin(r.ph)*0.7*Math.min(1,s/5);
@@ -527,25 +530,74 @@ function moveRef(r,tx,tz,dt,fc){const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),s
 function updOfficials(dt){if(!refs.length)return;const b=ball.pos,f=[b.x,b.z];
  moveRef(refs[0],clamp(b.x-8,-HW+4,HW-4),clamp(b.z+(b.z>0?-10:10),-HH+3,HH-3),dt,f);
  moveRef(refs[1],clamp(Math.max(offLine[0],b.x),0,HW),-HH-1,dt,f);moveRef(refs[2],clamp(-Math.max(offLine[1],-b.x),-HW,0),HH+1,dt,f)}
+// Átvezetők (cutscene-ek)
+let cine=null,cardM=null,board4=null,b4C=null,fo4=null,setCam='tv',setDir0={x:1,z:0},rpAng='goal',rpSpd=0.6,rp2=0;const cineQ=[],camLook=new THREE.Vector3(),V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function playCine(shots,end){cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shots[0].start&&shots[0].start();$('pl').style.visibility='hidden'}
+function cineTick(dt){const c=cine,sh=c.shots[c.i];c.t+=dt;c.T+=dt;sh.upd&&sh.upd(dt,c.t,c.T);
+ if(!sh.noMove){for(const p of players)if(!p.out)move(p,dt);separate()}
+ const[P,L]=sh.cam(c.t);if(c.cut){cam.position.copy(P);camLook.copy(L);c.cut=false}else{const k=Math.min(1,dt*6);cam.position.lerp(P,k);camLook.lerp(L,k)}cam.lookAt(camLook);
+ if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{const n=c.shots[c.i];n.start&&n.start()}}}
+function endCine(){if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
+function setPose(p,k,t){p.pose=k;p.poseT=t}
+function applyPose(p,dt,T){if(!p.pose)return;const A=p.arms,b=p.b;if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.y=0;A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);return}
+ switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
+  case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
+  case'fist':A[0].rotation.set(0,0,-0.15);A[1].rotation.set(Math.PI*0.85+Math.sin(T*10)*0.3,0,0.2);break;
+  case'head':A[0].rotation.set(-0.4,0,-2.5);A[1].rotation.set(-0.4,0,2.5);b.rotation.x=-0.1;break;
+  case'down':A[0].rotation.set(0.6,0,-0.1);A[1].rotation.set(0.6,0,0.1);b.rotation.x=0.55;b.position.y=-0.12;break;
+  case'slide':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.rotation.x=-0.35;b.position.y=-0.42;break;
+  case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;break;
+  case'card':A[1].rotation.set(Math.PI,0,0);break}}
+function cineIntro(done){const v=Math.floor(Math.random()*4),sh=[];
+ if(v===0)sh.push({dur:6,cam:t=>{const a=-0.5+t*0.45,r=1-t/6;return[V3(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r)),V3(0,3*r,0)]}});
+ else if(v===1)sh.push({dur:6,cam:t=>{const k=t/6,e=k*k*(3-2*k);return[V3(-75+75*e,48-29*e,65-23*e),V3(0,0,-7*e)]}});
+ else if(v===2)sh.push({dur:4,noMove:true,start:()=>teams.forEach((tm,t)=>act(tm).forEach((p,i)=>{p.pos.set((t?1:-1)*(1.5+i*1.35),0,-3);p.g.rotation.y=0;p.vel.set(0,0,0)})),cam:t=>{const x=-17+t*8.5;return[V3(x,1.7,5),V3(x,1.4,-3)]}},
+  {dur:2,noMove:true,cam:t=>[V3(0,24-t*2,44),V3(0,4,-30)]});
+ else sh.push({dur:3,cam:t=>{const k=t/3;return[V3(-HW+12,2.5,8-k*16),V3(-HW-30,8+k*6,0)]}},{dur:3,cam:t=>{const k=t/3,e=k*k*(3-2*k);return[V3(-30+30*e,4+15*e,10+32*e),V3(-20+20*e,1,-7*e)]}});
+ playCine(sh,done)}
+function cineGoal(t,sc,done){const sd=goalSide||1,mates=act(teams[t]).filter(p=>p!==sc&&p.role!=='GK'),opp=act(teams[1-t]),v=Math.floor(Math.random()*5);
+ const tgt=v===0?[sd*(HW-2),(Math.sign(sc.pos.z)||1)*(HH-2)]:v===1?[sd*(HW-2),clamp(sc.pos.z*0.5,-15,15)]:v===2?[clamp(sc.pos.x,-HW+8,HW-8),HH-3]:[sc.pos.x+sc.dir.x*3,sc.pos.z+sc.dir.z*3],fin=['up','plane','up','fist','spin'][v];
+ const upd=(dt,tt,T)=>{const d=steer(sc,tgt[0],tgt[1],spd(sc,true));
+  if(d<2.5){sc.want.set(0,0,0);setPose(sc,fin,0.3)}else if(v===2&&d<7){setPose(sc,'slide',0.3);sc.want.multiplyScalar(0.55)}else setPose(sc,v===1?'plane':'up',0.3);
+  for(const m of mates){if(T>1.2){steer(m,sc.pos.x-sd*1.3+(m.i%3-1)*1.1,sc.pos.z+(m.i%4-1.5)*1.1,spd(m,true)*0.9);if(hyp(m.pos.x-sc.pos.x,m.pos.z-sc.pos.z)<3.5)setPose(m,'up',0.3)}}
+  for(const o of opp){o.want.set(0,0,0);setPose(o,'down',0.3)}physics(dt)};
+ const C={track:tt=>{const a=tt*0.5+sd;return[V3(sc.pos.x+Math.cos(a)*6,2.2,sc.pos.z+Math.sin(a)*6),V3(sc.pos.x,1.3,sc.pos.z)]},
+  tele:()=>[V3(sc.pos.x,7,sc.pos.z+20),V3(sc.pos.x,1.2,sc.pos.z)],
+  front:()=>{const l=hyp(sc.vel.x,sc.vel.z),dx=l>1?sc.vel.x/l:-sd,dz=l>1?sc.vel.z/l:0;return[V3(sc.pos.x+dx*6,1.8,sc.pos.z+dz*6),V3(sc.pos.x,1.3,sc.pos.z)]},
+  crowd:tt=>[V3(sd*(HW-8),2,tt*2-2),V3(sd*(HW+25),9,0)]};
+ const ks=['track','tele','front'].sort(()=>Math.random()-0.5),sh=[{dur:2.2,cam:C[ks[0]],upd},{dur:2,cam:C[ks[1]],upd}];if(Math.random()<0.45)sh.push({dur:1.5,cam:C.crowd,upd});
+ playCine(sh,done)}
+function cineWhistle(full,done){const w=score[0]===score[1]?-1:score[0]>score[1]?0:1,v=Math.random()<0.5;
+ if(full){banner('LEFÚJTÁK',2);whistle(3,0.5);say('Vége a mérkőzésnek!')}
+ playCine([{dur:5,upd:(dt,tt)=>{for(const p of players){if(p.out)continue;if(full&&w>=0&&tt<2.6){p.want.set(0,0,0);setPose(p,p.team===w?'up':'down',0.3)}else steer(p,0,-(HH+7),2.2)}},
+  cam:v?tt=>[V3(0,30-tt*1.6,52-tt*2),V3(0,0,-12)]:tt=>[V3(-26+tt*3,3,12),V3(0,1.2,-HH)]}],done)}
+function cineCard(f,red,done){const r=refs[0];let dx=f.dir.x,dz=f.dir.z;
+ const sh=[{dur:2.2,noMove:true,start:()=>{r.pos.set(f.pos.x+dx*2.4,0,f.pos.z+dz*2.4);r.vel.set(0,0,0);cardM.material.color.setHex(red?0xff2a2a:0xffd400);cardM.visible=true;setPose(r,'card',2.2);f.g.rotation.y=Math.atan2(dx,dz);r.g.rotation.y=Math.atan2(-dx,-dz)},
+  upd:()=>setPose(f,'head',0.3),cam:Math.random()<0.5?()=>{const mx=(f.pos.x+r.pos.x)/2,mz=(f.pos.z+r.pos.z)/2;return[V3(mx-(r.pos.z-f.pos.z)*1.5,1.7,mz+(r.pos.x-f.pos.x)*1.5),V3(mx,1.5,mz)]}:()=>[V3(f.pos.x-dx*2.6,2,f.pos.z-dz*2.6),V3(r.pos.x,1.6,r.pos.z)]}];
+ if(red)sh.push({dur:2.4,upd:()=>{steer(f,0,-(HH+7),2.2);setPose(f,'down',0.3)},cam:()=>[V3(f.pos.x,4,f.pos.z+10),V3(f.pos.x,1,f.pos.z)]});
+ playCine(sh,()=>{cardM.visible=false;done&&done()})}
+function cineSub(np,outNum){playCine([{dur:2.2,start:()=>{np.pos.set(0,0,-(HH+1));const g=b4C.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,72);g.font='bold 38px system-ui';g.textAlign='center';g.fillStyle='#ff3a3a';g.fillText(outNum,34,50);g.fillStyle='#3ad16b';g.fillText(np.num,94,50);board4.material.map.needsUpdate=true;board4.visible=true;setPose(fo4,'card',2.2)},
+  upd:()=>steer(np,np.base.x,np.base.z,3),cam:tt=>[V3(-6+tt,2.2,-(HH-9)),V3(1,1.4,-(HH+1))]}],()=>{board4.visible=false})}
+function startReplay(){if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.length-240);rpSpd=0.6;rp2=0;rpAng=pick(['goal','side','high','follow']);$('rpl').style.display='block'}else endReplay()}
 function hud(){$('hs').textContent=score[0];$('as').textContent=score[1];$('tm').textContent=minute()+"'"}
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;
  scorers.push(`${og?ball.last.name+' (öngól)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GÓÓÓL!',2);
  say(og?`Öngól! ${ball.last.name} a saját kapujába talál.`:pick([`GÓÓÓL! ${scorer.name} talál a ${minute()}. percben!`,`${scorer.name} bevágja! ${kits[0].s} ${score[0]}–${score[1]} ${kits[1].s}.`,`Micsoda befejezés ${scorer.name} részéről!`]));
- state='celeb';celT=2.6;cheer(1,3.5);crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;rpBuf=rec.slice();rec=[];ball.owner=null}
+ cheer(1,3.5);crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;rpBuf=rec.slice();rec=[];ball.owner=null;cineGoal(t,scorer,startReplay)}
 function checkOut(){const b=ball.pos;
  if(Math.abs(b.x)>HW+R){const sd=Math.sign(b.x),def=sd>0?1:0;
   if(Math.abs(b.z)<GW&&b.y<GH){goal(1-def);return}
-  if(ball.shot){say(pick(['Mellé!','Fölé! Ez nem talált kaput.','Kevéssel mellé ment.']));cheer(0.35,1)}
+  if(ball.shot){say(pick(['Mellé!','Fölé! Ez nem talált kaput.','Kevéssel mellé ment.']));cheer(0.35,1);if(ball.shooter)setPose(ball.shooter,'head',1.6)}
   if(ball.lastTouch===def)setPiece(1-def,sd*(HW-0.6),Math.sign(b.z)*(HH-0.6),'corner');else setPiece(def,sd*(HW-5.5),0,'gk')}
  else if(Math.abs(b.z)>HH+R)setPiece(1-ball.lastTouch,clamp(b.x,-HW+1,HW-1),Math.sign(b.z)*(HH-0.4),'thr')}
 function record(){const n=players.length,f=new Float32Array(n*5+3);players.forEach((p,i)=>f.set([p.pos.x,p.pos.z,p.g.rotation.y,p.legs[0].rotation.x,p.b.rotation.x],i*5));f.set([ball.pos.x,ball.pos.y,ball.pos.z],n*5);rec.push(f);if(rec.length>330)rec.shift()}
 function endReplay(){$('rpl').style.display='none';kickoff(nextKick)}
-function finish(){whistle(3,0.5);crowd(0.05);state='end';const[a,b]=score;$('endt').textContent=a>b?'GYŐZELEM!':a<b?'VERESÉG':'DÖNTETLEN';
+function finish(){crowd(0.05);state='end';const[a,b]=score;$('endt').textContent=a>b?'GYŐZELEM!':a<b?'VERESÉG':'DÖNTETLEN';
  const pt=poss[0]+poss[1]||1;$('ends').innerHTML=`${kits[0].n} ${a} – ${b} ${kits[1].n}<br>Labdabirtoklás: ${Math.round(poss[0]/pt*100)}% – ${Math.round(poss[1]/pt*100)}% · Lövések: ${shots[0]} – ${shots[1]}<br>${scorers.join('<br>')}`;$('end').style.display='flex'}
-function update(dt){if(state==='play'||state==='set')updOfficials(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
+function update(dt){if(state==='set'&&!cine&&cineQ.length){cineQ.shift()();return}if(state==='cine'){if(cine)cineTick(dt);for(const k in edge)edge[k]=0;return}if(state==='play'||state==='set')updOfficials(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
  if(state==='play'){clock+=dt*90/MATCH;
-  if(half===1&&clock>=45){half=2;clock=45;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('FÉLIDŐ',2);whistle(2);say('Lefújják az első félidőt.');state='pause';pauseT=2.5;nextKick=1}
-  else if(clock>=90){clock=90;hud();finish()}
+  if(half===1&&clock>=45){half=2;clock=45;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('FÉLIDŐ',2);whistle(2);say('Lefújják az első félidőt.');cineWhistle(false,()=>kickoff(1))}
+  else if(clock>=90){clock=90;hud();cineWhistle(true,finish)}
   else{pickChasers();handleUser(dt,false);
    if(state==='play'){for(const p of players)if(!p.out&&p!==user)ai(p,dt);for(const p of players)if(!p.out){move(p,dt);tire(p,dt)}}
    if(state==='play'){separate();updBall(dt)}
@@ -563,7 +615,7 @@ function update(dt){if(state==='play'||state==='set')updOfficials(dt);if(state==
   move(s,dt);separate();s.b.position.y=d<3?Math.abs(Math.sin(celT*9))*0.45:0;
   physics(dt);
   if(celT<=0){s.b.position.y=0;if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.length-240);$('rpl').style.display='block'}else endReplay()}}
- else if(state==='replay'){rpI+=dt*60*0.6;if(rpI>=rpBuf.length-1)endReplay();else{const f=rpBuf[Math.floor(rpI)],n=players.length;
+ else if(state==='replay'){rpI+=dt*60*rpSpd;if(rpI>=rpBuf.length-1){if(!rp2&&Math.random()<0.5&&rpBuf.length>120){rp2=1;rpI=rpBuf.length-110;rpSpd=0.35;rpAng=pick(['goal','side','high','follow'].filter(a=>a!==rpAng))}else endReplay()}else{const f=rpBuf[Math.floor(rpI)],n=players.length;
   players.forEach((p,i)=>{const o=i*5;p.pos.x=f[o];p.pos.z=f[o+1];p.g.rotation.y=f[o+2];p.legs[0].rotation.x=f[o+3];p.legs[1].rotation.x=-f[o+3];p.arms[0].rotation.x=-f[o+3]*0.8;p.arms[1].rotation.x=f[o+3]*0.8;p.b.rotation.x=f[o+4]});
   ball.pos.set(f[n*5],f[n*5+1],f[n*5+2])}}
  for(const k in edge)edge[k]=0}
@@ -571,12 +623,14 @@ function update(dt){if(state==='play'||state==='set')updOfficials(dt);if(state==
 const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.visible=live&&!!user;
  if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
- if(state==='replay'){camP.set(goalSide*(HW+6),3.5,ball.pos.z*0.4+12);cam.position.lerp(camP,Math.min(1,dt*3));cam.lookAt(ball.pos.x,1,ball.pos.z);return}
+ if(state==='cine')return;
+ if(state==='replay'){const b=ball.pos;if(rpAng==='goal')camP.set(goalSide*(HW+6),3.5,b.z*0.4+12);else if(rpAng==='side')camP.set(b.x-goalSide*4,2.5,b.z+13);else if(rpAng==='high')camP.set(b.x-goalSide*22,28,b.z+18);else camP.set(b.x-goalSide*7,3,b.z+5);cam.position.lerp(camP,Math.min(1,dt*3));cam.lookAt(ball.pos.x,1,ball.pos.z);return}
+ if(state==='set'&&setCam==='behind'&&setTaker){const tk=setTaker;camP.set(tk.pos.x-tk.dir.x*5.5,2.6,tk.pos.z-tk.dir.z*5.5);cam.position.lerp(camP,Math.min(1,dt*4));camLook.lerp(V3(setBall.x+tk.dir.x*18,0.5,setBall.z+tk.dir.z*18),Math.min(1,dt*4));cam.lookAt(camLook);ring.position.set(tk.pos.x,0.04,tk.pos.z);arrow.visible=false;return}
  const f=Math.min(1,dt*3);camT.x+=(clamp(ball.pos.x,-HW+20,HW-20)-camT.x)*f;camT.z+=(ball.pos.z*0.35-camT.z)*Math.min(1,dt*2);
  cam.position.set(camT.x,19,camT.z+42);cam.lookAt(camT.x,0,camT.z-7);
  if(user){ring.position.set(user.pos.x,0.04,user.pos.z);arrow.position.set(user.pos.x,2.45+Math.sin(performance.now()/200)*0.08,user.pos.z)}}
 let last=performance.now();
-function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);ren.render(scene,cam);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);if(fo4)applyPose(fo4,dt,T)}ren.render(scene,cam);requestAnimationFrame(loop)}
 
 // Hang (Web Audio, generált)
 let AC=null,crowdG=null,muted=false,noiseB=null;
@@ -591,9 +645,9 @@ function thud(v){if(!AC||muted||v<0.05)return;const o=AC.createOscillator(),t=AC
 
 // Irányítás
 const KM={KeyE:'b1',KeyK:'b1',Space:'b2',KeyR:'b3',KeyF:'b4',KeyC:'b6',KeyQ:'q'};
-addEventListener('keydown',e=>{if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='cine'){endCine();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0;if(KM[e.code])edge[KM[e.code]+'up']=1});
-addEventListener('pointerdown',()=>{if(state==='replay')endReplay();else if(state==='intro')state='set'});
+addEventListener('pointerdown',()=>{if(state==='cine')endCine();else if(state==='replay')endReplay();else if(state==='intro')state='set'});
 if(touch){$('joy').style.display='block';$('btns').style.display='grid'}
 const jy=$('joy'),kn=$('knob');let jid=null;
 jy.addEventListener('pointerdown',e=>{jid=e.pointerId;jy.setPointerCapture(jid);jm(e)});
@@ -606,7 +660,7 @@ for(const id of['b1','b2','b3','b4','b5','b6']){const el=$(id);
 
 function start(){initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('pb').style.display='block';$('snd').style.display='block';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
- setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);state='intro';introT=0;banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Üdvözöljük a Gólvonal Stadionban! ${kits[0].n} – ${kits[1].n}. (Koppints az átugráshoz.)`);
+ setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);cineIntro(()=>kickoff(0));banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Üdvözöljük a Gólvonal Stadionban! ${kits[0].n} – ${kits[1].n}. (Koppints az átugráshoz.)`);
  if(touch){try{document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}}
 const togSnd=()=>{muted=!muted;$('snd').classList.toggle('off',muted);crowd(muted?0:0.08)};$('snd').onclick=togSnd;$('pb').onclick=pauseGame;$('res').onclick=resume;$('pmf').onchange=e=>{formKey=e.target.value;applyForm(0,formKey);say(`Új felállás: ${FN[formKey]}.`)};
 $('pm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o!=null){selOut=+b.dataset.o;renderPM()}else if(b.dataset.b!=null&&selOut!=null){doSub(0,selOut,+b.dataset.b);selOut=null;renderPM()}});
