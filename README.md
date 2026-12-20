@@ -13,6 +13,7 @@
 - Játékosfizika: tehetetlenség, fordulási korlát, labdavezetés, testtel takarás, ütközések, átvétel
 - Okosabb gépi helyezkedés: védővonal, emberfogás, támogató futások, mélységi indulások
 - Generált hangok: közönség, sípszó, rúgás (M: némítás)
+- Stadion: kétszintes lelátók tetővel, kb. 13 000 animált néző (gólnál ugrálnak), vendégszektor, LED-reklámtáblák, eredményjelző kivetítők, villanyfények, vakuvillanások, esti égbolt, kopott gyep
 - Kommentár-feliratok, gólünneplés, visszajátszás
 
 ## Irányítás (gépen)
