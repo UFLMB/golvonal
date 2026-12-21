@@ -49,12 +49,12 @@ CLUBS=[('Budapest Kék','BPK',0x1f5fd1,0x0d2a66,0xffffff),('Vörös Sasok','VSA'
 def norm(c):
     t=[w for w in re.sub(r'[-.]',' ',c.lower()).split() if w not in {'fc','cf','afc','ssc','as','osc','bc','sc','us','cd','rcd'}]
     k=' '.join(t);return {'athletic bilbao':'athletic club','rennes':'stade rennais','al hilal':'al hilal'}.get(k,k)
-NAMES={'real madrid':('Fehér Hattyúk','FHA',0xf4f4f4,0xf4f4f4,0x1a1a6e),'barcelona':('Bordókék Sólymok','BKS',0x1d3e8f,0x7a1f3d,0xffd400),'manchester city':('Égkék Delfinek','ÉDE',0x6cb4ee,0xffffff,0x0d2a66),
- 'paris saint germain':('Éjkék Baglyok','ÉBA',0x1b2a55,0x1b2a55,0xffffff),'arsenal':('Vörös Sasok','VSA',0xd1342f,0xffffff,0xffffff),'liverpool':('Skarlát Rókák','SKR',0xc8102e,0xc8102e,0xffffff),
- 'bayern munich':('Bíbor Bikák','BÍB',0xdc052d,0xdc052d,0xffffff),'manchester united':('Tűzpiros Farkasok','TFA',0xda291c,0xffffff,0xffffff),'inter milan':('Fekete-Kék Medvék','FKM',0x0a3d91,0x111111,0xffffff),
- 'juventus':('Fekete-Fehér Párducok','FFP',0x1a1a1a,0xffffff,0xffffff),'tottenham hotspur':('Havas Sasok','HSA',0xf2f2f2,0x132257,0x132257),'chelsea':('Királykék Szarvasok','KSZ',0x034694,0x034694,0xffffff),
- 'ac milan':('Vörös-Fekete Hollók','VFH',0xc8102e,0x111111,0xffffff),'atlético madrid':('Piros-Fehér Hiúzok','PFH',0xcb3524,0x1c2c5b,0xffffff),'newcastle united':('Éjfekete Rókák','ÉRÓ',0x111111,0x111111,0xffffff),
- 'nottingham forest':('Rubin Lovak','RLO',0xdd0000,0xffffff,0xffffff),'legend / icon':('Legendák XI','LEG',0xc9a24a,0x111111,0x111111)}
+NAMES={'real madrid':('Madrid Fehér','MFE',0xf4f4f4,0xf4f4f4,0x1a1a6e),'barcelona':('Katalónia Kék-Bordó','KKB',0x1d3e8f,0x7a1f3d,0xffd400),'manchester city':('Manchester Égkék','MÉK',0x6cb4ee,0xffffff,0x0d2a66),
+ 'paris saint germain':('Párizs Kék','PKÉ',0x1b2a55,0x1b2a55,0xffffff),'arsenal':('Észak-London Piros','ÉLP',0xd1342f,0xffffff,0xffffff),'liverpool':('Merseyside Piros','MSP',0xc8102e,0xc8102e,0xffffff),
+ 'bayern munich':('München Piros','MÜP',0xdc052d,0xdc052d,0xffffff),'manchester united':('Manchester Piros','MAP',0xda291c,0xffffff,0xffffff),'inter milan':('Milánó Kék-Fekete','MKF',0x0a3d91,0x111111,0xffffff),
+ 'juventus':('Torinó Fekete-Fehér','TFF',0x1a1a1a,0xffffff,0xffffff),'tottenham hotspur':('Észak-London Fehér','ÉLF',0xf2f2f2,0x132257,0x132257),'chelsea':('Nyugat-London Kék','NLK',0x034694,0x034694,0xffffff),
+ 'ac milan':('Milánó Piros-Fekete','MPF',0xc8102e,0x111111,0xffffff),'atlético madrid':('Madrid Piros-Fehér','MPF',0xcb3524,0x1c2c5b,0xffffff),'newcastle united':('Tyneside Fekete-Fehér','TYF',0x111111,0x111111,0xffffff),
+ 'nottingham forest':('Nottingham Piros','NOP',0xdd0000,0xffffff,0xffffff),'legend / icon':('Legendák XI','LEG',0xc9a24a,0x111111,0x111111)}
 SPARE=[('Arany Oroszlánok','ARO',0xe8b923,0x111111,0x111111),('Zöld Hullám','ZHU',0x1c9a52,0x0e3d22,0xffffff),('Lila Villám','LIV',0x7a3cc7,0x2c1250,0xffffff),('Narancs Tigrisek','NTI',0xf07a1a,0x111111,0x111111),('Türkiz Vitorlások','TVI',0x1aa7a0,0x0c3b39,0xffffff),('Budapest Kék','BPK',0x1f5fd1,0x0d2a66,0xffffff)]
 ALLST=[('Világválogatott Kelet','VVK',0x7d8794,0x2e333a,0xffffff),('Világválogatott Nyugat','VVN',0xe0e4ea,0x30343c,0x111111),('Világválogatott Észak','VVÉ',0x2e6b8a,0x0f2a38,0xffffff),('Világválogatott Dél','VVD',0xb5651d,0x3a1f08,0xffffff)]
 SUR=['Kovács','Szabó','Tóth','Nagy','Horváth','Varga','Kiss','Molnár','Németh','Farkas','Balogh','Papp','Takács','Juhász','Mészáros','Simon','Rácz','Fekete','Török','Fehér','Balázs','Gál','Szűcs','Pintér','Fodor','Szalai','Sipos','Lukács','Bíró','Király']
