@@ -169,15 +169,15 @@ for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').inse
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e18);scene.fog=new THREE.Fog(0x10141f,170,340);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2.5));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,1.5));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;var DR={pr:Math.min(devicePixelRatio,1.5),cap:2,acc:0,n:0,cool:0};ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
 document.body.prepend(ren.domElement);
 const cam=new THREE.PerspectiveCamera(45,1,0.5,500);
 function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xdfe6ff,0x22331c,0.6));
-const sun=new THREE.DirectionalLight(0xfff6e0,0.62);sun.position.set(30,70,25);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+const sun=new THREE.DirectionalLight(0xfff6e0,0.62);sun.position.set(30,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:50,bottom:-50,far:200});scene.add(sun);const fill=new THREE.DirectionalLight(0xe8eeff,0.25);fill.position.set(-40,60,-30);scene.add(fill);
-const Mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.72,metalness:0}),Mb=c=>new THREE.MeshBasicMaterial({color:c});
+const Mt=c=>new THREE.MeshLambertMaterial({color:c}),Ms=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0}),Mb=c=>new THREE.MeshBasicMaterial({color:c});
 
 // Pálya
 const S=14,MG=6,cv=document.createElement('canvas');cv.width=(W+2*MG)*S;cv.height=(H+2*MG)*S;const c=cv.getContext('2d');
@@ -232,7 +232,7 @@ const leds=[];
 function board(len,h,par,x,y,z,ry){const t=new THREE.CanvasTexture(ledC);t.wrapS=THREE.RepeatWrapping;t.repeat.x=len/(32*h);leds.push(t);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;par.add(m);
  const bk=new THREE.Mesh(new THREE.BoxGeometry(len,h,0.15),wallM);bk.position.set(x,y,z);bk.rotation.y=ry||0;bk.translateZ(-0.09);par.add(bk)}
 for(const sx of[-1,1])board((W+10)/2-3,0.9,scene,sx*((W+10)/4+1.5),0.45,-(HH+4),0);board(W+10,0.9,scene,0,0.45,HH+4,Math.PI);board(H,0.9,scene,HW+4,0.45,0,-Math.PI/2);board(H,0.9,scene,-(HW+4),0.45,0,Math.PI/2);
-const fanGeo=new THREE.BoxGeometry(0.44,0.85,0.3);fanGeo.translate(0,0.42,0);const headGeo=new THREE.SphereGeometry(0.15,6,4);headGeo.translate(0,1.0,0);
+const fanGeo=new THREE.BoxGeometry(0.44,0.85,0.3);fanGeo.translate(0,0.42,0);const headGeo=new THREE.IcosahedronGeometry(0.15,0);headGeo.translate(0,1.0,0);
 const fans=[...Array(6)].map(()=>({m:[],c:[]})),flashPts=[],teamPts=[[],[]],banners=[],photoPts=[],NEU=[0xd8d8d8,0x2b2b2b,0xc9a26a,0x7a3b2e,0x3b5f8a,0xe8e0c8,0x556b2f];
 const _q=new THREE.Quaternion(),_e=new THREE.Euler(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 SIDES.forEach((sd,si)=>{const g=new THREE.Group();g.position.set(sd.o[0],0,sd.o[1]);g.rotation.y=sd.ry;scene.add(g);const L=sd.len;
@@ -361,7 +361,7 @@ function fxTick(dt){if(fxT>0){fxT-=dt;const pts=teamPts[fxTeam];if(pts.length){f
 const confN=300,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.14,0.09),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),confN),cD=[...Array(confN)].map(()=>({p:new THREE.Vector3(),r:0})),_m=new THREE.Matrix4(),_c=new THREE.Color();let confT=0;conf.visible=false;scene.add(conf);
 function confStart(t){const sd=t===0?1:-1;cD.forEach((d,i)=>{d.p.set(sd*(HW+rnd(6,22)),rnd(16,26),rnd(-30,30));d.r=Math.random()*6;conf.setColorAt(i,_c.setHex(Math.random()<0.5?kits[t].c:0xffffff))});conf.instanceColor.needsUpdate=true;conf.visible=true;confT=7}
 function confTick(dt,t){if(confT<=0)return;confT-=dt;cD.forEach((d,i)=>{d.p.y=Math.max(0.5,d.p.y-dt*1.6);d.p.x+=Math.sin(t*2+d.r)*dt*0.8;_q.setFromEuler(_e.set(t*3+d.r,t*2+d.r,0));conf.setMatrixAt(i,_m.compose(d.p,_q,_s.set(1,1,1)))});conf.instanceMatrix.needsUpdate=true;if(confT<=0)conf.visible=false}
-function applyQ(q){ren.setPixelRatio(q==='low'?1:q==='med'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2.5));const sh=q!=='low';if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function applyQ(q){DR.cap=q==='low'?1:q==='med'?Math.min(devicePixelRatio,1.25):Math.min(devicePixelRatio,2);DR.pr=Math.min(DR.pr,DR.cap);ren.setPixelRatio(DR.pr);const sh=q!=='low';if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
  const fr=q==='low'?0.35:q==='med'?0.7:1;fanMeshes.forEach(im=>{im.count=Math.floor(im.userData.n*fr);im.children[0].count=im.count});shafts.forEach(m=>m.visible=q==='high');flags.forEach(f=>f.g.visible=q!=='low');resize()}
 function chanceBuzz(){exc[2]=Math.max(exc[2],0.25)}
 
@@ -380,8 +380,8 @@ let players=[],teams=[[],[]],kits=[];
 const SKINS=[0xf1d1b5,0xe0b48f,0xc98e62,0xa86b45,0x7a4a2e,0x4e2f1d],HAIRC=[0x111111,0x3b2414,0x6b4423,0xc9a24a,0xe0cc96,0x8a2a12],BOOTS=[0x111111,0xffffff,0xff3a1a,0x2a7aff,0xffd400,0x2bd46b];
 const LN={sk:['Very light','Light','Medium','Olive','Brown','Dark brown'],hs:['Short','Buzz cut','Long','Mohawk','Bald','Afro','Bun'],hc:['Black','Dark brown','Brown','Blonde','Platinum','Red'],bp:['None','Stubble','Beard'],bt:['Black','White','Red','Blue','Yellow','Green']};
 function genLook(r,role){const H={GK:[1.86,1.97],D:[1.8,1.93],M:[1.7,1.85],F:[1.72,1.9]}[role];return{h:+(H[0]+r()*(H[1]-H[0])).toFixed(2),bd:+(role==='D'?1.05+r()*0.1:role==='M'?0.9+r()*0.1:role==='GK'?1+r()*0.1:0.95+r()*0.12).toFixed(2),sk:Math.floor(r()*6),hs:Math.floor(r()*7),hc:Math.floor(r()*6),bp:Math.floor(r()*3),bt:Math.floor(r()*6),cap:false}}
-const gLimb=new THREE.LatheGeometry([[0,-1],[0.55,-0.995],[0.8,-0.97],[0.84,-0.9],[0.9,-0.7],[1.02,-0.42],[1.04,-0.25],[1,-0.08],[0.85,-0.02],[0.5,0],[0,0]].map(([r,y])=>new THREE.Vector2(r,y)),24);const gCylC=new THREE.CylinderGeometry(1,1,1,18),gTorso=new THREE.LatheGeometry([[0,-0.5],[0.8,-0.5],[0.8,-0.38],[0.74,-0.2],[0.82,0],[0.98,0.2],[1.02,0.32],[0.96,0.42],[0.75,0.48],[0.45,0.5],[0,0.5]].map(([r,y])=>new THREE.Vector2(r,y)),32),gSph=new THREE.SphereGeometry(1,28,20),gHalf=new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI/2),gBx=new THREE.BoxGeometry(1,1,1),dkM=Mt(0x1a1410),lipM=Mt(0x8a4a3a);
-function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Group(),skin=Mt(SKINS[L.sk]),shirt=Mt(kit.c),shorts=Mt(kit.sh),_j=[shirt,shorts].forEach(m=>{m.roughness=0.85;if(JN.t){m.normalMap=JN.t;m.normalScale.set(0.6,0.6)}else JN.ms.push(m)}),sock=Mt(kit.so),boot=Mt(BOOTS[L.bt]),hair=Mt(HAIRC[L.hc]);
+const gLimb=new THREE.LatheGeometry([[0,-1],[0.55,-0.995],[0.8,-0.97],[0.84,-0.9],[0.9,-0.7],[1.02,-0.42],[1.04,-0.25],[1,-0.08],[0.85,-0.02],[0.5,0],[0,0]].map(([r,y])=>new THREE.Vector2(r,y)),14);const gCylC=new THREE.CylinderGeometry(1,1,1,12),gTorso=new THREE.LatheGeometry([[0,-0.5],[0.8,-0.5],[0.8,-0.38],[0.74,-0.2],[0.82,0],[0.98,0.2],[1.02,0.32],[0.96,0.42],[0.75,0.48],[0.45,0.5],[0,0.5]].map(([r,y])=>new THREE.Vector2(r,y)),18),gSph=new THREE.SphereGeometry(1,18,12),gHalf=new THREE.SphereGeometry(1,18,8,0,Math.PI*2,0,Math.PI/2),gBx=new THREE.BoxGeometry(1,1,1),dkM=Mt(0x1a1410),lipM=Mt(0x8a4a3a);
+function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Group(),skin=Mt(SKINS[L.sk]),shirt=Ms(kit.c),shorts=Ms(kit.sh),_j=[shirt,shorts].forEach(m=>{if(JN.t){m.normalMap=JN.t;m.normalScale.set(0.6,0.6)}else JN.ms.push(m)}),sock=Mt(kit.so),boot=Mt(BOOTS[L.bt]),hair=Mt(HAIRC[L.hc]);
  const M=(geo,mat,sx,sy,sz,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=!!sh;(par||b).add(m);return m},hy=0.94*k;
  M(gSph,shorts,0.17*bd,0.12*k,0.12*bd,0,hy,0,b,1);M(gTorso,shirt,0.2*bd,0.5*k,0.13*bd,0,hy+0.33*k,0,b,1);M(gCylC,skin,0.055,0.1*k,0.055,0,hy+0.62*k,0);
  const head=new THREE.Group();head.position.set(0,hy+0.77*k,0);b.add(head);M(gSph,skin,0.105,0.125,0.11,0,0,0,head,1);M(gSph,skin,0.08,0.065,0.08,0,-0.05,0.005,head);
@@ -398,7 +398,10 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
   if(cap&&sd<0)M(gCylC,Mt(0xffd400),0.066*bd,0.04,0.066*bd,0,-0.12*k,0,sh);arms.push(sh);elbows.push(el)}
  const nc=document.createElement('canvas');nc.width=nc.height=128;const n2=nc.getContext('2d');n2.fillStyle=hex(kit.num);n2.textAlign='center';n2.font='bold 20px system-ui';n2.fillText((name||'').toUpperCase(),64,26);n2.font='bold 76px system-ui';n2.fillText(num,64,104);
  const nm=new THREE.Mesh(new THREE.PlaneGeometry(0.3*bd,0.3*k),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(nc),transparent:true}));nm.position.set(0,hy+0.4*k,-0.122*bd);nm.rotation.y=Math.PI;b.add(nm);
+ const det=[];b.traverse(o=>{if(o.isMesh&&Math.max(o.scale.x,o.scale.y,o.scale.z)<0.062){det.push(o);o.castShadow=false}});DETS.push({b,det,on:true});if(DETS.length>500)DETS=DETS.filter(d=>{let o=d.b;while(o.parent)o=o.parent;return o===scene});
  return{b,legs,knees,arms,elbows,head,eyes,mouth}}
+// LOD: távoli játékosoknál az apró részletek (arc, ízületek) rejtve
+let DETS=[],lodF=0;function lodTick(){if(++lodF%6)return;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;for(const d of DETS){const e=d.b.matrixWorld.elements,dx=e[12]-cx,dy=e[13]-cy,dz=e[14]-cz,on=dx*dx+dy*dy+dz*dz<196;if(on!==d.on){d.on=on;for(const o of d.det)o.visible=on}}}
 function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:k.c,num:gk?0x111111:k.num},gk,num,name,L.cap);
  g.add(R.b);scene.add(g);g.position.set(base.x,0,base.z);
  return{g,b:R.b,pos:g.position,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,head:R.head,look:L,h:L.h,team:t,role,i,name,num,st,base:{...base},vel:new THREE.Vector3(),want:new THREE.Vector3(),dir:new THREE.Vector3(AD[t],0,0),ph:Math.random()*6,stun:0,think:0,hold:0,react:7,slideT:0,boostT:0,immune:0,skillCd:0,yc:0,out:false,guess:0,sta:100,jumpT:0}}
@@ -433,7 +436,7 @@ const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.45,8),Mb(0xffe14a));arr
 // Labda
 const bc=document.createElement('canvas');bc.width=128;bc.height=64;const b2=bc.getContext('2d');b2.fillStyle='#fff';b2.fillRect(0,0,128,64);b2.fillStyle='#222';
 for(let i=0;i<8;i++){b2.beginPath();b2.arc(i*16+8,(i%2)*32+16,6,0,7);b2.fill()}
-const bm=new THREE.Mesh(new THREE.SphereGeometry(R,36,24),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc)}));bm.castShadow=true;scene.add(bm);
+const bm=new THREE.Mesh(new THREE.SphereGeometry(R,24,16),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc)}));bm.castShadow=true;scene.add(bm);
 const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:null,cool:0,protect:0,lastTouch:0,target:null,offside:null,noOff:false,cz:0,w:new THREE.Vector3(),ps:0,shot:false,pen:false};
 
 // Állapot
@@ -896,7 +899,10 @@ function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.
  cam.position.set(camT.x,19,camT.z+42);cam.lookAt(camT.x,0,camT.z-7);
  if(user){ring.position.set(user.pos.x,0.04,user.pos.z);arrow.position.set(user.pos.x,2.45+Math.sin(performance.now()/200)*0.08,user.pos.z)}}
 let last=performance.now();
-function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}ren.render(scene,cam);requestAnimationFrame(loop)}
+// Dinamikus felbontás: ha akad, lejjebb veszi a renderfelbontást, ha bírja, visszaemeli
+function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;DR.acc=0;DR.n=0;if(DR.cool>0)return;
+ if(fps<50&&DR.pr>0.6){DR.pr=Math.max(0.6,DR.pr-0.2);ren.setPixelRatio(DR.pr);DR.cool=1}else if(fps>58&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=3}}
+function loop(now){lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}ren.render(scene,cam);requestAnimationFrame(loop)}
 
 // Hang (Web Audio, generált)
 let AC=null,crowdG=null,muted=false,noiseB=null;
