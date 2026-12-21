@@ -75,6 +75,17 @@ body{font-family:'Barlow Condensed',system-ui,sans-serif}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px}.tile.big h2{font-size:40px}.team{width:42vw}.team img{width:70px;height:70px}}
 #pb{left:auto!important;right:18px;top:50px!important}#snd{left:auto!important;right:66px;top:50px!important}
 #sqGrid{max-width:58vw}
+.fcm{background:linear-gradient(90deg,#03070dee 0%,#03070da0 38%,#03070d10 70%),linear-gradient(0deg,#03070dcc,#0000 35%)!important}
+.tile{background:#0a121ccc!important;border:1px solid #ffffff14!important;border-radius:2px!important;box-shadow:none;padding:16px 18px!important;display:flex!important;flex-direction:column;justify-content:flex-end}
+.tile:hover,.tile:focus-visible{transform:translateY(-2px)!important;border-color:#fff!important;background:#122030e6!important}
+.tile h2{font-size:28px!important;letter-spacing:.01em}.tile p{font-size:14px!important;opacity:.6!important;margin-top:2px!important}
+.tile.big{background:#0a121ccc!important;border-left:4px solid #3ad16b!important}.tile.big h2{font-size:64px!important}
+.feat{justify-content:flex-start!important}.feat small{color:#ffffff99!important;font-weight:700;font-size:12px}
+.team,.spin,.cta,.cta2{border-radius:2px!important}
+.keys{border-collapse:collapse;margin-top:14px;font:600 15px 'Barlow Condensed';color:#ffffffcc}.keys td{padding:3px 14px 3px 0}
+kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff55;border-radius:3px;background:#ffffff10;font:700 13px 'Barlow Condensed';text-align:center;color:#fff}
+#grain{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.06;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,#0000 55%,#0006 100%)}
 #rot{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 #joy{position:fixed;left:18px;bottom:18px;width:140px;height:140px;border-radius:50%;background:#ffffff1c;border:2px solid #fff4;z-index:3;display:none}
@@ -92,14 +103,15 @@ body{font-family:'Barlow Condensed',system-ui,sans-serif}
 <div id="pw"><i id="pwi"></i></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="btns"><div id="b6">SKILL</div><div id="b3">THROUGH</div><div id="b4">LOB</div><div id="b5">SPRINT</div><div id="b1">PASS</div><div id="b2">SHOOT</div></div>
+<div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
  <div class="top"><div class="logo">PITCH<b>11</b></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
-  <button class="tile big" id="tKick"><small>PLAY NOW</small><h2>KICK OFF</h2><p>Quick match vs the AI · SDG Stadium</p></button>
+  <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
-  <button class="tile" id="tSquad"><small>SQUAD</small><h2>PLAYER EDITOR</h2><p>Looks &amp; signature celebrations</p></button>
-  <label class="tile"><small>CUSTOM DATA</small><h2>IMPORT TEAMS</h2><p>Load a CSV file</p><input type="file" id="csv" accept=".csv,text/csv" hidden></label>
-  <button class="tile" id="tSet"><small>OPTIONS</small><h2>SETTINGS</h2><p>Graphics, difficulty, controls</p></button>
+  <button class="tile" id="tSquad"><h2>PLAYER EDITOR</h2></button>
+  <label class="tile"><h2>IMPORT TEAMS</h2><input type="file" id="csv" accept=".csv,text/csv" hidden></label>
+  <button class="tile" id="tSet"><h2>SETTINGS</h2></button>
  </div></section>
  <section id="t-play" class="tab"><div class="ko">
   <div class="team" id="kh"><small>HOME</small><img id="khc" alt=""><h2 id="khn"></h2><div class="ovr" id="kho"></div><div class="arr"><button data-s="sh" data-d="-1" aria-label="Previous">◀</button><button data-s="sh" data-d="1" aria-label="Next">▶</button></div></div>
@@ -111,8 +123,7 @@ body{font-family:'Barlow Condensed',system-ui,sans-serif}
  <section id="t-squad" class="tab"><div id="sqGrid" class="cards"></div><button id="edb" class="cta2">OPEN PLAYER EDITOR</button></section>
  <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
   <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><p id="csvs"></p>
-  <p class="help">No scripting: difficulty only makes the AI decide faster and smarter; both teams play by the same rules and ratings, and nothing changes during the match.</p>
-  <p class="help">Keyboard: WASD move · Shift sprint · E pass/tackle · Space shoot (hold for power)/slide · R through ball/switch · F lob/jockey · C skill (hold while shooting: finesse) · Q switch · Esc/P pause, subs, formation, replay · M sound · After your goal: move + celebrate with I/J/K/L (swipe), U (tap), O (hold), Enter done</p></section>
+    <table class="keys"><tr><td><kbd>WASD</kbd></td><td>Move</td></tr><tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr><tr><td><kbd>E</kbd></td><td>Pass / Tackle</td></tr><tr><td><kbd>Space</kbd></td><td>Shoot / Slide</td></tr><tr><td><kbd>R</kbd></td><td>Through ball</td></tr><tr><td><kbd>F</kbd></td><td>Lob / Jockey</td></tr><tr><td><kbd>C</kbd></td><td>Skill move</td></tr><tr><td><kbd>Q</kbd></td><td>Switch player</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr><tr><td><kbd>I J K L · U · O</kbd></td><td>Celebrate</td></tr></table></section>
  <div class="hint">Click / Tap Select · Esc Back</div>
  <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
 </div>
@@ -158,15 +169,15 @@ for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').inse
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e18);scene.fog=new THREE.Fog(0x10141f,170,340);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2.5));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
 document.body.prepend(ren.domElement);
 const cam=new THREE.PerspectiveCamera(45,1,0.5,500);
 function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xdfe6ff,0x22331c,0.6));
-const sun=new THREE.DirectionalLight(0xfff6e0,0.62);sun.position.set(30,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff6e0,0.62);sun.position.set(30,70,25);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
 Object.assign(sun.shadow.camera,{left:-70,right:70,top:50,bottom:-50,far:200});scene.add(sun);const fill=new THREE.DirectionalLight(0xe8eeff,0.25);fill.position.set(-40,60,-30);scene.add(fill);
-const Mt=c=>new THREE.MeshLambertMaterial({color:c}),Mb=c=>new THREE.MeshBasicMaterial({color:c});
+const Mt=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.72,metalness:0}),Mb=c=>new THREE.MeshBasicMaterial({color:c});
 
 // Pálya
 const S=14,MG=6,cv=document.createElement('canvas');cv.width=(W+2*MG)*S;cv.height=(H+2*MG)*S;const c=cv.getContext('2d');
@@ -185,7 +196,7 @@ for(const sd of[-1,1]){const gx=sd*HW;
  c.beginPath();c.arc(px(gx-sd*11),pz(0),0.3*S,0,7);c.fill();
  c.beginPath();const a=Math.acos(5.5/9.15);if(sd>0)c.arc(px(gx-11),pz(0),9.15*S,Math.PI-a,Math.PI+a);else c.arc(px(gx+11),pz(0),9.15*S,-a,a);c.stroke();}
 c.beginPath();c.arc(px(0),pz(0),0.3*S,0,7);c.fill();
-const tex=new THREE.CanvasTexture(cv);tex.anisotropy=8;
+const tex=new THREE.CanvasTexture(cv);tex.anisotropy=Math.min(16,ren.capabilities?.getMaxAnisotropy?.()||8);
 const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshPhongMaterial({map:tex,shininess:8,specular:0x1c2a1c}));
 pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),Mt(0x2c5a2a));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;scene.add(ground);
@@ -345,12 +356,12 @@ function fxTick(dt){if(fxT>0){fxT-=dt;const pts=teamPts[fxTeam];if(pts.length){f
 const confN=300,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.14,0.09),new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),confN),cD=[...Array(confN)].map(()=>({p:new THREE.Vector3(),r:0})),_m=new THREE.Matrix4(),_c=new THREE.Color();let confT=0;conf.visible=false;scene.add(conf);
 function confStart(t){const sd=t===0?1:-1;cD.forEach((d,i)=>{d.p.set(sd*(HW+rnd(6,22)),rnd(16,26),rnd(-30,30));d.r=Math.random()*6;conf.setColorAt(i,_c.setHex(Math.random()<0.5?kits[t].c:0xffffff))});conf.instanceColor.needsUpdate=true;conf.visible=true;confT=7}
 function confTick(dt,t){if(confT<=0)return;confT-=dt;cD.forEach((d,i)=>{d.p.y=Math.max(0.5,d.p.y-dt*1.6);d.p.x+=Math.sin(t*2+d.r)*dt*0.8;_q.setFromEuler(_e.set(t*3+d.r,t*2+d.r,0));conf.setMatrixAt(i,_m.compose(d.p,_q,_s.set(1,1,1)))});conf.instanceMatrix.needsUpdate=true;if(confT<=0)conf.visible=false}
-function applyQ(q){ren.setPixelRatio(q==='low'?1:q==='med'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2));const sh=q!=='low';if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
+function applyQ(q){ren.setPixelRatio(q==='low'?1:q==='med'?Math.min(devicePixelRatio,1.5):Math.min(devicePixelRatio,2.5));const sh=q!=='low';if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
  const fr=q==='low'?0.35:q==='med'?0.7:1;fanMeshes.forEach(im=>{im.count=Math.floor(im.userData.n*fr);im.children[0].count=im.count});shafts.forEach(m=>m.visible=q==='high');flags.forEach(f=>f.g.visible=q!=='low');resize()}
 function chanceBuzz(){exc[2]=Math.max(exc[2],0.25)}
 
 // Játékosok
-const gB=new THREE.CylinderGeometry(0.31,0.24,0.62,10),gS=new THREE.CylinderGeometry(0.29,0.27,0.28,10),gL=new THREE.CylinderGeometry(0.09,0.07,0.75,6),gH=new THREE.SphereGeometry(0.19,12,10),
+const gB=new THREE.CylinderGeometry(0.31,0.24,0.62,22,2),gS=new THREE.CylinderGeometry(0.29,0.27,0.28,10),gL=new THREE.CylinderGeometry(0.09,0.07,0.75,6),gH=new THREE.SphereGeometry(0.19,24,18),
  gHair=new THREE.SphereGeometry(0.2,12,6,0,Math.PI*2,0,Math.PI/2),gBoot=new THREE.BoxGeometry(0.13,0.09,0.26),gArm=new THREE.CylinderGeometry(0.06,0.05,0.55,6),gNum=new THREE.PlaneGeometry(0.34,0.34);
 gL.translate(0,-0.375,0);gArm.translate(0,-0.275,0);
 const SKIN=[0xe8c09a,0xc68e5f,0x8a5a3a],HAIR=[0x1a1208,0x4a2c12,0xc9a24a,0x111111],bootM=Mt(0x111111);
@@ -364,7 +375,7 @@ let players=[],teams=[[],[]],kits=[];
 const SKINS=[0xf1d1b5,0xe0b48f,0xc98e62,0xa86b45,0x7a4a2e,0x4e2f1d],HAIRC=[0x111111,0x3b2414,0x6b4423,0xc9a24a,0xe0cc96,0x8a2a12],BOOTS=[0x111111,0xffffff,0xff3a1a,0x2a7aff,0xffd400,0x2bd46b];
 const LN={sk:['Very light','Light','Medium','Olive','Brown','Dark brown'],hs:['Short','Buzz cut','Long','Mohawk','Bald','Afro','Bun'],hc:['Black','Dark brown','Brown','Blonde','Platinum','Red'],bp:['None','Stubble','Beard'],bt:['Black','White','Red','Blue','Yellow','Green']};
 function genLook(r,role){const H={GK:[1.86,1.97],D:[1.8,1.93],M:[1.7,1.85],F:[1.72,1.9]}[role];return{h:+(H[0]+r()*(H[1]-H[0])).toFixed(2),bd:+(role==='D'?1.05+r()*0.1:role==='M'?0.9+r()*0.1:role==='GK'?1+r()*0.1:0.95+r()*0.12).toFixed(2),sk:Math.floor(r()*6),hs:Math.floor(r()*7),hc:Math.floor(r()*6),bp:Math.floor(r()*3),bt:Math.floor(r()*6),cap:false}}
-const gLimb=new THREE.CylinderGeometry(1,0.85,1,8);gLimb.translate(0,-0.5,0);const gCylC=new THREE.CylinderGeometry(1,1,1,10),gTorso=new THREE.CylinderGeometry(1,0.78,1,12),gSph=new THREE.SphereGeometry(1,14,10),gHalf=new THREE.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI/2),gBx=new THREE.BoxGeometry(1,1,1),dkM=Mt(0x1a1410),lipM=Mt(0x8a4a3a);
+const gLimb=new THREE.CylinderGeometry(1,0.85,1,18);gLimb.translate(0,-0.5,0);const gCylC=new THREE.CylinderGeometry(1,1,1,18),gTorso=new THREE.CylinderGeometry(1,0.78,1,12),gSph=new THREE.SphereGeometry(1,28,20),gHalf=new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI/2),gBx=new THREE.BoxGeometry(1,1,1),dkM=Mt(0x1a1410),lipM=Mt(0x8a4a3a);
 function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Group(),skin=Mt(SKINS[L.sk]),shirt=Mt(kit.c),shorts=Mt(kit.sh),sock=Mt(kit.so),boot=Mt(BOOTS[L.bt]),hair=Mt(HAIRC[L.hc]);
  const M=(geo,mat,sx,sy,sz,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=!!sh;(par||b).add(m);return m},hy=0.94*k;
  M(gSph,shorts,0.17*bd,0.12*k,0.12*bd,0,hy,0,b,1);M(gTorso,shirt,0.2*bd,0.5*k,0.13*bd,0,hy+0.33*k,0,b,1);M(gCylC,skin,0.055,0.1*k,0.055,0,hy+0.62*k,0);
@@ -417,7 +428,7 @@ const arrow=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.45,8),Mb(0xffe14a));arr
 // Labda
 const bc=document.createElement('canvas');bc.width=128;bc.height=64;const b2=bc.getContext('2d');b2.fillStyle='#fff';b2.fillRect(0,0,128,64);b2.fillStyle='#222';
 for(let i=0;i<8;i++){b2.beginPath();b2.arc(i*16+8,(i%2)*32+16,6,0,7);b2.fill()}
-const bm=new THREE.Mesh(new THREE.SphereGeometry(R,16,12),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc)}));bm.castShadow=true;scene.add(bm);
+const bm=new THREE.Mesh(new THREE.SphereGeometry(R,36,24),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(bc)}));bm.castShadow=true;scene.add(bm);
 const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:null,cool:0,protect:0,lastTouch:0,target:null,offside:null,noOff:false,cz:0,w:new THREE.Vector3(),ps:0,shot:false,pen:false};
 
 // Állapot
