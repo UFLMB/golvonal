@@ -197,7 +197,12 @@ for(const sd of[-1,1]){const gx=sd*HW;
  c.beginPath();const a=Math.acos(5.5/9.15);if(sd>0)c.arc(px(gx-11),pz(0),9.15*S,Math.PI-a,Math.PI+a);else c.arc(px(gx+11),pz(0),9.15*S,-a,a);c.stroke();}
 c.beginPath();c.arc(px(0),pz(0),0.3*S,0,7);c.fill();
 const tex=new THREE.CanvasTexture(cv);tex.anisotropy=Math.min(16,ren.capabilities?.getMaxAnisotropy?.()||8);
-const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshPhongMaterial({map:tex,shininess:8,specular:0x1c2a1c}));
+const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshStandardMaterial({map:tex,roughness:0.86,metalness:0}));
+// CC0 textúrák (Poly Haven) – ha nem töltődnek be, marad a generált pálya
+const TL=THREE.TextureLoader?new THREE.TextureLoader():null,JN={t:null,ms:[]};
+if(TL){TL.load('assets/grass_nor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set((W+2*MG)/3,(H+2*MG)/3);t.anisotropy=tex.anisotropy;pitch.material.normalMap=t;pitch.material.normalScale.set(0.55,0.55);pitch.material.needsUpdate=true},undefined,()=>{});
+ if(typeof Image!=='undefined'){const gi=new Image();gi.onload=()=>{const T=Math.round(3*S);c.save();c.globalAlpha=0.28;c.globalCompositeOperation='overlay';for(let x=0;x<cv.width;x+=T)for(let y=0;y<cv.height;y+=T)c.drawImage(gi,x,y,T,T);c.restore();tex.needsUpdate=true};gi.src='assets/grass_diff.jpg'}
+ TL.load('assets/jersey_nor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);JN.t=t;for(const m of JN.ms){m.normalMap=t;m.normalScale.set(0.6,0.6);m.needsUpdate=true}},undefined,()=>{})}
 pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),Mt(0x2c5a2a));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;scene.add(ground);
 
@@ -376,7 +381,7 @@ const SKINS=[0xf1d1b5,0xe0b48f,0xc98e62,0xa86b45,0x7a4a2e,0x4e2f1d],HAIRC=[0x111
 const LN={sk:['Very light','Light','Medium','Olive','Brown','Dark brown'],hs:['Short','Buzz cut','Long','Mohawk','Bald','Afro','Bun'],hc:['Black','Dark brown','Brown','Blonde','Platinum','Red'],bp:['None','Stubble','Beard'],bt:['Black','White','Red','Blue','Yellow','Green']};
 function genLook(r,role){const H={GK:[1.86,1.97],D:[1.8,1.93],M:[1.7,1.85],F:[1.72,1.9]}[role];return{h:+(H[0]+r()*(H[1]-H[0])).toFixed(2),bd:+(role==='D'?1.05+r()*0.1:role==='M'?0.9+r()*0.1:role==='GK'?1+r()*0.1:0.95+r()*0.12).toFixed(2),sk:Math.floor(r()*6),hs:Math.floor(r()*7),hc:Math.floor(r()*6),bp:Math.floor(r()*3),bt:Math.floor(r()*6),cap:false}}
 const gLimb=new THREE.CylinderGeometry(1,0.85,1,18);gLimb.translate(0,-0.5,0);const gCylC=new THREE.CylinderGeometry(1,1,1,18),gTorso=new THREE.CylinderGeometry(1,0.78,1,12),gSph=new THREE.SphereGeometry(1,28,20),gHalf=new THREE.SphereGeometry(1,28,14,0,Math.PI*2,0,Math.PI/2),gBx=new THREE.BoxGeometry(1,1,1),dkM=Mt(0x1a1410),lipM=Mt(0x8a4a3a);
-function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Group(),skin=Mt(SKINS[L.sk]),shirt=Mt(kit.c),shorts=Mt(kit.sh),sock=Mt(kit.so),boot=Mt(BOOTS[L.bt]),hair=Mt(HAIRC[L.hc]);
+function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Group(),skin=Mt(SKINS[L.sk]),shirt=Mt(kit.c),shorts=Mt(kit.sh),_j=[shirt,shorts].forEach(m=>{m.roughness=0.85;if(JN.t){m.normalMap=JN.t;m.normalScale.set(0.6,0.6)}else JN.ms.push(m)}),sock=Mt(kit.so),boot=Mt(BOOTS[L.bt]),hair=Mt(HAIRC[L.hc]);
  const M=(geo,mat,sx,sy,sz,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=!!sh;(par||b).add(m);return m},hy=0.94*k;
  M(gSph,shorts,0.17*bd,0.12*k,0.12*bd,0,hy,0,b,1);M(gTorso,shirt,0.2*bd,0.5*k,0.13*bd,0,hy+0.33*k,0,b,1);M(gCylC,skin,0.055,0.1*k,0.055,0,hy+0.62*k,0);
  const head=new THREE.Group();head.position.set(0,hy+0.77*k,0);b.add(head);M(gSph,skin,0.105,0.125,0.11,0,0,0,head,1);

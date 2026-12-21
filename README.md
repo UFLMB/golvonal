@@ -48,3 +48,7 @@ Oszlopok (`;` vagy `,` elválasztó, fejléc kötelező; minta: `pitch11_csapato
 ## Beépített játékoskeret
 247 licencelt játékos (köztük 11 legenda) a valódi klubjuk szerint csoportosítva, leíró, angol (város + szín) csapatnévvel és saját, általános pajzsos címerrel (a mezszín a klub hagyományos színeit követi). Az 5-nél kevesebb játékossal szereplő klubok játékosai 4 „World XI” csapatba kerültek, a legendák a „Legends XI”-be. A hiányzó posztokat kitalált játékosok töltik ki. A valódi klub a Játékosszerkesztőben adatként látszik.
 Frissítés: `pdftotext -raw players.pdf players.txt && python3 tools/roster.py players.txt tools/roster.json`, majd a JSON az `index.html` `rosterData` blokkjába kerül.
+
+## Külső grafikai elemek
+- assets/grass_diff.jpg, grass_nor.jpg: Poly Haven „Leafy Grass” (CC0)
+- assets/jersey_nor.jpg: Poly Haven „Cotton Jersey” (CC0)
