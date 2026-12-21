@@ -43,5 +43,5 @@ Oszlopok (`;` vagy `,` elválasztó, fejléc kötelező; minta: `pitch11_csapato
 - `borszin`, `frizura`, `hajszin`, `szakall`, `cipo`, `golorom`: a játékban látható nevek (pl. „Afro”, „Szív”) vagy sorszám. `kapitany`: igen/üres.
 
 ## Beépített játékoskeret
-A játék alapból 247 licencelt játékost tartalmaz (köztük 11 legendát) 12 kitalált klubba osztva, kiegyenlített erővel. A klubok kitaláltak, mert a FIFPRO-licenc a játékosokra szól, a klubok nevére/címerére nem.
-Frissítés: `pdftotext -raw players.pdf players.txt && python3 tools/roster.py players.txt tools/roster.json`, majd a JSON az `index.html` `rosterData` blokkjába kerül. Statisztikák: tempó, lövés, passz, cselezés, védekezés, fizikum, kapus (átlag), magasság, testalkat (testsúlyból). Ha egy játékos több kártyán is szerepel, a legmagasabb értékelésű változat számít.
+247 licencelt játékos (köztük 11 legenda) a valódi klubjuk szerint csoportosítva, de saját, kitalált csapatnévvel és címerrel (a mezszín a klub hagyományos színeit követi). Az 5-nél kevesebb játékossal szereplő klubok játékosai 4 „Világválogatott” csapatba kerültek, a legendák a „Legendák XI”-be. A hiányzó posztokat kitalált játékosok töltik ki. A valódi klub a Játékosszerkesztőben adatként látszik.
+Frissítés: `pdftotext -raw players.pdf players.txt && python3 tools/roster.py players.txt tools/roster.json`, majd a JSON az `index.html` `rosterData` blokkjába kerül.
