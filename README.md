@@ -19,6 +19,8 @@
 - Átvezetők több változatban: meccs előtti felvezetés (4), gólünneplés (5 ünneplés × 3 kamera + szurkolói kép), visszajátszás (4 kameraszög, néha két szögből), félidő és lefújás (2), lapok (2 kamera, piros lapnál levonulás), csere táblával, pontrúgás a rúgó mögül
 - Tévés felvezetés: nyitóképernyő (2 változat), meccskártya, 4 nyitókép, bevonulás az alagútból, felsorakozás, mindkét kezdőcsapat felállással, kapitányok
 - Levezetés: végeredmény a gólszerzőkkel, 3 változat (kézfogás, tiszteletkör, ünneplés középen), a meccs embere, statisztikák (birtoklás, lövés, passz, szerelés, szöglet, fault, lap)
+- Részletes, testreszabható játékosmodellek (ízületek, arc, 7 frizura, 6 hajszín, szakáll, 6 bőrszín, magasság, testalkat, cipőszín, név és mezszám a háton, kapitányi karszalag, kapuskesztyű), szerepkör szerinti alapértékekkel
+- Játékosszerkesztő a menüben (böngészőben mentve)
 - Kommentár-feliratok
 
 ## Irányítás (gépen)
