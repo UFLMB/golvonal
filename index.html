@@ -266,7 +266,7 @@ function kidsMake(){kidsClear();teams.forEach((tm,t)=>act(tm).forEach(p=>{const 
 function kidsTick(){for(const k of kids){const p=k.p,dx=p.dir.x,dz=p.dir.z,l=hyp(dx,dz)||1;k.g.position.set(p.pos.x+dz/l*0.6,0,p.pos.z-dx/l*0.6);k.g.rotation.y=p.g.rotation.y;const a=p.legs[0].rotation.x;k.R.legs[0].rotation.x=a;k.R.legs[1].rotation.x=-a}}
 function seatTeam(k){slots(k).forEach(([x,z,ry],i)=>{const p=teams[k][i];if(!p||p.out)return;p.pos.set(x+Math.sin(ry)*0.6,0,z+Math.cos(ry)*0.6);p.g.rotation.y=ry;p.dir.set(Math.sin(ry),0,Math.cos(ry));setPose(p,'sit',4)})}
 const TALK=['Nyomjuk tovább, a második félidő a miénk!','Jobban kell zárnunk a középpályát.','Türelem, a helyzetek jönni fognak.','Több mozgást a labda nélkül!','Szélen kell támadnunk, ott üresek.'];
-function roomShot(k,talk){const sx=k?1:-1;return{dur:3.2,noMove:true,start:()=>{seatTeam(k);const c=coaches[k];if(c){c.pos.set(sx*5.4,0,-DZ);c.g.rotation.y=sx*Math.PI/2;setPose(c,talk?'fist':'card',3.2)}ovl(talk?`<h3>Félidő – ${crest(k)}öltöző</h3>Edző: „${pick(TALK)}”`:`<h3>${crest(k)}${kits[k].n} öltözője</h3>Készülnek a csapatok…`)},
+function roomShot(k,talk){const sx=k?1:-1;return{dur:3.2,noMove:true,start:()=>{seatTeam(k);const c=coaches[k];if(c){c.pos.set(sx*5.4,0,-DZ);c.g.rotation.y=sx*Math.PI/2;setPose(c,talk?'fist':'card',3.2);if(talk)c.talkT=3.2}ovl(talk?`<h3>Félidő – ${crest(k)}öltöző</h3>Edző: „${pick(TALK)}”`:`<h3>${crest(k)}${kits[k].n} öltözője</h3>Készülnek a csapatok…`)},
  cam:t=>[V3(sx*(3.7+t*0.3),1.75,-DZ+2.4-t*0.6),V3(sx*10.5,1.15,-DZ-0.5+t*0.4)]}}
 function cineRoom(done){playCine([roomShot(Math.random()<0.6?0:1,true)],()=>{ovlOff();done()})}
 function shakeShot(){const H=act(teams[0]),A=act(teams[1]);return{dur:5,noMove:true,start:()=>{kidsClear();ovl('<h3>Kézfogás</h3>A vendégek végigvonulnak a hazai sor előtt');H.forEach((p,i)=>{p.pos.set(-(1.5+i*1.35),0,-3);p.g.rotation.y=0});A.forEach(p=>p.g.rotation.y=-Math.PI/2)},
@@ -274,7 +274,7 @@ function shakeShot(){const H=act(teams[0]),A=act(teams[1]);return{dur:5,noMove:t
  cam:t=>{const x=6-t*6.5;return[V3(x-1,1.6,2.8),V3(x-2.5,1.3,-2.5)]}}}
 const QUOTES={w:['Nagyon büszke vagyok a csapatra, ma mindenki odatette magát.','A szurkolók végig hajtottak minket, ez a győzelem az övék is.','Megérdemelten nyertünk, de a következő meccsen is így kell játszanunk.'],d:['Mindkét csapatnak voltak helyzetei, igazságos a döntetlen.','Többet akartunk, de egy pontot is meg kell becsülni.'],l:['Ma nem jött össze, de fel fogunk állni.','Az ellenfél jobb volt, ebből tanulnunk kell.']};
 function pressShot(m,w){const v=Math.random()<0.5,q=pick(QUOTES[w<0?'d':w===m.team?'w':'l']);return{dur:4,noMove:true,start:()=>{ovl(`<h3>${v?'Sajtótájékoztató':'Villáminterjú'}</h3>${crest(m.team)}#${m.num} ${m.name}: „${q}”`);
-  if(v){m.pos.set(-0.9,0,-(TZ1+7.15));m.g.rotation.y=0;setPose(m,'sit',4.2);const c=coaches[m.team];if(c){c.pos.set(0.9,0,-(TZ1+7.15));c.g.rotation.y=0;setPose(c,'sit',4.2)}}else{m.pos.set(0,0,-(TZ1+7.3));m.g.rotation.y=0;m.pose=null}},
+  if(v){m.pos.set(-0.9,0,-(TZ1+7.15));m.g.rotation.y=0;setPose(m,'sit',4.2);m.talkT=4;const c=coaches[m.team];if(c){c.pos.set(0.9,0,-(TZ1+7.15));c.g.rotation.y=0;setPose(c,'sit',4.2)}}else{m.pos.set(0,0,-(TZ1+7.3));m.g.rotation.y=0;m.pose=null;m.talkT=4}},
  upd:()=>{if(Math.random()<0.08)spawnFlash([pick([-4.6,4.6]),1.5,-(TZ1+1)])},cam:v?t=>[V3(t*0.15,1.55,-(TZ1+1.4)),V3(0,1.2,-(TZ1+7))]:t=>[V3(0.35+t*0.05,1.65,-(TZ1+4.8)),V3(0,1.5,-(TZ1+7.3))]}}
 const smC=document.createElement('canvas');smC.width=smC.height=64;{const g=smC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,0.8)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
 const smT=new THREE.CanvasTexture(smC),puffs=[...Array(40)].map(()=>{const q=new THREE.Sprite(new THREE.SpriteMaterial({map:smT,transparent:true,depthWrite:false,opacity:0}));q.visible=false;q.userData={t:0};scene.add(q);return q});
@@ -311,8 +311,8 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
  const M=(geo,mat,sx,sy,sz,x,y,z,par,sh)=>{const m=new THREE.Mesh(geo,mat);m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=!!sh;(par||b).add(m);return m},hy=0.94*k;
  M(gSph,shorts,0.17*bd,0.12*k,0.12*bd,0,hy,0,b,1);M(gTorso,shirt,0.2*bd,0.5*k,0.13*bd,0,hy+0.33*k,0,b,1);M(gCylC,skin,0.055,0.1*k,0.055,0,hy+0.62*k,0);
  const head=new THREE.Group();head.position.set(0,hy+0.77*k,0);b.add(head);M(gSph,skin,0.105,0.125,0.11,0,0,0,head,1);
- for(const sd of[-1,1]){M(gSph,dkM,0.016,0.016,0.01,sd*0.038,0.02,0.1,head);M(gSph,skin,0.02,0.035,0.015,sd*0.105,0,0,head)}
- M(gBx,skin,0.025,0.045,0.03,0,-0.01,0.112,head);M(gBx,lipM,0.04,0.009,0.01,0,-0.052,0.104,head);
+ const eyes=[];for(const sd of[-1,1]){eyes.push(M(gSph,dkM,0.016,0.016,0.01,sd*0.038,0.02,0.1,head));M(gSph,skin,0.02,0.035,0.015,sd*0.105,0,0,head)}
+ M(gBx,skin,0.025,0.045,0.03,0,-0.01,0.112,head);const mouth=M(gBx,lipM,0.04,0.009,0.01,0,-0.052,0.104,head);
  const cap0=()=>M(gHalf,hair,0.113,0.09,0.119,0,0.03,-0.005,head);
  [()=>cap0(),()=>M(gHalf,hair,0.108,0.075,0.113,0,0.035,0,head),()=>{cap0();M(gBx,hair,0.2,0.2,0.06,0,-0.06,-0.09,head)},()=>M(gBx,hair,0.03,0.07,0.2,0,0.11,-0.01,head),()=>0,()=>M(gSph,hair,0.135,0.12,0.125,0,0.065,-0.04,head),()=>{cap0();M(gSph,hair,0.05,0.05,0.05,0,0.07,-0.12,head)}][L.hs]();
  if(L.bp)M(gSph,L.bp===1?Mt(new THREE.Color(SKINS[L.sk]).lerp(new THREE.Color(HAIRC[L.hc]),0.4).getHex()):hair,0.1,0.07,0.1,0,-0.06,0.015,head);
@@ -324,10 +324,10 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
   if(cap&&sd<0)M(gCylC,Mt(0xffd400),0.066*bd,0.04,0.066*bd,0,-0.12*k,0,sh);arms.push(sh);elbows.push(el)}
  const nc=document.createElement('canvas');nc.width=nc.height=128;const n2=nc.getContext('2d');n2.fillStyle=hex(kit.num);n2.textAlign='center';n2.font='bold 20px system-ui';n2.fillText((name||'').toUpperCase(),64,26);n2.font='bold 76px system-ui';n2.fillText(num,64,104);
  const nm=new THREE.Mesh(new THREE.PlaneGeometry(0.3*bd,0.3*k),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(nc),transparent:true}));nm.position.set(0,hy+0.4*k,-0.122*bd);nm.rotation.y=Math.PI;b.add(nm);
- return{b,legs,knees,arms,elbows,head}}
+ return{b,legs,knees,arms,elbows,head,eyes,mouth}}
 function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:k.c,num:gk?0x111111:k.num},gk,num,name,L.cap);
  g.add(R.b);scene.add(g);g.position.set(base.x,0,base.z);
- return{g,b:R.b,pos:g.position,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,look:L,h:L.h,team:t,role,i,name,num,st,base:{...base},vel:new THREE.Vector3(),want:new THREE.Vector3(),dir:new THREE.Vector3(AD[t],0,0),ph:Math.random()*6,stun:0,think:0,hold:0,react:7,slideT:0,boostT:0,immune:0,skillCd:0,yc:0,out:false,guess:0,sta:100,jumpT:0}}
+ return{g,b:R.b,pos:g.position,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,look:L,h:L.h,team:t,role,i,name,num,st,base:{...base},vel:new THREE.Vector3(),want:new THREE.Vector3(),dir:new THREE.Vector3(AD[t],0,0),ph:Math.random()*6,stun:0,think:0,hold:0,react:7,slideT:0,boostT:0,immune:0,skillCd:0,yc:0,out:false,guess:0,sta:100,jumpT:0}}
 function applyForm(t,k){formOf(k).forEach(([role,x,z],j)=>{const p=teams[t][j+1];if(!p)return;p.role=role;p.base={x:x*AD[t],z:z*AD[t]}})}
 function buildTeams(hi,ai){players.forEach(p=>scene.remove(p.g));players=[];teams=[[],[]];benches=[[],[]];subsLeft=[5,5];aiSubStage=0;
  const hc=CLUBS[hi],acl=CLUBS[ai],cd=(a,b)=>Math.abs((a>>16)-(b>>16))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255));
@@ -611,7 +611,7 @@ function makeOfficial(col){const g=new THREE.Group(),R=buildRig({h:1.8,bd:1,sk:1
 function initOfficials(){refs=[makeOfficial(0x111111),makeOfficial(0xf2e14a),makeOfficial(0xf2e14a)];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
  cardM=new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.17),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));cardM.position.set(0,-0.62,0.05);cardM.visible=false;refs[0].arms[1].add(cardM);
  fo4=makeOfficial(0x111111);fo4.pos.set(4,0,-(HH+1.6));b4C=document.createElement('canvas');b4C.width=128;b4C.height=72;board4=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b4C)}));board4.position.set(3.4,2.1,-(HH+1.3));board4.visible=false;scene.add(board4);
- coaches=[0,1].map(k=>{const R=buildRig({h:1.82,bd:1.05,sk:k?3:1,hs:k?4:1,hc:k?0:3,bp:1,bt:0},{c:0x1e2430,sh:0x2a2f38,so:0x111111,num:0x1e2430,full:1},false,'','',false),g=new THREE.Group();g.add(R.b);scene.add(g);return{g,b:R.b,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,pos:g.position,h:1.82}});
+ coaches=[0,1].map(k=>{const R=buildRig({h:1.82,bd:1.05,sk:k?3:1,hs:k?4:1,hc:k?0:3,bp:1,bt:0},{c:0x1e2430,sh:0x2a2f38,so:0x111111,num:0x1e2430,full:1},false,'','',false),g=new THREE.Group();g.add(R.b);scene.add(g);return{g,b:R.b,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,pos:g.position,h:1.82}});
  {const R=buildRig({h:2,bd:1.45,sk:0,hs:4,hc:0,bp:0,bt:4},{c:0x3ad16b,sh:0x3ad16b,so:0x3ad16b,num:0xffffff,full:1},false,'','',false),g=new THREE.Group(),hd=new THREE.Mesh(gSph,Mt(0x3ad16b));hd.scale.set(0.3,0.28,0.28);R.head.add(hd);
   for(const sx of[-1,1]){const e=new THREE.Mesh(gSph,Mt(0xffffff));e.scale.setScalar(0.07);e.position.set(sx*0.1,0.06,0.24);R.head.add(e);const pu=new THREE.Mesh(gSph,Mt(0x111111));pu.scale.setScalar(0.035);pu.position.set(sx*0.1,0.06,0.3);R.head.add(pu);const ea=new THREE.Mesh(gSph,Mt(0x2a9a55));ea.scale.set(0.08,0.12,0.05);ea.position.set(sx*0.22,0.24,0);R.head.add(ea)}
   g.add(R.b);scene.add(g);mascot={g,b:R.b,legs:R.legs,arms:R.arms,pos:g.position,h:2}}
@@ -632,6 +632,9 @@ function cineTick(dt){const c=cine,sh=c.shots[c.i];c.t+=dt;c.T+=dt;sh.upd&&sh.up
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{const n=c.shots[c.i];n.start&&n.start()}}}
 function endCine(){if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
 function setPose(p,k,t){p.pose=k;p.poseT=t}
+const SHOUT={up:1,fist:1,slide:1,spin:1,plane:1};
+function faceTick(p,dt,T){if(!p.eyes)return;if((p.blinkT=(p.blinkT??Math.random()*4)-dt)<0){if(p.blinkT<-0.12)p.blinkT=2+Math.random()*3.5}const cl=p.blinkT<0;p.eyes[0].scale.y=p.eyes[1].scale.y=cl?0.003:0.016;
+ const m=p.mouth;if(p.talkT>0){p.talkT-=dt;m.scale.y=0.009+Math.abs(Math.sin(T*13+p.num)*Math.sin(T*5.3))*0.026;m.scale.x=0.04}else if(SHOUT[p.pose]){m.scale.y=0.034;m.scale.x=0.05}else if(p.pose==='down'||p.pose==='head'){m.scale.y=0.006;m.scale.x=0.036}else{m.scale.y=0.009;m.scale.x=0.04}}
 function applyPose(p,dt,T){if(!p.pose)return;const A=p.arms,b=p.b;if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.y=0;A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);return}
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
@@ -760,7 +763,7 @@ function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.
  cam.position.set(camT.x,19,camT.z+42);cam.lookAt(camT.x,0,camT.z-7);
  if(user){ring.position.set(user.pos.x,0.04,user.pos.z);arrow.position.set(user.pos.x,2.45+Math.sin(performance.now()/200)*0.08,user.pos.z)}}
 let last=performance.now();
-function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T)}ren.render(scene,cam);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.033,(now-last)/1000);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}ren.render(scene,cam);requestAnimationFrame(loop)}
 
 // Hang (Web Audio, generált)
 let AC=null,crowdG=null,muted=false,noiseB=null;
