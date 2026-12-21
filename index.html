@@ -40,6 +40,10 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 #ed input[type=text],#ed input:not([type]){font-size:16px;padding:8px;border-radius:8px;border:0}#ed input[type=range]{width:100%;accent-color:#3ad16b}#ed select{min-width:0;width:100%}
 #ed button{font-size:15px;padding:10px 16px;border:0;border-radius:8px;font-weight:800;cursor:pointer;background:#3ad16b;color:#03210f}#ed #er{background:#ffffff26;color:#fff}
 .ov button.sec{background:#ffffff26;color:#fff;font-size:15px;padding:10px 22px}
+#cel{position:fixed;bottom:10px;left:10px;right:10px;display:none;gap:6px;overflow-x:auto;z-index:5;padding-bottom:4px}
+@media (pointer:coarse){#cel{left:170px}}
+#cel button{flex:none;padding:11px 12px;border-radius:8px;background:#000c;color:#fff;border:1px solid #fff5;font:700 13px system-ui;cursor:pointer}#cel button b{color:#3ad16b}#cel .done{background:#3ad16b;color:#03210f}
+#celh{position:fixed;top:44px;left:50%;transform:translateX(-50%);background:#000b;padding:5px 12px;border-radius:6px;font-size:13px;z-index:5;display:none;white-space:nowrap}
 #rot{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 #joy{position:fixed;left:18px;bottom:18px;width:140px;height:140px;border-radius:50%;background:#ffffff1c;border:2px solid #fff4;z-index:3;display:none}
@@ -61,7 +65,7 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 <div class="row"><label>Csapatod<select id="sh"></select></label><label>Ellenfél<select id="sa"></select></label></div>
 <div class="row"><label>Felállás<select id="sf"></select></label><label>Nehézség<select id="sd"></select></label><label>Meccshossz<select id="sl"><option value="240">4 perc</option><option value="360">6 perc</option><option value="600">10 perc</option></select></label><label>Grafika<select id="sq"><option value="low">Alacsony</option><option value="med">Közepes</option><option value="high">Magas</option></select></label></div>
 <p>Nincs scripting: a gép a nehézségtől függően csak gyorsabban és okosabban dönt, a csapatok ugyanazok szerint a szabályok és értékek szerint játszanak, és a meccs alatt semmi sem változik.</p>
-<p>Gépen: WASD mozgás · Shift sprint · E passz/szerelés · Space lövés (nyomva tartva erősebb)/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben nyomva: finesse) · Q váltás · Esc/P szünet, cserék, felállás · M hang</p>
+<p>Gépen: WASD mozgás · Shift sprint · E passz/szerelés · Space lövés (nyomva tartva erősebb)/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben nyomva: finesse) · Q váltás · Esc/P szünet, cserék, felállás · M hang · Saját gólnál: mozgás + 1–0 gólöröm, Enter kész</p>
 <button id="go">Kezdés</button><button id="edb" class="sec">Játékosszerkesztő</button></div>
 <div id="ed" style="display:none"><h2>Játékosszerkesztő</h2><label>Játékos<select id="ep"></select></label><label>Név<input id="en" maxlength="14"></label>
 <label>Magasság: <span id="ehv"></span><input type="range" id="eh" min="1.6" max="2.02" step="0.01"></label><label>Testalkat (vékony → izmos)<input type="range" id="eb" min="0.82" max="1.22" step="0.01"></label>
@@ -71,7 +75,7 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 <div class="row"><label>Felállás<select id="pmf"></select></label></div><p id="pmc"></p><p>Koppints egy pályán lévő játékosra, majd egy cserejátékosra. A % az állóképesség.</p>
 <div class="cols"><div><b>Pályán</b><div id="pms" class="lst"></div></div><div><b>Kispad</b><div id="pmb" class="lst"></div></div></div><button id="res">Folytatás</button></div>
 <div class="ov" id="end" style="display:none"><h1 id="endt">VÉGE</h1><p id="ends"></p><button id="again">Új meccs</button></div>
-<div id="ovl"></div><div class="ov" id="spl"><h1 class="lg">GÓLVONAL</h1><p>3D böngészős focijáték</p></div>
+<div id="ovl"></div><div id="cel"></div><div id="celh">Irányítsd a gólszerzőt, és válassz gólörömöt!</div><div class="ov" id="spl"><h1 class="lg">GÓLVONAL</h1><p>3D böngészős focijáték</p></div>
 <div class="ov" id="rot"><h1>↻</h1><p>Fordítsd a telefont fekvő helyzetbe.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -632,7 +636,7 @@ function cineTick(dt){const c=cine,sh=c.shots[c.i];c.t+=dt;c.T+=dt;sh.upd&&sh.up
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{const n=c.shots[c.i];n.start&&n.start()}}}
 function endCine(){if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
 function setPose(p,k,t){if(p.pose!==k)p.age=0;p.pose=k;p.poseT=t}
-const CELEBS=[{n:'Ugrás forgással',k:'jumpspin',to:'camera'},{n:'Égre mutatás',k:'point',to:'corner',run:'point'},{n:'Karba tett kéz',k:'crossed',to:'stay'},{n:'Szív',k:'heart',to:'camera'},{n:'Meditáció',k:'meditate',to:'stay'},
+const CELEBS=[{n:'Ugrás forgással',k:'jumpspin',to:'camera'},{n:'Égre mutatás',k:'point',to:'corner',run:'point'},{n:'Karba tett kéz',k:'crossed',to:'stay'},{n:'Szív',k:'heart',to:'camera'},
  {n:'Repülő',k:'plane',to:'crowd',run:'plane'},{n:'Térdcsúszás',k:'slide',to:'camera',slide:1},{n:'Hasra vetődés',k:'dive',to:'camera',slide:1},{n:'Bölcsőringatás',k:'rock',to:'stay'},{n:'Szögletzászló-tánc',k:'dance',to:'corner'},
  {n:'Cigánykerék',k:'cartwheel',to:'stay'},{n:'Szaltó',k:'backflip',to:'stay'},{n:'Telefonhívás',k:'phone',to:'crowd'},{n:'Nem hallak!',k:'ear',to:'crowd'},{n:'Csend!',k:'shush',to:'crowd'},{n:'Címer ütögetése',k:'chest',to:'crowd'},
  {n:'Szobor',k:'statue',to:'stay'},{n:'Integetés',k:'wave',to:'crowd'},{n:'Íjász',k:'archer',to:'camera'},{n:'Robot',k:'robot',to:'stay'},{n:'Fekvőtámasz',k:'pushup',to:'corner'},{n:'Ökölrázás',k:'fist',to:'stay'},{n:'Pörgés',k:'spin',to:'stay'},{n:'Karfelemelés',k:'up',to:'corner'}];
@@ -702,6 +706,21 @@ function cineCard(f,red,done){const r=refs[0];let dx=f.dir.x,dz=f.dir.z;
  playCine(sh,()=>{cardM.visible=false;done&&done()})}
 function cineSub(np,outNum){playCine([{dur:2.2,start:()=>{np.pos.set(0,0,-(HH+1));const g=b4C.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,72);g.font='bold 38px system-ui';g.textAlign='center';g.fillStyle='#ff3a3a';g.fillText(outNum,34,50);g.fillStyle='#3ad16b';g.fillText(np.num,94,50);board4.material.map.needsUpdate=true;board4.visible=true;setPose(fo4,'card',2.2)},
   upd:()=>steer(np,np.base.x,np.base.z,3),cam:tt=>[V3(-6+tt,2.2,-(HH-9)),V3(1,1.4,-(HH+1))]}],()=>{board4.visible=false})}
+let celPick=null;
+function cineGoalUser(t,sc,done){const sd=goalSide||1,mates=act(teams[t]).filter(p=>p!==sc&&p.role!=='GK'),opp=act(teams[1-t]),el=$('cel');let cur=null;
+ const ord=CELEBS.map((c,i)=>i);if(sc.look&&sc.look.cel>=0){ord.splice(ord.indexOf(sc.look.cel),1);ord.unshift(sc.look.cel)}
+ el.innerHTML=ord.map((i,j)=>`<button data-c="${i}">${j<10?`<b>${(j+1)%10}</b> `:''}${CELEBS[i].n}</button>`).join('')+'<button data-c="x" class="done">Kész</button>';el.dataset.ord=ord.join(',');
+ el.style.display='flex';$('celh').style.display='block';$('btns').style.display='none';
+ celPick=i=>{cur=CELEBS[i];setPose(sc,cur.k,cur.slide?1.3:2.8);if(cur.slide){const l=hyp(sc.vel.x,sc.vel.z)||1;sc.vel.set(sc.dir.x*7,0,sc.dir.z*7)}say(`Gólöröm: ${cur.n}!`)};
+ const C=tt=>[V3(sc.pos.x+Math.sin(tt*0.25)*3,2.6,sc.pos.z+8),V3(sc.pos.x,1.2,sc.pos.z)];
+ playCine([{dur:10,noSkip:1,upd:(dt,tt,T)=>{const on=cur&&sc.pose===cur.k&&sc.poseT>0.05;
+   if(on){if(cur.slide)sc.want.set(sc.vel.x*0.9,0,sc.vel.z*0.9);else sc.want.set(0,0,0)}
+   else{const v=inputVec(),l=Math.min(1,hyp(v.x,v.z)),s2=spd(sc,true)*l;sc.want.set(v.x*s2,0,v.z*s2);setPose(sc,'up',0.3)}
+   sc.pos.z=clamp(sc.pos.z,-HH-1,HH+1);
+   for(const m of mates){if(T>2.5){steer(m,sc.pos.x-sd*1.3+(m.i%3-1)*1.1,sc.pos.z+(m.i%4-1.5)*1.1,spd(m,true)*0.9);if(hyp(m.pos.x-sc.pos.x,m.pos.z-sc.pos.z)<3.5)setPose(m,'up',0.3)}}
+   for(const o of opp){o.want.set(0,0,0);setPose(o,'down',0.3)}physics(dt)},cam:C}],
+  ()=>{el.style.display='none';$('celh').style.display='none';if(touch)$('btns').style.display='grid';celPick=null;done()})}
+$('cel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='x')endCine();else if(celPick)celPick(+b.dataset.c)});
 function startReplay(){if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.length-240);rpSpd=0.6;rp2=0;rpAng=pick(['goal','side','high','follow']);$('rpl').style.display='block'}else endReplay()}
 // Felvezetés és levezetés (intro, outro)
 let ST={};const crest=k=>`<span class="cr" style="background:${hex(kits[k].c)};color:${hex(kits[k].num)}">${kits[k].s}</span>`;
@@ -740,7 +759,7 @@ function hud(){$('hs').textContent=score[0];$('as').textContent=score[1];$('tm')
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;if(!og)scorer.goals=(scorer.goals||0)+1;
  scorers.push(`${og?ball.last.name+' (öngól)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GÓÓÓL!',2);
  say(og?`Öngól! ${ball.last.name} a saját kapujába talál.`:pick([`GÓÓÓL! ${scorer.name} talál a ${minute()}. percben!`,`${scorer.name} bevágja! ${kits[0].s} ${score[0]}–${score[1]} ${kits[1].s}.`,`Micsoda befejezés ${scorer.name} részéről!`]));
- cheer(1,3.5);crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;rpBuf=rec.slice();rec=[];ball.owner=null;cineGoal(t,scorer,startReplay)}
+ cheer(1,3.5);crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;rpBuf=rec.slice();rec=[];ball.owner=null;(t===0&&!og?cineGoalUser:cineGoal)(t,scorer,startReplay)}
 function checkOut(){const b=ball.pos;
  if(Math.abs(b.x)>HW+R){const sd=Math.sign(b.x),def=sd>0?1:0;
   if(Math.abs(b.z)<GW&&b.y<GH){goal(1-def);return}
@@ -803,9 +822,9 @@ function thud(v){if(!AC||muted||v<0.05)return;const o=AC.createOscillator(),t=AC
 
 // Irányítás
 const KM={KeyE:'b1',KeyK:'b1',Space:'b2',KeyR:'b3',KeyF:'b4',KeyC:'b6',KeyQ:'q'};
-addEventListener('keydown',e=>{if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='cine'){endCine();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(state==='cine'&&cine&&cine.shots[cine.i].noSkip){keys[e.code]=1;if(e.code.startsWith('Digit')&&celPick){const d=+e.code.slice(5),o=$('cel').dataset.ord.split(',');celPick(+o[d===0?9:d-1])}if(e.code==='Enter'||e.code==='Escape')endCine();return}if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='cine'){endCine();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0;if(KM[e.code])edge[KM[e.code]+'up']=1});
-addEventListener('pointerdown',()=>{if(state==='cine')endCine();else if(state==='replay')endReplay();else if(state==='intro')state='set'});
+addEventListener('pointerdown',()=>{if(state==='cine'){if(!(cine&&cine.shots[cine.i].noSkip))endCine()}else if(state==='replay')endReplay();else if(state==='intro')state='set'});
 if(touch){$('joy').style.display='block';$('btns').style.display='grid'}
 const jy=$('joy'),kn=$('knob');let jid=null;
 jy.addEventListener('pointerdown',e=>{jid=e.pointerId;jy.setPointerCapture(jid);jm(e)});
