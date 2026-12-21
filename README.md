@@ -1,4 +1,6 @@
-# Gólvonal
+# PITCH11
+
+A játék a Pitch11 folytatása. Alap stadion: SDG Stadium.
 
 3D-s, böngészőben futó focijáték (Three.js), gyors meccs a gép ellen. Telefonon (fekvő mód) és gépen is játszható.
 

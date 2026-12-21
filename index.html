@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Gólvonal – gyors meccs</title>
+<title>PITCH11 – gyors meccs</title>
 <meta name="claude:search" content="3D böngészős focijáték gyors meccs móddal, 11 a 11 ellen a gép ellen, kitalált csapatokkal és játékosértékelésekkel. Mélységi és ívelt passz, finesse lövés, csel, becsúszás, kísérgetés, les, faultok, lapok, büntető, szabadrúgás, kommentár-feliratok és visszajátszás. Telefonon érintős joystick és gombok, gépen billentyűzet. Arcade labdarúgó sportjáték.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a10;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff}
@@ -62,7 +62,7 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 <div id="pw"><i id="pwi"></i></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="btns"><div id="b6">CSEL</div><div id="b3">MÉLYSÉGI</div><div id="b4">ÍVELÉS</div><div id="b5">SPRINT</div><div id="b1">PASSZ</div><div id="b2">LÖVÉS</div></div>
-<div class="ov" id="menu"><h1>GÓLVONAL</h1>
+<div class="ov" id="menu"><h1>PITCH11</h1>
 <div class="row"><label>Csapatod<select id="sh"></select></label><label>Ellenfél<select id="sa"></select></label></div>
 <div class="row"><label>Felállás<select id="sf"></select></label><label>Nehézség<select id="sd"></select></label><label>Meccshossz<select id="sl"><option value="240">4 perc</option><option value="360">6 perc</option><option value="600">10 perc</option></select></label><label>Grafika<select id="sq"><option value="low">Alacsony</option><option value="med">Közepes</option><option value="high">Magas</option></select></label></div>
 <p>Nincs scripting: a gép a nehézségtől függően csak gyorsabban és okosabban dönt, a csapatok ugyanazok szerint a szabályok és értékek szerint játszanak, és a meccs alatt semmi sem változik.</p>
@@ -76,7 +76,7 @@ select{font-size:16px;padding:8px;border-radius:8px;border:0;background:#fff;col
 <div class="row"><label>Felállás<select id="pmf"></select></label></div><p id="pmc"></p><p>Koppints egy pályán lévő játékosra, majd egy cserejátékosra. A % az állóképesség.</p>
 <div class="cols"><div><b>Pályán</b><div id="pms" class="lst"></div></div><div><b>Kispad</b><div id="pmb" class="lst"></div></div></div><button id="res">Folytatás</button></div>
 <div class="ov" id="end" style="display:none"><h1 id="endt">VÉGE</h1><p id="ends"></p><button id="again">Új meccs</button></div>
-<div id="ovl"></div><div id="gp"></div><div id="cel"></div><div id="celh">Mozgás: joystick · Gólöröm: koppints, tartsd nyomva vagy húzd el a jobb oldalon</div><div class="ov" id="spl"><h1 class="lg">GÓLVONAL</h1><p>3D böngészős focijáték</p></div>
+<div id="ovl"></div><div id="gp"></div><div id="cel"></div><div id="celh">Mozgás: joystick · Gólöröm: koppints, tartsd nyomva vagy húzd el a jobb oldalon</div><div class="ov" id="spl"><h1 class="lg">PITCH11</h1><p>3D böngészős focijáték</p></div>
 <div class="ov" id="rot"><h1>↻</h1><p>Fordítsd a telefont fekvő helyzetbe.</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -160,7 +160,7 @@ const wallM=Mt(0x23262e),concM=Mt(0x4a4f5a),roofM=new THREE.MeshLambertMaterial(
 const seatC=document.createElement('canvas');seatC.width=seatC.height=64;{const g=seatC.getContext('2d');g.fillStyle='#2b3140';g.fillRect(0,0,64,64);g.fillStyle='#2a55a8';for(let y=0;y<64;y+=16)g.fillRect(0,y+7,64,6)}
 const TIERS=[{d0:8,rows:16,dep:0.8,rise:0.45,y0:0.6},{d0:23,rows:14,dep:0.85,rise:0.62,y0:9.5}];
 const SIDES=[{len:W+16,f:(x,d)=>[x,-(HH+d)],ry:0,o:[0,-HH]},{len:H+16,f:(x,d)=>[HW+d,x],ry:-Math.PI/2,o:[HW,0]},{len:H+16,f:(x,d)=>[-(HW+d),-x],ry:Math.PI/2,o:[-HW,0]},{len:W+16,f:(x,d)=>[-x,HH+d],ry:Math.PI,o:[0,HH]}];
-const ledC=document.createElement('canvas');ledC.width=2048;ledC.height=64;{const g=ledC.getContext('2d'),ads=[['GÓLVONAL','#0b1a10','#3ad16b'],['SZÉLMALOM ENERGIA','#111','#f5c542'],['HOLDFÉNY BANK','#5a0f22','#fff'],['CSILLAGPOR TV','#0d2a66','#fff'],['ZÖLDMEZŐ SPORT','#0e3d22','#e8ffe8'],['PIXEL CIPŐ','#222','#ff6a2a']],w=2048/ads.length;
+const ledC=document.createElement('canvas');ledC.width=2048;ledC.height=64;{const g=ledC.getContext('2d'),ads=[['PITCH11','#0b1a10','#3ad16b'],['SZÉLMALOM ENERGIA','#111','#f5c542'],['HOLDFÉNY BANK','#5a0f22','#fff'],['CSILLAGPOR TV','#0d2a66','#fff'],['ZÖLDMEZŐ SPORT','#0e3d22','#e8ffe8'],['PIXEL CIPŐ','#222','#ff6a2a']],w=2048/ads.length;
  ads.forEach(([t,bg,fg],i)=>{g.fillStyle=bg;g.fillRect(i*w,0,w,64);g.fillStyle=fg;g.font='bold 34px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(t,i*w+w/2,34)})}
 const leds=[];
 function board(len,h,par,x,y,z,ry){const t=new THREE.CanvasTexture(ledC);t.wrapS=THREE.RepeatWrapping;t.repeat.x=len/(32*h);leds.push(t);const m=new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);m.rotation.y=ry||0;par.add(m);
@@ -200,7 +200,7 @@ const sbC=document.createElement('canvas');sbC.width=512;sbC.height=224;const sb
 for(const sx of[-1,1]){const X=sx*(HW+4),Z=-(HH+30),m=new THREE.Mesh(new THREE.PlaneGeometry(18,7.9),new THREE.MeshBasicMaterial({map:sbT}));m.position.set(X,31,Z);m.rotation.y=Math.atan2(-X,-Z);scene.add(m);
  const fr=new THREE.Mesh(new THREE.BoxGeometry(19,8.8,0.6),wallM);fr.position.copy(m.position);fr.rotation.y=m.rotation.y;fr.translateZ(-0.35);scene.add(fr)}
 function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${score[1]} ${kits[1].s}|${minute()}'`;if(t===sbS)return;sbS=t;const g=sbX;
- g.fillStyle='#05070c';g.fillRect(0,0,512,224);g.fillStyle='#3ad16b';g.font='bold 26px system-ui';g.textAlign='center';g.fillText('GÓLVONAL STADION',256,40);
+ g.fillStyle='#05070c';g.fillRect(0,0,512,224);g.fillStyle='#3ad16b';g.font='bold 26px system-ui';g.textAlign='center';g.fillText('SDG STADIUM',256,40);
  g.fillStyle=hex(kits[0].c);g.fillRect(24,70,150,90);g.fillStyle=hex(kits[1].c);g.fillRect(338,70,150,90);
  g.font='bold 44px system-ui';g.fillStyle=hex(kits[0].num);g.fillText(kits[0].s,99,130);g.fillStyle=hex(kits[1].num);g.fillText(kits[1].s,413,130);
  g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(minute()+"'",256,200);sbT.needsUpdate=true}
@@ -244,13 +244,13 @@ function mkRoom(cx,cz,w,d,side,wallC,floorC,gw){const G=new THREE.Group(),h=3.2,
  for(const sx of[-1,1])bxx(2.1,3.4,0.3,sx*2.15,1.7,-(TZ1-0.2),Mt(0x2a2d33),T);bxx(2.2,1.1,0.3,0,2.85,-(TZ1-0.2),Mt(0x2a2d33),T);
  const gl=new THREE.MeshLambertMaterial({color:0x9cc8ff,transparent:true,opacity:0.25});for(const sx of[-1,1])bxx(1.05,2.25,0.04,sx*0.55,1.13,-(TZ1-0.2),gl,T);
  plq(2,0.35,txtTex('SAJTÓTEREM',512,90,'#0b1a10','#3ad16b',54),0,3.05,-(TZ1-0.4),0,T);
- const st=txtTex('GÓLVONAL STADION',1024,128,'#0b1a10','#3ad16b',64);for(const sx of[-1,1])plq(7,0.9,st,sx*2.58,2.3,-(TZ0+4.5),-sx*Math.PI/2,T);
+ const st=txtTex('SDG STADIUM',1024,128,'#0b1a10','#3ad16b',64);for(const sx of[-1,1])plq(7,0.9,st,sx*2.58,2.3,-(TZ0+4.5),-sx*Math.PI/2,T);
  bxx(6.4,1,0.6,0,3.7,-(TZ0-0.1),concM,T);plq(4.2,0.55,st,0,3.65,-(TZ0-0.42),0,T);glow(0,2,-(TZ0+0.3),5,T);
  const sl=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,5.4,20,1,true,-Math.PI/2,Math.PI),sleeveM);sl.rotation.x=-Math.PI/2;sl.position.set(0,0,-(HH+5.1));T.add(sl);
  for(const z of[-(HH+2.5),-(HH+5.1),-(HH+7.7)]){const r=new THREE.Mesh(new THREE.TorusGeometry(2.32,0.05,6,24,Math.PI),Mt(0xffffff));r.position.set(0,0,z);T.add(r)}
  const woodM=Mt(0x8a6a48);for(const sx of[-1,1]){roomFloors.push(mkRoom(sx*7.05,-DZ,8,8,sx<0?'x+':'x-',0xdfe3e8,0x1d3f7a,1.6));bxx(0.5,0.45,7,sx*10.6,0.22,-DZ,woodM);for(const zs of[-1,1])bxx(6.4,0.45,0.5,sx*7.4,0.22,-DZ+zs*3.55,woodM)}
  const PZ=TZ1+4;mkRoom(0,-PZ,12,8,'z+',0x16223a,0x262b33,2.2);
- const bc=document.createElement('canvas');bc.width=1024;bc.height=256;{const g=bc.getContext('2d'),ads=['GÓLVONAL','SZÉLMALOM ENERGIA','HOLDFÉNY BANK','CSILLAGPOR TV'];g.fillStyle='#f2f4f7';g.fillRect(0,0,1024,256);g.font='bold 26px system-ui';g.textAlign='center';for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=(r+c)%2?'#0d2a66':'#0b6b3a';g.fillText(ads[(r+c)%4],c*256+128+(r%2)*64-32,r*64+40)}}
+ const bc=document.createElement('canvas');bc.width=1024;bc.height=256;{const g=bc.getContext('2d'),ads=['PITCH11','SZÉLMALOM ENERGIA','HOLDFÉNY BANK','CSILLAGPOR TV'];g.fillStyle='#f2f4f7';g.fillRect(0,0,1024,256);g.font='bold 26px system-ui';g.textAlign='center';for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=(r+c)%2?'#0d2a66':'#0b6b3a';g.fillText(ads[(r+c)%4],c*256+128+(r%2)*64-32,r*64+40)}}
  plq(11.6,3,new THREE.CanvasTexture(bc),0,1.6,-(TZ1+7.88),0);bxx(4,0.75,1,0,0.375,-(TZ1+6.3),Mt(0x0d2a66));
  for(const sx of[-1,1]){bxx(0.5,0.9,0.5,sx*0.9,0.45,-(TZ1+7.3),Mt(0x111111));bxx(0.03,0.2,0.03,sx*0.9,0.85,-(TZ1+6.05),Mt(0x222222));const mb=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),Mt(0x333333));mb.scale.setScalar(0.04);mb.position.set(sx*0.9,0.97,-(TZ1+6.05));scene.add(mb);
   bxx(0.03,1.4,0.03,sx*4.6,0.7,-(TZ1+1),Mt(0x222222));bxx(0.3,0.25,0.5,sx*4.6,1.5,-(TZ1+1),Mt(0x111111))}
@@ -733,7 +733,7 @@ function startReplay(){if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.l
 let ST={};const crest=k=>`<span class="cr" style="background:${hex(kits[k].c)};color:${hex(kits[k].num)}">${kits[k].s}</span>`;
 function ovl(h){const e=$('ovl');e.innerHTML=h;e.classList.add('show')}function ovlOff(){$('ovl').classList.remove('show')}
 const WX=['Tiszta égbolt, 12 °C','Enyhe szél, 9 °C','Felhős, 7 °C','Kellemes este, 15 °C'];
-function matchCard(){return`<h3>${crest(0)}${kits[0].n} – ${kits[1].n}${crest(1).replace('margin-right:6px','margin-left:6px')}</h3>Gólvonal Stadion · Barátságos mérkőzés · ${pick(WX)}<br>Összértékelés: ${CLUBS[kits[0].ci].ovr} – ${CLUBS[kits[1].ci].ovr} · Nehézség: ${D.n}`}
+function matchCard(){return`<h3>${crest(0)}${kits[0].n} – ${kits[1].n}${crest(1).replace('margin-right:6px','margin-left:6px')}</h3>SDG Stadium · Barátságos mérkőzés · ${pick(WX)}<br>Összértékelés: ${CLUBS[kits[0].ci].ovr} – ${CLUBS[kits[1].ci].ovr} · Nehézség: ${D.n}`}
 function lineup(k){const tm=teams[k];return`<h3>${crest(k)}${kits[k].n} · ${FN[kits[k].form]}</h3><div class="g2">${tm.map(p=>`<span>${p.num} ${p.name} <small>${p.role} ${p.st.ovr}</small></span>`).join('')}</div>`}
 function placeBases(){for(const p of players)if(!p.out){p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.g.rotation.y=Math.atan2(AD[p.team],0);p.vel.set(0,0,0)}}
 function cineIntro(done){if(mascot)setPose(mascot,'up',25);const v=Math.floor(Math.random()*4),sh=[],card=()=>ovl(matchCard());
@@ -844,7 +844,7 @@ for(const id of['b1','b2','b3','b4','b5','b6']){const el=$(id);
 
 function start(){ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('pb').style.display='block';$('snd').style.display='block';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
- setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);cineIntro(()=>kickoff(0));banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Üdvözöljük a Gólvonal Stadionban! ${kits[0].n} – ${kits[1].n}. (Koppints az átugráshoz.)`);
+ setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);cineIntro(()=>kickoff(0));banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Üdvözöljük az SDG Stadiumban! ${kits[0].n} – ${kits[1].n}. (Koppints az átugráshoz.)`);
  if(touch){try{document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}}
 const togSnd=()=>{muted=!muted;$('snd').classList.toggle('off',muted);crowd(muted?0:0.08)};$('snd').onclick=togSnd;$('pb').onclick=pauseGame;$('res').onclick=resume;$('pmf').onchange=e=>{formKey=e.target.value;kits[0].form=formKey;applyForm(0,formKey);say(`Új felállás: ${FN[formKey]}.`)};
 $('pm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o!=null){selOut=+b.dataset.o;renderPM()}else if(b.dataset.b!=null&&selOut!=null){doSub(0,selOut,+b.dataset.b);selOut=null;renderPM()}});
