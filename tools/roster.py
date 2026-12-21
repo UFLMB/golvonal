@@ -49,14 +49,14 @@ CLUBS=[('Budapest Kék','BPK',0x1f5fd1,0x0d2a66,0xffffff),('Vörös Sasok','VSA'
 def norm(c):
     t=[w for w in re.sub(r'[-.]',' ',c.lower()).split() if w not in {'fc','cf','afc','ssc','as','osc','bc','sc','us','cd','rcd'}]
     k=' '.join(t);return {'athletic bilbao':'athletic club','rennes':'stade rennais','al hilal':'al hilal'}.get(k,k)
-NAMES={'real madrid':('Madrid Fehér','MFE',0xf4f4f4,0xf4f4f4,0x1a1a6e),'barcelona':('Katalónia Kék-Bordó','KKB',0x1d3e8f,0x7a1f3d,0xffd400),'manchester city':('Manchester Égkék','MÉK',0x6cb4ee,0xffffff,0x0d2a66),
- 'paris saint germain':('Párizs Kék','PKÉ',0x1b2a55,0x1b2a55,0xffffff),'arsenal':('Észak-London Piros','ÉLP',0xd1342f,0xffffff,0xffffff),'liverpool':('Merseyside Piros','MSP',0xc8102e,0xc8102e,0xffffff),
- 'bayern munich':('München Piros','MÜP',0xdc052d,0xdc052d,0xffffff),'manchester united':('Manchester Piros','MAP',0xda291c,0xffffff,0xffffff),'inter milan':('Milánó Kék-Fekete','MKF',0x0a3d91,0x111111,0xffffff),
- 'juventus':('Torinó Fekete-Fehér','TFF',0x1a1a1a,0xffffff,0xffffff),'tottenham hotspur':('Észak-London Fehér','ÉLF',0xf2f2f2,0x132257,0x132257),'chelsea':('Nyugat-London Kék','NLK',0x034694,0x034694,0xffffff),
- 'ac milan':('Milánó Piros-Fekete','MPF',0xc8102e,0x111111,0xffffff),'atlético madrid':('Madrid Piros-Fehér','MPF',0xcb3524,0x1c2c5b,0xffffff),'newcastle united':('Tyneside Fekete-Fehér','TYF',0x111111,0x111111,0xffffff),
- 'nottingham forest':('Nottingham Piros','NOP',0xdd0000,0xffffff,0xffffff),'legend / icon':('Legendák XI','LEG',0xc9a24a,0x111111,0x111111)}
-SPARE=[('Arany Oroszlánok','ARO',0xe8b923,0x111111,0x111111),('Zöld Hullám','ZHU',0x1c9a52,0x0e3d22,0xffffff),('Lila Villám','LIV',0x7a3cc7,0x2c1250,0xffffff),('Narancs Tigrisek','NTI',0xf07a1a,0x111111,0x111111),('Türkiz Vitorlások','TVI',0x1aa7a0,0x0c3b39,0xffffff),('Budapest Kék','BPK',0x1f5fd1,0x0d2a66,0xffffff)]
-ALLST=[('Világválogatott Kelet','VVK',0x7d8794,0x2e333a,0xffffff),('Világválogatott Nyugat','VVN',0xe0e4ea,0x30343c,0x111111),('Világválogatott Észak','VVÉ',0x2e6b8a,0x0f2a38,0xffffff),('Világválogatott Dél','VVD',0xb5651d,0x3a1f08,0xffffff)]
+NAMES={'real madrid':('Madrid White','MDW',0xf4f4f4,0xf4f4f4,0x1a1a6e),'barcelona':('Catalonia Blue-Garnet','CBG',0x1d3e8f,0x7a1f3d,0xffd400),'manchester city':('Manchester Sky Blue','MSK',0x6cb4ee,0xffffff,0x0d2a66),
+ 'paris saint germain':('Paris Blue','PAB',0x1b2a55,0x1b2a55,0xffffff),'arsenal':('North London Red','NLR',0xd1342f,0xffffff,0xffffff),'liverpool':('Merseyside Red','MER',0xc8102e,0xc8102e,0xffffff),
+ 'bayern munich':('Munich Red','MNR',0xdc052d,0xdc052d,0xffffff),'manchester united':('Manchester Red','MRD',0xda291c,0xffffff,0xffffff),'inter milan':('Milan Blue-Black','MBB',0x0a3d91,0x111111,0xffffff),
+ 'juventus':('Turin Black-White','TBW',0x1a1a1a,0xffffff,0xffffff),'tottenham hotspur':('North London White','NLW',0xf2f2f2,0x132257,0x132257),'chelsea':('West London Blue','WLB',0x034694,0x034694,0xffffff),
+ 'ac milan':('Milan Red-Black','MRB',0xc8102e,0x111111,0xffffff),'atlético madrid':('Madrid Red-White','MRW',0xcb3524,0x1c2c5b,0xffffff),'newcastle united':('Tyneside Black-White','TYN',0x111111,0x111111,0xffffff),
+ 'nottingham forest':('Nottingham Red','NTR',0xdd0000,0xffffff,0xffffff),'legend / icon':('Legends XI','LEG',0xc9a24a,0x111111,0x111111)}
+SPARE=[('Golden Lions','GOL',0xe8b923,0x111111,0x111111),('Green Wave','GRW',0x1c9a52,0x0e3d22,0xffffff),('Purple Lightning','PUL',0x7a3cc7,0x2c1250,0xffffff),('Orange Tigers','ORT',0xf07a1a,0x111111,0x111111),('Teal Sailors','TES',0x1aa7a0,0x0c3b39,0xffffff),('Budapest Blue','BPB',0x1f5fd1,0x0d2a66,0xffffff)]
+ALLST=[('World XI East','WXE',0x7d8794,0x2e333a,0xffffff),('World XI West','WXW',0xe0e4ea,0x30343c,0x111111),('World XI North','WXN',0x2e6b8a,0x0f2a38,0xffffff),('World XI South','WXS',0xb5651d,0x3a1f08,0xffffff)]
 SUR=['Kovács','Szabó','Tóth','Nagy','Horváth','Varga','Kiss','Molnár','Németh','Farkas','Balogh','Papp','Takács','Juhász','Mészáros','Simon','Rácz','Fekete','Török','Fehér','Balázs','Gál','Szűcs','Pintér','Fodor','Szalai','Sipos','Lukács','Bíró','Király']
 random.seed(11)
 for p in pl: p['ck']=norm(p['club']) if not p['legend'] else 'legend / icon'
@@ -82,7 +82,7 @@ rest.sort(key=lambda p:-p['rating']);NA=max(1,min(4,round(len(rest)/16)));grp=[[
 for i,p in enumerate(rest):
     r_,k=divmod(i,NA);grp[k if r_%2==0 else NA-1-k].append(p)
 for i,g in enumerate(grp):teams.append(build(g,ALLST[i]))
-CEL={('RONALDO',):'Ugrás forgással',('MESSI',):'Égre mutatás',('MBAPPÉ',):'Karba tett kéz',('VINI JR.','JUNIOR'):'Szögletzászló-tánc',('BELLINGHAM',):'Repülő',('GYÖKERES',):'Maszk',('PALMER',):'Fázós',('RICHARLISON',):'Szögletzászló-tánc'}
+CEL={('RONALDO',):'Jump Spin',('MESSI',):'Sky Point',('MBAPPÉ',):'Arms Crossed',('VINI JR.','JUNIOR'):'Corner Flag Dance',('BELLINGHAM',):'Airplane',('GYÖKERES',):'Mask',('PALMER',):'Shiver',('RICHARLISON',):'Corner Flag Dance'}
 def cel(cn):
     for ks,v in CEL.items():
         if cn in ks: return v
@@ -91,7 +91,7 @@ ORDER=['GK','LB','CB','RB','M','LW','ST','RW']  # slot sorrend: GK, D(bal..jobb)
 ROLE={'GK':'GK','LB':'D','CB':'D','RB':'D','M':'M','LW':'F','ST':'F','RW':'F'}
 def rec(p,role,num):
     s=p['st'];bmi=p['w']/(p['h']/100)**2
-    return dict(role=role,name=nice(p['cn'])[:18],num=num,legend=p['legend'],pos=p['pos'],club=('Legenda' if p['legend'] else p['club']),
+    return dict(role=role,name=nice(p['cn'])[:18],num=num,legend=p['legend'],pos=p['pos'],club=('Legend' if p['legend'] else p['club']),
       st={'pac':s['pac'],'sho':s['sho'],'pas':s['pas'],'dri':s['dri'],'def':s['df'],'phy':s['phy'],'gk':s['gk'],'ovr':p['rating']},
       look=dict(h=round(p['h']/100,2),bd=round(min(1.2,max(0.85,0.85+(bmi-21)*0.06)),2),**({'cel':cel(p['cn'])} if cel(p['cn']) else {})))
 def filler(role,base,num):
