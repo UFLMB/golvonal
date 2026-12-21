@@ -1,0 +1,25 @@
+﻿csapat;rovid;szin;nadrag;szam_szin;poszt;mezszam;nev;ovr;tempo;loves;passz;vedekezes;kapus;magassag;testalkat;borszin;frizura;hajszin;szakall;cipo;kapitany;golorom
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;GK;1;Minta Kapus;80;;;;;82;1,92;1,05;Világos;Rövid;Barna;Nincs;Fekete;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;D;2;Minta Védő A;78;;;;;;1,86;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;D;4;Minta Védő B;79;;;;;;;;;;;;;igen;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;D;5;Minta Védő C;77;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;D;3;Minta Védő D;76;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;M;6;Minta Közép A;80;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;M;8;Minta Közép B;81;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;M;10;Minta Közép C;84;82;80;88;60;;1,75;0,95;Olajbarna;Afro;Fekete;Borosta;Fehér;;Szív
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;F;7;Minta Szélső A;83;90;80;78;40;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;F;9;Minta Csatár;86;85;89;75;40;;1,85;1,05;Közepes;Kopasz;Fekete;Szakáll;Piros;;Ugrás forgással
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;F;11;Minta Szélső B;82;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;GK;12;Minta Cserekapus;74;;;;;;;;;;;;;;
+Minta Kék FC;MKF;#1f5fd1;#0d2a66;#ffffff;F;19;Minta Csere;76;;;;;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;GK;1;Minta Kapus 2;80;;;;;82;1,92;1,05;Világos;Rövid;Barna;Nincs;Fekete;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;D;2;Minta Védő A 2;78;;;;;;1,86;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;D;4;Minta Védő B 2;79;;;;;;;;;;;;;igen;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;D;5;Minta Védő C 2;77;;;;;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;D;3;Minta Védő D 2;76;;;;;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;M;6;Minta Közép A 2;80;;;;;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;M;8;Minta Közép B 2;81;;;;;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;M;10;Minta Közép C 2;84;82;80;88;60;;1,75;0,95;Olajbarna;Afro;Fekete;Borosta;Fehér;;Szív
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;F;7;Minta Szélső A 2;83;90;80;78;40;;;;;;;;;;
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;F;9;Minta Csatár 2;86;85;89;75;40;;1,85;1,05;Közepes;Kopasz;Fekete;Szakáll;Piros;;Ugrás forgással
+Minta Piros SE;MPS;#d1342f;#ffffff;#ffffff;F;11;Minta Szélső B 2;82;;;;;;;;;;;;;;

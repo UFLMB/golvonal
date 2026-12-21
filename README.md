@@ -31,3 +31,13 @@ A játék a Pitch11 folytatása. Alap stadion: SDG Stadium.
 
 ## Irányítás (gépen)
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
+
+## Csapatok importálása (CSV)
+Menü → „Csapatok importálása (CSV)”. A böngésző megjegyzi; „Alap csapatok” visszaállít. GitHub Pages alatt az `index.html` mellé tett `teams.csv` automatikusan betöltődik.
+
+Oszlopok (`;` vagy `,` elválasztó, fejléc kötelező; minta: `pitch11_csapatok_minta.csv`):
+`csapat;rovid;szin;nadrag;szam_szin;poszt;mezszam;nev;ovr;tempo;loves;passz;vedekezes;kapus;magassag;testalkat;borszin;frizura;hajszin;szakall;cipo;kapitany;golorom`
+
+- Csapatonként az első 11 sor a kezdő (sorrend: kapus, védők, középpályások, támadók), a további legfeljebb 7 a kispad. A csapat színeit az első sor adja (`#rrggbb`).
+- Csak a `csapat` és a `nev` kötelező; ami üres, azt a játék az `ovr` alapján tölti ki.
+- `borszin`, `frizura`, `hajszin`, `szakall`, `cipo`, `golorom`: a játékban látható nevek (pl. „Afro”, „Szív”) vagy sorszám. `kapitany`: igen/üres.
