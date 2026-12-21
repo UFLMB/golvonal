@@ -20,6 +20,7 @@
 - Tévés felvezetés: nyitóképernyő (2 változat), meccskártya, 4 nyitókép, bevonulás az alagútból, felsorakozás, mindkét kezdőcsapat felállással, kapitányok
 - Levezetés: végeredmény a gólszerzőkkel, 3 változat (kézfogás, tiszteletkör, ünneplés középen), a meccs embere, statisztikák (birtoklás, lövés, passz, szerelés, szöglet, fault, lap)
 - Részletes, testreszabható játékosmodellek (ízületek, arc, 7 frizura, 6 hajszín, szakáll, 6 bőrszín, magasság, testalkat, cipőszín, név és mezszám a háton, kapitányi karszalag, kapuskesztyű), szerepkör szerinti alapértékekkel
+- 3D játékos alagút (folyosó fényekkel, feliratokkal, ajtókkal, kihúzható ponyva a pályáig), bevonulás és levonulás rajta keresztül
 - Játékosszerkesztő a menüben (böngészőben mentve)
 - Kommentár-feliratok
 
