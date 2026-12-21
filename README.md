@@ -25,6 +25,8 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 - 3D játékos alagút: csempés falak, címerek, korlátok, fényes padló, üvegajtók, kijárati fény, kihúzható ponyva; kísérő gyerekek, kabalafigura, kézikamera, erősödő közönségzaj, kézfogás
 - Hazai és vendég öltöző (mezek névvel és számmal, padok, taktikai tábla, címer), sajtóterem (szponzorfal, asztal, mikrofonok, kamerák); öltözői jelenet a meccs előtt és félidőben, sajtótájékoztató vagy villáminterjú a meccs után; edzők a kispadnál
 - 23 gólöröm; saját gólnál interaktívan, helyfüggő mozdulatokkal (koppintás, nyomva tartás, elhúzás 4 irányba; pálya, szögletzászló, szurkolók, kamera); csapatonként egy sztárnak jellegzetes gólöröme van, ami mindig lejátszódik (pl. ugrás forgással, égre mutatás, karba tett kéz, szív, hasra vetődés, bölcsőringatás, szögletzászló-tánc, cigánykerék, szaltó, telefonhívás, „nem hallak”, „csend”, címer ütögetése, szobor, íjász, robot, fekvőtámasz), játékosonként választható a szerkesztőben
+- MotionFlow animációk: rúgásmozdulat lendítéssel, előredőlés sprintnél, bedőlés kanyarban, kapusvetődés, fejkövetés (a játékosok a labdát nézik)
+- Instant replay a szünet menüből: utolsó 20 mp, lejátszás/szünet, csúszka, ±5 mp, 0,25–2× sebesség, 6 kamera (közvetítés, szabad körkamera, labda mögül, gólvonal, taktikai, játékoskamera)
 - Arcanimáció: pislogás, beszéd közbeni szájmozgás (sajtó, edzői beszéd), kiabálás ünneplésnél, lebiggyedt száj csalódáskor
 - Játékosszerkesztő a menüben (böngészőben mentve)
 - Kommentár-feliratok
