@@ -28,6 +28,7 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 - MotionFlow animációk: rúgásmozdulat lendítéssel, előredőlés sprintnél, bedőlés kanyarban, kapusvetődés, fejkövetés (a játékosok a labdát nézik)
 - Instant replay a szünet menüből: utolsó 20 mp, lejátszás/szünet, csúszka, ±5 mp, 0,25–2× sebesség, 6 kamera (közvetítés, szabad körkamera, labda mögül, gólvonal, taktikai, játékoskamera)
 - Arcanimáció: pislogás, beszéd közbeni szájmozgás (sajtó, edzői beszéd), kiabálás ünneplésnél, lebiggyedt száj csalódáskor
+- FC-stílusú, saját dizájnú főmenü élő stadionháttérrel (bemelegítő játékosok, körbeforgó kamera): HOME csempék, kiemelt játékoskártya, PLAY csapatválasztó kártyákkal, SQUAD játékoskártyák, SETTINGS; új HUD és szünetmenü
 - Játékosszerkesztő a menüben (böngészőben mentve)
 - Kommentár-feliratok
 
