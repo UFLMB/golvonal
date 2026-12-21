@@ -41,3 +41,7 @@ Oszlopok (`;` vagy `,` elválasztó, fejléc kötelező; minta: `pitch11_csapato
 - Csapatonként az első 11 sor a kezdő (sorrend: kapus, védők, középpályások, támadók), a további legfeljebb 7 a kispad. A csapat színeit az első sor adja (`#rrggbb`).
 - Csak a `csapat` és a `nev` kötelező; ami üres, azt a játék az `ovr` alapján tölti ki.
 - `borszin`, `frizura`, `hajszin`, `szakall`, `cipo`, `golorom`: a játékban látható nevek (pl. „Afro”, „Szív”) vagy sorszám. `kapitany`: igen/üres.
+
+## Beépített játékoskeret
+A játék alapból 247 licencelt játékost tartalmaz (köztük 11 legendát) 12 kitalált klubba osztva, kiegyenlített erővel. A klubok kitaláltak, mert a FIFPRO-licenc a játékosokra szól, a klubok nevére/címerére nem.
+Frissítés: `pdftotext -raw players.pdf players.txt && python3 tools/roster.py players.txt tools/roster.json`, majd a JSON az `index.html` `rosterData` blokkjába kerül. Statisztikák: tempó, lövés, passz, cselezés, védekezés, fizikum, kapus (átlag), magasság, testalkat (testsúlyból). Ha egy játékos több kártyán is szerepel, a legmagasabb értékelésű változat számít.
