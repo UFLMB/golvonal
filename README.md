@@ -22,6 +22,7 @@
 - Részletes, testreszabható játékosmodellek (ízületek, arc, 7 frizura, 6 hajszín, szakáll, 6 bőrszín, magasság, testalkat, cipőszín, név és mezszám a háton, kapitányi karszalag, kapuskesztyű), szerepkör szerinti alapértékekkel
 - 3D játékos alagút: csempés falak, címerek, korlátok, fényes padló, üvegajtók, kijárati fény, kihúzható ponyva; kísérő gyerekek, kabalafigura, kézikamera, erősödő közönségzaj, kézfogás
 - Hazai és vendég öltöző (mezek névvel és számmal, padok, taktikai tábla, címer), sajtóterem (szponzorfal, asztal, mikrofonok, kamerák); öltözői jelenet a meccs előtt és félidőben, sajtótájékoztató vagy villáminterjú a meccs után; edzők a kispadnál
+- 24 gólöröm (pl. ugrás forgással, égre mutatás, karba tett kéz, szív, meditáció, hasra vetődés, bölcsőringatás, szögletzászló-tánc, cigánykerék, szaltó, telefonhívás, „nem hallak”, „csend”, címer ütögetése, szobor, íjász, robot, fekvőtámasz), játékosonként választható a szerkesztőben
 - Arcanimáció: pislogás, beszéd közbeni szájmozgás (sajtó, edzői beszéd), kiabálás ünneplésnél, lebiggyedt száj csalódáskor
 - Játékosszerkesztő a menüben (böngészőben mentve)
 - Kommentár-feliratok
