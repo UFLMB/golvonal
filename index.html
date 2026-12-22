@@ -127,7 +127,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.14</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.14.1</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -209,15 +209,15 @@ for(let i=0;i<90000;i++){c.fillStyle=Math.random()<0.5?'rgba(0,40,0,0.18)':'rgba
 const px=x=>(x+HW+MG)*S,pz=z=>(z+HH+MG)*S;
 const wear=(x,z,r,a)=>{const g=c.createRadialGradient(px(x),pz(z),0,px(x),pz(z),r*S);g.addColorStop(0,`rgba(125,108,62,${a})`);g.addColorStop(1,'rgba(125,108,62,0)');c.fillStyle=g;c.fillRect(px(x)-r*S,pz(z)-r*S,2*r*S,2*r*S)};
 for(const sd of[-1,1]){wear(sd*(HW-2.5),0,5,0.4);wear(sd*(HW-11),0,1.8,0.3);wear(sd*(HW-1),0,2.5,0.3)}wear(0,0,3,0.22);
-c.strokeStyle='rgba(246,246,240,0.93)';c.lineWidth=0.14*S;c.fillStyle='#f4f4f4';
+c.strokeStyle='rgba(246,246,240,0.93)';c.lineWidth=0.12*S;c.fillStyle='#f4f4f4';
 c.strokeRect(px(-HW),pz(-HH),W*S,H*S);c.beginPath();c.moveTo(px(0),pz(-HH));c.lineTo(px(0),pz(HH));c.stroke();
 c.beginPath();c.arc(px(0),pz(0),9.15*S,0,7);c.stroke();
 for(const sd of[-1,1]){const gx=sd*HW;
  c.strokeRect(Math.min(px(gx),px(gx-sd*16.5)),pz(-20.16),16.5*S,40.32*S);
  c.strokeRect(Math.min(px(gx),px(gx-sd*5.5)),pz(-9.16),5.5*S,18.32*S);
- c.beginPath();c.arc(px(gx-sd*11),pz(0),0.3*S,0,7);c.fill();
+ 
  c.beginPath();const a=Math.acos(5.5/9.15);if(sd>0)c.arc(px(gx-11),pz(0),9.15*S,Math.PI-a,Math.PI+a);else c.arc(px(gx+11),pz(0),9.15*S,-a,a);c.stroke();}
-c.beginPath();c.arc(px(0),pz(0),0.3*S,0,7);c.fill();
+
 const tex=new THREE.CanvasTexture(cv);tex.anisotropy=Math.min(16,ren.capabilities?.getMaxAnisotropy?.()||8);
 const pitch=new THREE.Mesh(new THREE.PlaneGeometry(W+2*MG,H+2*MG),new THREE.MeshStandardMaterial({map:tex,roughness:0.86,metalness:0}));
 // CC0 textúrák (Poly Haven) – ha nem töltődnek be, marad a generált pálya
@@ -229,6 +229,7 @@ pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),Mt(0x2c5a2a));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;scene.add(ground);
 
 // Kapuk, zászlók, lámpák, lelátó
+for(const x of[-HW+11,0,HW-11]){const m=new THREE.Mesh(new THREE.CircleGeometry(0.115,24),new THREE.MeshLambertMaterial({color:0xf4f4f4,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.position.set(x,0.012,0);m.receiveShadow=true;scene.add(m)} // kezdőpont és tizenegyespontok: 23 cm, kb. labdányi
 const white=Mt(0xffffff),netC=document.createElement('canvas');netC.width=netC.height=64;{const g=netC.getContext('2d');g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(0,32);g.lineTo(32,0);g.lineTo(64,32);g.lineTo(32,64);g.closePath();g.moveTo(0,32);g.lineTo(-32,0);g.stroke()}
 const netT=new THREE.CanvasTexture(netC);netT.wrapS=netT.wrapT=THREE.RepeatWrapping;
 const netM=new THREE.MeshLambertMaterial({map:netT,alphaMap:netT,transparent:true,alphaTest:0.03,depthWrite:false,side:THREE.DoubleSide,color:0xf4f4f4});
