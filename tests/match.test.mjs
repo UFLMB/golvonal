@@ -122,13 +122,16 @@ test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', asy
   const attack = [['b1', '', 'pass:g'], ['b1', 'u', 'pass:lob'], ['b1', 'l', 'pass:drv'], ['b1', 'd', 'pass:g'], ['b3', '', 'pass:thr'], ['b3', 'u', 'pass:thrlob'], ['b3', 'l', 'pass:tri'], ['b3', 'r', 'pass:trilob'],
     ['b2', '', 'shot:'], ['b2', 'u', 'shot:u'], ['b2', 'l', 'shot:finesse'], ['b2', 'd', 'shot:d'], ['b2', 'r', 'shot:r'], ['b5', 'u', 'skill:u'], ['b5', 'l', 'skill:l'], ['b5', 'r', 'skill:r'], ['b5', 'd', 'go']];
   for (const [id, dir, want] of attack) { await reset(0); await swipe(id, dir); assert.deepEqual(await ev(() => log), [want], `${id} ${dir}`); if (id === 'b1' && dir === 'd') assert.ok(await ev(() => p9.goT > 2)); }
+  await reset(0); await swipe('b5', 'd'); assert.ok(await ev(() => { updCam(0.03); return markR.some(m => m.sp.visible) && !markP.sp.visible && !markS.sp.visible; }), 'elindított társ jelölője');
   await reset(0); await press('b5', ''); await step(20); assert.ok(await ev(() => btn.b5 === 1 && log.length === 0), 'a sima sprint ne cselezzen'); await touch('touchEnd');
   await reset(0); await swipe('b5', 'r'); await step(45); assert.ok(await ev(() => ball.owner === p9), 'a szivárványcsel után visszakapja a labdát');
 
   await reset(1); await swipe('b1', ''); assert.ok(await ev(() => user !== p9), 'SWITCH');
   await reset(1); await swipe('b2', ''); assert.deepEqual(await ev(() => log), ['slide']);
   await reset(1); await swipe('b3', ''); assert.ok(await ev(() => press2 && press2 !== p9 && press2T > 0), '2ND DEF');
+  assert.ok(await ev(() => { updCam(0.03); return markP.sp.visible && markP.sp.position.x === press2.pos.x; }), 'a második védő jelölője');
   await reset(1); await swipe('b3', 'u'); assert.ok(await ev(() => rushT > 0), 'kapuskifutás');
+  assert.ok(await ev(() => { updCam(0.03); return markG.sp.visible && !markP.sp.visible && markS.sp.visible; }), 'kapus- és váltásjelölő');
   await reset(1); await press('b5', 'l'); assert.ok(await ev(() => p9.jock), 'kísérgetés'); await touch('touchEnd'); await step(); assert.ok(await ev(() => !p9.jock));
   await reset(1); await press('b5', ''); await step(40); assert.ok(await ev(() => log.includes('tackle')), 'TACKLE nyomva szerel'); await touch('touchEnd');
   assert.deepEqual(pageErrors, []);
