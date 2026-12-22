@@ -151,7 +151,7 @@ test('játékosváltás: jó helyzetű védőre vált, módonként helyesen, és
   const ev = (f, a) => touchPage.evaluate(f, a);
   // beaten: a labdához legközelebbi, de már lefutott társ; good: a labda és a kapu között áll
   const run = (mode, loose, held) => ev(([m, l, h]) => {
-    state = 'play'; swMode = m; swT = swWait = 0; swSeen.length = 0; tapQ.length = 0; press2 = null; press2T = rushT = 0; joy.x = joy.y = 0; btn.b5 = h ? 1 : 0; jockOn = false;
+    state = 'play'; swMode = m; swT = swWait = swLT = 0; swSeen.length = 0; tapQ.length = 0; press2 = null; press2T = rushT = 0; joy.x = joy.y = 0; btn.b5 = h ? 1 : 0; jockOn = false;
     for (const q of players) { q.stun = q.slideT = q.boostT = q.goT = 0; q.vel.set(0, 0, 0); q.pos.set(q.team ? 40 : 35, 0, q.i * 3 - 16); }
     const [far, beaten, good] = [teams[0][9], teams[0][8], teams[0][3]], o = teams[1][9];
     o.pos.set(0, 0, 0); far.pos.set(25, 0, 20); beaten.pos.set(3, 0, 0); good.pos.set(-6, 0, 0); give(o); o.immune = 9; setUser(far);
@@ -169,9 +169,22 @@ test('játékosváltás: jó helyzetű védőre vált, módonként helyesen, és
   // beállítás gomb
   assert.equal(await ev(() => { const s = document.querySelector('[data-for=ssw]'); swMode = 'auto'; document.getElementById('ssw').value = 'auto'; s.querySelector('[data-d="1"]').click(); return swMode; }), 'semi');
   // teljes meccs: ne ugráljon
-  const n = await ev(() => { swMode = 'auto'; start(); let hold = 0, sw = 0, quick = 0, prev = null, last = -9, t = 0; const o = setUser; let auto = autoSwitch; autoSwitch = (u, d) => { const a = user; auto(u, d); if (user !== a) { sw++; if (user === prev && t - last < 1.5) quick++; prev = a; last = t; } };
+  const n = await ev(() => { swMode = 'auto'; start(); let hold = 0, sw = 0, quick = 0, prev = null, to = null, last = -9, t = 0; const o = setUser; let auto = autoSwitch; autoSwitch = (u, d) => { const a = user, T = defPoint(), before = defScore(u, T); auto(u, d); if (user !== a) { sw++; if (user === prev && a === to && t - last < 1.5 && before - defScore(user, T) < 12) quick++; /* 12 m-nél nagyobb előnynél jogos a visszaváltás */ prev = a; to = user; last = t; } };
     let k = 0, play = 0; while (clock < 44 && k++ < 9000) { if (state === 'set' && setTaker === user && (hold += 1 / 30) > 1.4) { hold = 0; aiSet(setTaker); } if (state === 'play' && ball.owner === user && k % 40 === 0) tapQ.push(['pass', '']); update(state === 'cine' ? 0.3 : 1 / 30); if (state === 'play') { play += 1 / 30; t += 1 / 30; } } autoSwitch = auto; return { sw, quick, play: Math.round(play), clock: Math.round(clock) }; });
-  console.log('Autováltás:', JSON.stringify(n)); assert.ok(n.play > 40, 'lement a félidő'); assert.ok(n.quick <= Math.max(1, n.sw * 0.1), 'oda-vissza ugrál'); assert.ok(n.sw / n.play < 0.5, 'túl gyakran vált');
+  console.log('Autováltás:', JSON.stringify(n)); assert.ok(n.play > 40, 'lement a félidő'); assert.ok(n.quick <= 1, 'oda-vissza ugrál'); assert.ok(n.sw / n.play < 0.5, 'túl gyakran vált');
   assert.deepEqual(await ev(() => ['menu', 'play'].map(s => { state = s; updCam(0.03); return document.body.classList.contains('noctl'); })), [true, false], 'menüben rejtve a gombok');
   assert.deepEqual(pageErrors, []);
+});
+
+test('valós méretek és labdafizika', async () => {
+  const r = await touchPage.evaluate(() => {
+    const put = (y, vx, w) => { ball.owner = null; ball.kn = 0; ball.pos.set(0, y, 0); ball.vel.set(vx, 0, 0); ball.w.set(0, 0, w); };
+    put(2 + R, 0, 0); let up = false, bounce = 0; for (let i = 0; i < 200; i++) { physics(1 / 60); if (ball.vel.y > 0) { up = true; bounce = Math.max(bounce, ball.pos.y - R); } else if (up) break; }
+    put(R, 4.43, -4.43 / R); for (let i = 0; i < 1500 && ball.vel.x > 0.05; i++) physics(1 / 60);
+    const roll = ball.pos.x, v = players.map(p => { const s = p.sta; p.sta = 100; const q = spd(p, true) * 3.6; p.sta = s; return q; });
+    return { ball: 2 * R, pitch: [W, H], goal: [2 * GW, GH], bounce, roll, fast: Math.max(...v), slow: Math.min(...v) };
+  });
+  console.log('Fizika:', JSON.stringify(r));
+  assert.deepEqual([r.ball, r.pitch, r.goal], [0.22, [105, 68], [7.32, 2.44]]);
+  assert.ok(r.bounce > 0.6 && r.bounce < 1, 'pattanás 2 m-ről'); assert.ok(r.roll > 4 && r.roll < 10.5, 'gurulás'); assert.ok(r.fast < 37 && r.slow > 26, 'sprint km/h');
 });
