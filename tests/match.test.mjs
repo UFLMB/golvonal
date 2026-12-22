@@ -232,3 +232,14 @@ test('labdaválasztó: Classic, Dark és meccsenként sorsolt Random', async () 
   });
   assert.deepEqual(r.modes, ['light', 'dark', 'random', 'light']); assert.ok(r.ratio < 0.6 && r.same); assert.ok(r.seen.light && r.seen.dark && !r.seen.bad, JSON.stringify(r.seen)); assert.deepEqual(pageErrors, []);
 });
+
+test('mozdulatok: kézi bedobás, átvételek, kapusfogás', async () => {
+  const r = await touchPage.evaluate(() => {
+    const p = teams[1][8], o = {}, ap = autoOn; state = 'play'; cine = null; cineQ.length = 0; for (const q of players) q.acT = q.kickT = q.stun = q.fallT = 0;
+    setPiece(1, 5, HH - 0.1, 'thr'); const k = setTaker; for (let i = 0; i < 20; i++) update(1 / 30); o.hold = ball.pos.y > 1.8 && k.arms[0].rotation.x < -2.2;
+    for (let i = 0; i < 60 && state === 'set'; i++) update(1 / 30); o.thrown = state === 'play' && k.acK === 'throw' && !(k.kickT > 0) && ball.last === k;
+    const get = y => { state = 'play'; ball.offside = null; ball.owner = null; ball.pos.set(0, y, 0); ball.vel.set(5, 0, 0); p.acT = 0; receive(p, 5); return p.acK; }; o.recv = [get(R), get(0.7), get(1.1)];
+    ball.owner = null; state = 'menu'; for (const q of players) q.acT = 0; return o;
+  });
+  assert.deepEqual(r, { hold: true, thrown: true, recv: ['trap', 'thigh', 'chest'] }); assert.deepEqual(pageErrors, []);
+});
