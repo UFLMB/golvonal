@@ -47,6 +47,8 @@ Bal oldalt lebegő joystick, jobb oldalt 4 gomb.
 
 Védekezésnél: SWITCH (koppintás: legjobb helyzetű védő; húzás: az abban az irányban lévő társ, középre visszahúzva mégse), SLIDE (becsúszás), 2ND DEF (második védő, felfelé húzva a kapus kifut), TACKLE (tartva rátámad és szerel, balra húzva kísérget).
 
+**Autoplay:** az AUTO gomb (gépen G) teljesen átadja a játékot a gépnek; ha hozzáérsz az irányításhoz, azonnal te játszol. **Movement assist** (SETTINGS): ha elengeded a joystickot, a játékosod magától a labdára fut, védekezésnél a labdás és a kapu közé áll és kísérget.
+
 **Játékosváltás (SETTINGS → Player switching):** Auto = mindig a legjobb helyzetű védő; Semi-auto = csak szabad labdánál vált; Manual = csak a SWITCH gombra.
 
 ## Csapatok importálása (CSV)

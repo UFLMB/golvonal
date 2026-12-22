@@ -203,3 +203,22 @@ test('testi ütközések: tömeg, vállazás, labdafedezés', async () => {
   console.log('Ütközés:', JSON.stringify(r));
   assert.ok(r.momentum && r.pushed && r.apart && r.duel && r.shield, JSON.stringify(r)); assert.ok(r.falls > 60 && r.rev < r.falls / 3, 'az erős fellöki a gyengét, fordítva ritkán');
 });
+
+test('autoplay és mozgássegítő', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = {}, D = (a, b) => Math.hypot(a.pos.x - b.x, a.pos.z - b.z);
+    const put = () => { state = 'play'; clock = 10; half = 1; tapQ.length = 0; joy.x = joy.y = 0; for (const k of ['b1', 'b2', 'b3', 'b5']) btn[k] = 0; jockOn = slideHold = false; charge = 0; humT = 9; swMode = 'manual'; for (const p of players) { p.pos.set(p.team ? 45 : -45, 0, p.i * 5 - 25); p.vel.set(0, 0, 0); p.stun = p.slideT = p.boostT = p.fallT = p.goT = 0; } const u = teams[0][5]; u.pos.set(-20, 0, 0); setUser(u); ball.owner = null; ball.target = null; ball.offside = null; ball.shot = false; ball.lastTouch = 1; ball.vel.set(0, 0, 0); ball.w.set(0, 0, 0); return u; };
+    const run = n => { for (let i = 0; i < n; i++) update(1 / 30); };
+    autoOn = false; assistOn = true; let u = put(); ball.pos.set(-8, R, 5); run(90); out.loose = ball.owner === u;
+    assistOn = false; u = put(); ball.pos.set(-8, R, 5); run(30); out.off = D(u, { x: -20, z: 0 }) < 0.5;
+    assistOn = true; u = put(); const o = teams[1][9]; o.pos.set(-12, 0, 0); give(o); o.immune = 99; for (let i = 0; i < 60; i++) { ball.protect = 9; o.pos.set(-12, 0, 0); o.vel.set(0, 0, 0); update(1 / 30); } out.jock = u.jock && u.pos.x < o.pos.x && D(u, o.pos) < 3; o.immune = 0;
+    u = put(); ball.pos.set(-8, R, 5); joy.x = -1; run(30); out.stick = u.pos.x < -22; joy.x = 0;
+    out.shots = [0, 0]; out.score = [0, 0]; let k = 0, m = 0; out.full = true;
+    for (let g = 0; g < 4; g++) { k = 0; swMode = 'auto'; start(); setAuto(true); humT = 9; let idleSet = 0; while (clock < 90 && k++ < 40000) { update(state === 'cine' ? 0.3 : 1 / 30); idleSet = state === 'set' ? idleSet + 1 : 0; m = Math.max(m, idleSet); }
+    out.full &&= clock >= 90; for (const i of [0, 1]) { out.shots[i] += shots[i]; out.score[i] += score[i]; } }
+    out.wait = m; setAuto(false); state = 'menu'; cine = null; cineQ.length = 0; return out;
+  });
+  console.log('Autoplay:', JSON.stringify(r));
+  assert.ok(r.loose, 'szabad labdára magától odafut'); assert.ok(r.off, 'kikapcsolva áll'); assert.ok(r.jock, 'magától kísérget'); assert.ok(r.stick, 'a joystick felülírja');
+  assert.ok(r.full && r.wait < 300 && r.shots[0] > r.shots[1] * 0.35, 'a teljes meccseket lejátssza, és támad is'); assert.deepEqual(pageErrors, []);
+});
