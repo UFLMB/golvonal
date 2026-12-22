@@ -10,7 +10,7 @@ const ROOT = new URL('../', import.meta.url);
 const THREE_JS = new URL('./node_modules/three/build/three.min.js', import.meta.url);
 const SEEDS = Array.from({ length: Number(process.env.MECCSEK) || 6 }, (_, i) => i + 1);
 const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg' };
-let browser, results, pageErrors = [];
+let browser, touchPage, results, pageErrors = [];
 
 async function openedHtml() {
   const s = (await readFile(new URL('index.html', ROOT), 'utf8')).replace(/\r\n/g, '\n');
@@ -52,19 +52,24 @@ function playMatch(seed) {
 before(async () => {
   const html = await openedHtml();
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-  page.on('pageerror', e => pageErrors.push(String(e)));
-  // Már betöltéskor rögzített véletlen és álló rajzolás: így minden futás ugyanazt adja.
-  await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
-  await page.route('**/*', async route => {
-    const u = new URL(route.request().url());
-    if (u.pathname.endsWith('/three.min.js')) return route.fulfill({ path: THREE_JS.pathname, contentType: 'text/javascript' });
-    if (u.host !== 'pitch11.test') return route.abort();
-    if (u.pathname === '/') return route.fulfill({ body: html, contentType: TYPES.html });
-    try { return await route.fulfill({ body: await readFile(new URL('.' + u.pathname, ROOT)), contentType: TYPES[u.pathname.split('.').pop()] || 'text/plain' }); }
-    catch { return route.fulfill({ status: 404 }); }
-  });
-  await page.goto('http://pitch11.test/', { waitUntil: 'load', timeout: 90000 });
+  const open = async phone => {
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: phone, isMobile: phone });
+    page.on('pageerror', e => pageErrors.push(String(e)));
+    // Már betöltéskor rögzített véletlen és álló rajzolás: így minden futás ugyanazt adja.
+    await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
+    await page.route('**/*', async route => {
+      const u = new URL(route.request().url());
+      if (u.pathname.endsWith('/three.min.js')) return route.fulfill({ path: THREE_JS.pathname, contentType: 'text/javascript' });
+      if (u.host !== 'pitch11.test') return route.abort();
+      if (u.pathname === '/') return route.fulfill({ body: html, contentType: TYPES.html });
+      try { return await route.fulfill({ body: await readFile(new URL('.' + u.pathname, ROOT)), contentType: TYPES[u.pathname.split('.').pop()] || 'text/plain' }); }
+      catch { return route.fulfill({ status: 404 }); }
+    });
+    await page.goto('http://pitch11.test/', { waitUntil: 'load', timeout: 90000 });
+    return page;
+  };
+  const page = await open(false);
+  touchPage = await open(true);
   results = [];
   for (const s of SEEDS) results.push(await page.evaluate(playMatch, s));
   for (const m of results) console.log(`#${m.seed} ${m.score.join('-')} | lövés ${m.shots.join('-')} | passz ${m.pass.join('-')} | birtoklás ${m.poss.join('-')} | szöglet ${m.corners.join('-')} | fault ${m.fouls.join('-')}`);
@@ -82,3 +87,35 @@ test('nincs hibás vagy pályáról elkóborló pozíció', () => { for (const m
 test('reális gólszám (meccsenként 0,3-8)', () => { const g = sum('score') / SEEDS.length; assert.ok(g >= 0.3 && g <= 8, `átlag ${g.toFixed(1)}`); });
 test('reális szögletszám (minden 2-15. lövésre egy)', () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s && c * 2 <= s, `${c} szöglet ${s} lövésre`); });
 test('nincs öngólgyár (legfeljebb minden 10. meccsen egy)', () => { const o = total('own'); assert.ok(o <= Math.max(1, SEEDS.length / 10), `${o} öngól`); });
+
+// Telefon: valódi érintésekkel nyomja a gombokat
+test('mobil irányítás: feliratok, lebegő joystick, sprint és cselek', async () => {
+  const cdp = await touchPage.context().newCDPSession(touchPage);
+  const at = id => touchPage.evaluate(i => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, id);
+  const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
+  const step = (n = 1) => touchPage.evaluate(k => { for (let i = 0; i < k; i++) update(1 / 30); }, n);
+  const reset = (team = 0) => touchPage.evaluate(t => { state = 'play'; const p = teams[t][9]; for (const q of players) if (q !== p) q.pos.set(-40, 0, q.i * 2 - 20); p.pos.set(0, 0, 0); p.dir.set(1, 0, 0); p.vel.set(0, 0, 0); p.skillCd = p.boostT = p.stun = 0; give(p); ball.protect = 5; window.p9 = p; }, team);
+  const skillDir = () => touchPage.evaluate(() => p9.boostT > 0 ? [Math.round(p9.bdx * 10) / 10, Math.round(p9.bdz * 10) / 10] : null);
+  await touchPage.evaluate(() => { document.getElementById('spl')?.remove(); start(); cine = null; cineQ.length = 0; });
+
+  await reset(1); await step(); assert.equal(await touchPage.evaluate(() => document.getElementById('b1').textContent), 'TACKLE');
+  await reset(0); await step(); assert.equal(await touchPage.evaluate(() => document.getElementById('b1').textContent), 'PASS');
+
+  await touch('touchStart', { x: 200, y: 250 }); await touch('touchMove', { x: 260, y: 250 });
+  assert.ok(await touchPage.evaluate(() => joy.x > 0.95 && Math.abs(joy.y) < 0.1), 'a joystick nem az ujjhoz igazodik');
+  await touch('touchEnd'); assert.equal(await touchPage.evaluate(() => joy.x), 0);
+
+  const s = await at('b5');
+  await reset(); await touch('touchStart', s); await touch('touchEnd'); await step(); assert.ok(await skillDir(), 'koppintásra nincs csel');
+  for (const [dx, dy, want] of [[40, 0, [1, 0]], [-40, 0, [-1, 0]], [0, -40, [0.4, -0.9]], [0, 40, [0.4, 0.9]]]) {
+    await reset(); await touch('touchStart', s); await touch('touchMove', { x: s.x + dx, y: s.y + dy }); await step();
+    assert.deepEqual((await skillDir())?.map(v => v + 0), want, `húzás ${dx},${dy}`);
+    assert.ok(await touchPage.evaluate(() => btn.b5), 'húzás közben is sprintel'); await touch('touchEnd'); await step();
+  }
+  await reset(); await touch('touchStart', s); await touchPage.waitForTimeout(300); await touch('touchEnd'); await step(); assert.equal(await skillDir(), null, 'hosszú nyomás ne cselezzen');
+
+  const b = await at('b2');
+  await reset(); await touchPage.evaluate(() => { p9.pos.x = 35; window.__sh ??= shoot; shoot = (...a) => { window.fin = a[3]; window.__sh(...a); }; });
+  await touch('touchStart', b); await touch('touchMove', { x: b.x - 40, y: b.y }); await step(10); await touch('touchEnd'); await step();
+  assert.equal(await touchPage.evaluate(() => !!window.fin), true, 'elhúzott lövés legyen csavart');
+});

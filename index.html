@@ -88,12 +88,19 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 #vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at center,#0000 55%,#0006 100%)}
 #rot{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
-#joy{position:fixed;left:18px;bottom:18px;width:140px;height:140px;border-radius:50%;background:#ffffff1c;border:2px solid #fff4;z-index:3;display:none}
-#knob{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:#fffa}
-#btns{position:fixed;right:12px;bottom:12px;grid-template-columns:repeat(3,62px);gap:8px;z-index:3;display:none}
-#btns div{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:10px;background:#ffffff26;border:2px solid #fff6;text-align:center}
-#btns div.on{background:#ffffff70}
-#b2{background:#d1342f99!important}#b1{background:#1f5fd199!important}
+#jz{position:fixed;left:0;top:96px;bottom:0;width:44%;z-index:2;display:none;touch-action:none}
+#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffffff08 40%,#ffffff24);border:2px solid #fff5;opacity:.5;pointer-events:none;transition:opacity .15s}
+#jz.on #joy{opacity:1}
+#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#fffb;box-shadow:0 2px 8px #0006}
+#btns{position:fixed;right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);width:240px;height:168px;z-index:3;display:none;pointer-events:none}
+#btns div{position:absolute;box-sizing:border-box;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 11px/1.15 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px #000a;background:#0b0f1680;border:2px solid #fff7;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
+#btns div.on{transform:scale(.92);filter:brightness(1.5)}#btns small{font-size:9px;opacity:.85}
+#btns #b5{width:72px;height:72px;right:10px;bottom:6px;background:#1c8f4aa6;font-size:14px}
+#btns #b1{width:78px;height:78px;right:90px;bottom:8px;background:#1f5fd1a6;font-size:17px}
+#btns #b2{width:78px;height:78px;right:10px;bottom:86px;background:#d1342fa6;font-size:17px}
+#btns #b3{width:60px;height:60px;font-size:10px;right:96px;bottom:94px}
+#btns #b4{width:60px;height:60px;right:176px;bottom:26px}
+@media (pointer:coarse){#com{max-width:36vw;font-size:13px}}
 </style>
 </head>
 <body>
@@ -101,8 +108,8 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <button id="pb" aria-label="Pause">II</button><button id="snd" aria-label="Sound">♪</button><div id="pl"></div><div id="rpl">REPLAY · tap to skip</div>
 <div id="ban"></div><div id="com"></div>
 <div id="pw"><i id="pwi"></i></div>
-<div id="joy"><div id="knob"></div></div>
-<div id="btns"><div id="b6">SKILL</div><div id="b3">THROUGH</div><div id="b4">LOB</div><div id="b5">SPRINT</div><div id="b1">PASS</div><div id="b2">SHOOT</div></div>
+<div id="jz"><div id="joy"><div id="knob"></div></div></div>
+<div id="btns"><div id="b3">THROUGH</div><div id="b4">LOB</div><div id="b5">SPRINT<small>SKILL</small></div><div id="b1">PASS</div><div id="b2">SHOOT</div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
  <div class="top"><div class="logo">PITCH<b>11</b></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
@@ -459,7 +466,7 @@ const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:
 
 // Állapot
 let state='menu',clock=0,score=[0,0],user=null,pauseT=0,nextKick=0,half=1,setTaker=null,setType='',setBall={x:0,z:0},celT=0,scorer=null,goalSide=1;
-let rec=[],rpBuf=[],rpI=0,shots=[0,0],poss=[0,0],scorers=[],charge=0,c6used=false,lastSay=0;
+let rec=[],rpBuf=[],rpI=0,shots=[0,0],poss=[0,0],scorers=[],charge=0,c6used=false,lastSay=0,curl=false,skillV=null;
 const keys={},btn={},edge={},joy={x:0,y:0};
 const act=a=>a.filter(p=>!p.out);
 const spd=(p,s)=>(4.8+p.st.pac*0.025)*(s?1.28:1)*(0.8+0.002*p.sta);
@@ -505,7 +512,12 @@ function shoot(p,pw,isUser,fin,vol){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}
  const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,th,sp,w);kick(p,v[0],v[2],v[1],w);
  ball.shot=true;ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:`${p.name} shoots!`,true)}
-function skill(p){if(p.skillCd>0)return;const v=inputVec(),cr=p.dir.x*v.z-p.dir.z*v.x;let sg=Math.abs(cr)>0.2?Math.sign(cr):(Math.random()<0.5?-1:1);
+function skill(p,sv){if(p.skillCd>0)return;
+ // Irányított csel: a húzás iránya a futásirányhoz képest (előre, oldalra, hátra)
+ if(sv){const f=p.dir.x*sv.x+p.dir.z*sv.z,c=p.dir.x*sv.z-p.dir.z*sv.x,k=f>0.7?'f':f<-0.7?'b':'s',a=Math.atan2(p.dir.z,p.dir.x)+(k==='f'?0:k==='b'?Math.PI:(Math.sign(c)||1)*1.2);
+  p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=k==='f'?0.5:k==='b'?0.25:0.35;p.immune=k==='f'?0.35:0.6;p.skillCd=1.3;
+  say(k==='f'?`${p.name} knocks it on!`:k==='b'?`${p.name} drags it back.`:`${p.name} skins his marker.`,true);return}
+ const v=inputVec(),cr=p.dir.x*v.z-p.dir.z*v.x;let sg=Math.abs(cr)>0.2?Math.sign(cr):(Math.random()<0.5?-1:1);
  if(p.team===1){const o=nearestOpp(p);if(o.p){const c2=p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x);sg=c2>0?-1:1}}
  const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=0.35;p.immune=0.6;p.skillCd=1.3;say(`${p.name} skins his marker.`,true)}
 function steal(p,o){give(p);o.stun=0.7;if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1}
@@ -622,22 +634,22 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
  else{const s=jock?3.6:spd(uu,spr)*(att?0.9:1);uu.want.set(v.x*s,0,v.z*s);if(att&&vl>0.2)uu.dir.set(v.x/vl,0,v.z/vl);
   if(jock){const o=ball.owner,dx=o.pos.x-uu.pos.x,dz=o.pos.z-uu.pos.z,l=hyp(dx,dz)||1;uu.dir.set(dx/l,0,dz/l)}}
  uu.jock=jock;
- const sh=btn.b2||keys.Space,fin=btn.b6||keys.KeyC;
+ const sh=btn.b2||keys.Space,fin=btn.b6||keys.KeyC||curl;
  if(edge.b6)c6used=false;
  if(edge.b1){if(att)userPass(uu,'g');else if(def&&!setMode)standTackle(uu)}
  if(edge.b3){if(att)userPass(uu,'thr');else if(!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}}
  if(edge.b4&&att)userPass(uu,'lob');
  if(edge.q&&!att&&!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}
  const canShoot=att&&!(setMode&&(setType==='thr'||setType==='kick'));
- if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,charge,true,fin);charge=0}}
+ if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,charge,true,fin);charge=0;curl=false}}
  else{charge=0;if(edge.b2&&!att&&!setMode)slide(uu)}
- if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
+ if(skillV){if(att&&!setMode)skill(uu,skillV);skillV=null}else if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
  if(!setMode&&(!ball.owner||ball.owner.team===1)){const[b,bd]=nearestHome(uu);const ud=hyp(uu.pos.x-ball.pos.x,uu.pos.z-ball.pos.z);
   if(b&&b!==uu&&ud>bd+8&&!(ball.target&&ball.target.team===0)&&uu.slideT<=0)setUser(b)}
- const lab=att?['PASS','SHOOT','THROUGH','LOB','SPRINT','SKILL']:['TACKLE','SLIDE','SWITCH','JOCKEY','SPRINT','—'];
+ const lab=att?['PASS','SHOOT','THROUGH','LOB','SPRINT<small>SKILL</small>']:['TACKLE','SLIDE','SWITCH','JOCKEY','SPRINT'];
  if(setMode&&!canShoot&&att)lab[1]='—';
- lab.forEach((t,i)=>{const e=$('b'+(i+1));if(e.textContent!==t)e.textContent=t});
+ lab.forEach((t,i)=>{const e=$('b'+(i+1));if(e.lb!==t){e.lb=t;e.innerHTML=t}});
  const pl=`#${user.num} ${user.name} · ${user.st.ovr}<span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 
 function move(p,dt){if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
@@ -937,7 +949,7 @@ function update(dt){if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]
   if(celT<=0){s.b.position.y=0;if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.length-240);$('rpl').style.display='block'}else endReplay()}}
  else if(state==='replay'){rpI+=dt*60*rpSpd;if(rpI>=rpBuf.length-1){if(!rp2&&Math.random()<0.5&&rpBuf.length>120){rp2=1;rpI=rpBuf.length-110;rpSpd=0.35;rpAng=pick(['goal','side','high','follow'].filter(a=>a!==rpAng))}else endReplay()}else applyFrame(rpBuf,rpI)}
  else if(state==='rview'){if(rv.play){rv.i=Math.min(rv.buf.length-1,rv.i+dt*60*rv.sp);if(rv.i>=rv.buf.length-1)rvPlay(false)}applyFrame(rv.buf,rv.i);$('rvs').value=Math.round(rv.i/(rv.buf.length-1)*1000)}
- for(const k in edge)edge[k]=0}
+ skillV=null;for(const k in edge)edge[k]=0}
 
 const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.visible=live&&!!user;
@@ -974,15 +986,20 @@ const KM={KeyE:'b1',KeyK:'b1',Space:'b2',KeyR:'b3',KeyF:'b4',KeyC:'b6',KeyQ:'q'}
 addEventListener('keydown',e=>{if(state==='menu'){if(e.code==='Escape')tab('home');return}if(state==='rview'){if(e.code==='Space'){rvPlay(!rv.play);e.preventDefault()}else if(e.code==='ArrowLeft')rv.i=Math.max(0,rv.i-30);else if(e.code==='ArrowRight')rv.i=Math.min(rv.buf.length-1,rv.i+30);else if(e.code==='Escape')closeRV();return}if(state==='cine'&&cine&&cine.shots[cine.i].noSkip){keys[e.code]=1;const GK={KeyI:'up',KeyK:'down',KeyJ:'left',KeyL:'right',KeyU:'tap',KeyO:'hold'}[e.code];if(GK&&celG)celG(GK);if(e.code==='Enter'||e.code==='Escape')endCine();return}if(e.code==='KeyM'){togSnd();return}if(e.code==='Escape'||e.code==='KeyP'){state==='paused'?resume():pauseGame();return}if(state==='cine'){endCine();return}if(state==='replay'){endReplay();return}if(state==='intro'){state='set';return}if(e.repeat)return;keys[e.code]=1;if(KM[e.code])edge[KM[e.code]]=1;if(e.code==='Space')e.preventDefault()});
 addEventListener('keyup',e=>{keys[e.code]=0;if(KM[e.code])edge[KM[e.code]+'up']=1});
 addEventListener('pointerdown',()=>{if(state==='cine'){if(!(cine&&cine.shots[cine.i].noSkip))endCine()}else if(state==='replay')endReplay();else if(state==='intro')state='set'});
-if(touch){$('joy').style.display='block';$('btns').style.display='grid'}
-const jy=$('joy'),kn=$('knob');let jid=null;
-jy.addEventListener('pointerdown',e=>{jid=e.pointerId;jy.setPointerCapture(jid);jm(e)});
-jy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
-const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform=''};jy.addEventListener('pointerup',jend);jy.addEventListener('pointercancel',jend);
-function jm(e){const r=jy.getBoundingClientRect();let dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;const l=hyp(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/m;joy.y=-dy/m}
-for(const id of['b1','b2','b3','b4','b5','b6']){const el=$(id);
- el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');btn[id]=1;edge[id]=1});
- const up=()=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;edge[id+'up']=1};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+if(touch){$('jz').style.display='block';$('btns').style.display='block'}
+// Lebegő joystick: ott jelenik meg, ahol a bal oldalon leteszed az ujjad
+const jz=$('jz'),jy=$('joy'),kn=$('knob');let jid=null,jx0=0,jy0=0;
+jz.addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;jz.setPointerCapture(jid);const r=jz.getBoundingClientRect(),h=66;jx0=clamp(e.clientX,r.left+h+4,r.right-h);jy0=clamp(e.clientY,r.top+h,r.bottom-h-4);
+ jy.style.left=jx0-r.left-h+'px';jy.style.top=jy0-r.top-h+'px';jy.style.bottom='auto';jz.classList.add('on');jm(e)});
+jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform='';jy.style.left=jy.style.top=jy.style.bottom='';jz.classList.remove('on')};jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
+function jm(e){let dx=e.clientX-jx0,dy=e.clientY-jy0;const l=hyp(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/m;joy.y=-dy/m}
+// Gombok. SPRINT: nyomva tartva fut, koppintásra vagy húzásra cselez. SHOOT: elhúzva csavart lövés
+for(const id of['b1','b2','b3','b4','b5']){const el=$(id);let x0=0,y0=0,t0=0,swiped=false;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');btn[id]=1;edge[id]=1;x0=e.clientX;y0=e.clientY;t0=e.timeStamp;swiped=false;if(id==='b2')curl=false;if(id==='b5'&&btn.b2){curl=true;swiped=true}});
+ el.addEventListener('pointermove',e=>{if(!btn[id])return;const dx=e.clientX-x0,dy=e.clientY-y0,l=hyp(dx,dy);if(l<26)return;
+  if(id==='b2')curl=true;else if(id==='b5'){swiped=true;skillV={x:dx/l,z:dy/l};x0=e.clientX;y0=e.clientY}});
+ const up=e=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;edge[id+'up']=1;if(id==='b5'&&!swiped&&e.type==='pointerup'&&e.timeStamp-t0<230){edge.b6=1;edge.b6up=1}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 
 function start(){ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('pb').style.display='block';$('snd').style.display='block';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
