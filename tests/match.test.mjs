@@ -223,7 +223,12 @@ test('autoplay és mozgássegítő', async () => {
   assert.ok(r.full && r.wait < 300 && r.shots[0] > r.shots[1] * 0.35, 'a teljes meccseket lejátssza, és támad is'); assert.deepEqual(pageErrors, []);
 });
 
-test('labdaválasztó: a SETTINGS gombja átfesti a labdát és vissza', async () => {
-  const r = await touchPage.evaluate(() => { const lum = () => { const d = bc.getContext('2d').getImageData(0, 0, 1024, 512).data; let s = 0; for (let i = 0; i < d.length; i += 400) s += d[i] + d[i + 1] + d[i + 2]; return s; }; const b = document.querySelector('[data-for=sbl] [data-d="1"]'), a = lum(), k = ballSkin; b.click(); const d = lum(), k2 = ballSkin; b.click(); return { ratio: d / a, k, k2, k3: ballSkin, same: lum() === a }; });
-  assert.deepEqual([r.k, r.k2, r.k3, r.same], ['light', 'dark', 'light', true]); assert.ok(r.ratio < 0.6);
+test('labdaválasztó: Classic, Dark és meccsenként sorsolt Random', async () => {
+  const r = await touchPage.evaluate(() => {
+    const lum = () => { const d = bc.getContext('2d').getImageData(0, 0, 1024, 512).data; let s = 0; for (let i = 0; i < d.length; i += 400) s += d[i] + d[i + 1] + d[i + 2]; return s; };
+    const b = document.querySelector('[data-for=sbl] [data-d="1"]'), a = lum(), modes = [ballMode], seen = {}; b.click(); modes.push(ballMode); const d = lum(); b.click(); modes.push(ballMode);
+    for (let i = 0; i < 16; i++) { start(); seen[ballSkin] = (seen[ballSkin] || 0) + 1; if ((lum() === a) !== (ballSkin === 'light')) seen.bad = 1; cine = null; cineQ.length = 0; }
+    state = 'menu'; b.click(); modes.push(ballMode); return { ratio: d / a, modes, seen, same: lum() === a };
+  });
+  assert.deepEqual(r.modes, ['light', 'dark', 'random', 'light']); assert.ok(r.ratio < 0.6 && r.same); assert.ok(r.seen.light && r.seen.dark && !r.seen.bad, JSON.stringify(r.seen)); assert.deepEqual(pageErrors, []);
 });

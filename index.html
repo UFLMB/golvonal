@@ -127,7 +127,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.16</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.16.1</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -147,7 +147,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
   <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><p id="csvs"></p>
     <table class="keys"><tr><td><kbd>WASD</kbd></td><td>Move</td></tr><tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr><tr><td><kbd>E</kbd></td><td>Pass / Tackle</td></tr><tr><td><kbd>Space</kbd></td><td>Shoot / Slide</td></tr><tr><td><kbd>R</kbd></td><td>Through ball</td></tr><tr><td><kbd>F</kbd></td><td>Lob / Jockey</td></tr><tr><td><kbd>C</kbd></td><td>Skill move</td></tr><tr><td><kbd>Q</kbd></td><td>Switch player</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr><tr><td><kbd>I J K L · U · O</kbd></td><td>Celebrate</td></tr></table></section>
  <div class="hint">Click / Tap Select · Esc Back</div>
- <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sas"><option value="on">On</option><option value="off">Off</option></select><select id="sbl"><option value="light">Classic</option><option value="dark">Dark</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
+ <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sas"><option value="on">On</option><option value="off">Off</option></select><select id="sbl"><option value="light">Classic</option><option value="dark">Dark</option><option value="random">Random</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
 </div>
 <div id="ed" style="display:none"><h2>Player Editor</h2><label>Player<select id="ep"></select></label><p id="eclub" style="margin:0;font-size:12px;opacity:.85"></p><label>Name<input id="en" maxlength="18"></label>
 <label>Height: <span id="ehv"></span><input type="range" id="eh" min="1.6" max="2.02" step="0.01"></label><label>Build (slim → muscular)<input type="range" id="eb" min="0.82" max="1.22" step="0.01"></label>
@@ -500,7 +500,8 @@ const ZOOM=[[14.5,30,5],[16.5,35,6],[19,42,7]];let zoomI=touch?0:1;try{const z=l
 const bc=document.createElement('canvas'),bb=document.createElement('canvas');bc.width=bb.width=1024;bc.height=bb.height=512;
 // Változatok: alap, panelszél, szegély, turbina, él, közép, varrás
 const BALLS={light:{b:[248,249,252],p:[206,216,232],g:[226,176,58],m:[10,22,51],n:[40,232,122],h:[248,249,252],s:[120,130,150],e:0x4a4a4a},dark:{b:[27,31,42],p:[52,60,80],g:[236,190,78],m:[0,205,72],n:[120,255,150],h:[27,31,42],s:[7,9,14],e:0x808080}};
-let ballSkin='light';try{if(localStorage.getItem('pitch11_ball')==='dark')ballSkin='dark'}catch(e){}
+let ballMode='light';try{const m=localStorage.getItem('pitch11_ball');if(m==='dark'||m==='random')ballMode=m}catch(e){}
+const rollBall=()=>ballMode==='random'?(Math.random()<0.5?'dark':'light'):ballMode;let ballSkin=rollBall();
 function drawBall(){const Q=BALLS[ballSkin],W1=1024,H1=512,g=bc.getContext('2d'),h=bb.getContext('2d'),A=g.createImageData(W1,H1),B=h.createImageData(W1,H1),f=(1+Math.sqrt(5))/2,N=[];
  for(const a of[-1,1])for(const b of[-f,f])N.push([0,a,b],[a,b,0],[b,0,a]);N.forEach(n=>{const l=Math.hypot(...n);n[0]/=l;n[1]/=l;n[2]/=l});
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],F=N.map(n=>{const m=N.find(q=>q!==n&&dot(q,n)>0.3),d=dot(m,n),t=[m[0]-n[0]*d,m[1]-n[1]*d,m[2]-n[2]*d],l=Math.hypot(...t);t[0]/=l;t[1]/=l;t[2]/=l;return[t,[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]]});
@@ -519,7 +520,8 @@ function drawBall(){const Q=BALLS[ballSkin],W1=1024,H1=512,g=bc.getContext('2d')
 drawBall();
 const bTex=new THREE.CanvasTexture(bc);bTex.anisotropy=8;
 const bm=new THREE.Mesh(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhysicalMaterial({map:bTex,bumpMap:new THREE.CanvasTexture(bb),bumpScale:0.004,roughness:0.34,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2,emissive:BALLS[ballSkin].e,emissiveMap:bTex}));bm.castShadow=true;scene.add(bm);
-function setBallSkin(k){ballSkin=k==='dark'?'dark':'light';try{localStorage.setItem('pitch11_ball',ballSkin)}catch(e){}drawBall();bTex.needsUpdate=true;bm.material.emissive.setHex(BALLS[ballSkin].e)}
+function paintBall(k){if(k===ballSkin)return;ballSkin=k;drawBall();bTex.needsUpdate=true;bm.material.emissive.setHex(BALLS[k].e)}
+function setBallSkin(m){ballMode=m;try{localStorage.setItem('pitch11_ball',m)}catch(e){}paintBall(rollBall())}
 const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:null,cool:0,protect:0,lastTouch:0,target:null,offside:null,noOff:false,cz:0,w:new THREE.Vector3(),ps:0,shot:false,pen:false,kn:0,kt:0,kp:0,sT:0};
 
 // Állapot
@@ -1202,7 +1204,7 @@ const LBL={att:{b1:'PASS',b2:'SHOOT',b3:'T-PASS',b5:'DASH'},def:{b1:'SWITCH',b2:
 function btnLabels(m){if(btnLabels.m===m)return;btnLabels.m=m;$('btns').classList.toggle('def',m==='def');for(const k in LBL[m]){const t=LBL[m][k];$(k).innerHTML=`<svg viewBox="0 0 24 24">${ICO[t]}</svg><span>${t}</span>`}}
 btnLabels('att');
 
-function start(){ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('tb').style.display='flex';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
+function start(){if(ballMode==='random')paintBall(rollBall());ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('tb').style.display='flex';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
  setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);cineIntro(()=>kickoff(0));banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Welcome to the SDG Stadium! ${kits[0].n} vs ${kits[1].n}. (Tap to skip.)`);
  if(touch){try{document.documentElement.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})).catch(()=>{})}catch(e){}}}
@@ -1308,7 +1310,7 @@ $('sqGrid').onclick=e=>{const c=e.target.closest('.card');if(c){edIdx=+c.dataset
 function warm(dt){for(const p of players){if(p.out)continue;if(!(p.wt>0)){p.wt=rnd(2,5);p.wx=p.role==='GK'?-AD[p.team]*(HW-3):-AD[p.team]*rnd(4,40);p.wz=p.role==='GK'?rnd(-3,3):rnd(-28,28)}p.wt-=dt;steer(p,p.wx,p.wz,2.6);move(p,dt)}}
 $('go').onclick=start;$('again').onclick=()=>{$('end').style.display='none';$('menu').style.display='flex';state='menu'};
 {const sp=$('spl');sp.classList.add(Math.random()<0.5?'v1':'v2');const go=()=>{sp.style.transition='opacity .5s';sp.style.opacity=0;setTimeout(()=>sp.remove(),500)};setTimeout(go,2100);sp.onclick=go}
-buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('sbl').value=ballSkin;$('sbl').onchange=e=>setBallSkin(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
+buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('sbl').value=ballMode;$('sbl').onchange=e=>setBallSkin(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
 {let t=null;try{t=localStorage.getItem('pitch11_csv')}catch(e){}if(t)loadCSV(t,'mentett');else if(location.protocol!=='file:')fetch('teams.csv').then(r=>r.ok?r.text():null).then(t=>t&&loadCSV(t,'teams.csv')).catch(()=>{})}requestAnimationFrame(loop);
 }
 </script>
