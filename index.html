@@ -89,17 +89,17 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 #rot{display:none}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 #jz{position:fixed;left:0;top:96px;bottom:0;width:44%;z-index:2;display:none;touch-action:none}
-#joy{position:absolute;left:calc(22px + env(safe-area-inset-left));bottom:calc(20px + env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:radial-gradient(circle,#ffffff08 40%,#ffffff24);border:2px solid #fff5;opacity:.5;pointer-events:none;transition:opacity .15s}
+#joy{position:absolute;left:calc(var(--u)*15 + env(safe-area-inset-left));bottom:calc(var(--u)*15 + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:radial-gradient(circle,#ffffff08 40%,#ffffff24);border:2px solid #fff5;opacity:.55;pointer-events:none;transition:opacity .15s}
 #jz.on #joy{opacity:1}
-#knob{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:#fffb;box-shadow:0 2px 8px #0006}
-#btns{position:fixed;right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);width:240px;height:168px;z-index:3;display:none;pointer-events:none}
-#btns div{position:absolute;box-sizing:border-box;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 11px/1.15 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px #000a;background:#0b0f1680;border:2px solid #fff7;text-align:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s}
-#btns div.on{transform:scale(.92);filter:brightness(1.5)}#btns small{font-size:9px;opacity:.85}
-#btns #b5{width:72px;height:72px;right:10px;bottom:6px;background:#1c8f4aa6;font-size:14px}
-#btns #b1{width:78px;height:78px;right:90px;bottom:8px;background:#1f5fd1a6;font-size:17px}
-#btns #b2{width:78px;height:78px;right:10px;bottom:86px;background:#d1342fa6;font-size:17px}
-#btns #b3{width:60px;height:60px;font-size:10px;right:96px;bottom:94px}
-#btns #b4{width:60px;height:60px;right:176px;bottom:26px}
+#knob{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:#fffb;box-shadow:0 2px 8px #0006}
+#jz,#btns{--u:min(1vh,5px)}
+#btns{position:fixed;right:env(safe-area-inset-right);bottom:env(safe-area-inset-bottom);width:0;height:0;z-index:3;display:none}
+#btns div{--d:19.4;position:absolute;right:calc(var(--u)*(var(--r) - var(--d)/2));bottom:calc(var(--u)*(var(--b) - var(--d)/2));width:calc(var(--u)*var(--d));height:calc(var(--u)*var(--d));box-sizing:border-box;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:800 clamp(9px,calc(var(--u)*2.9),14px)/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px #000a;border:2px solid #fff7;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,background .15s}
+#btns svg{width:46%;height:46%;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#btns div.on{transform:scale(.92);filter:brightness(1.5)}
+#btns #b1{--r:45.1;--b:15.6;background:#1f5fd1a6}#btns #b2{--r:16.7;--b:44.1;background:#d1342fa6}
+#btns #b3{--r:39.9;--b:38.6;background:#0b0f1699}#btns #b5{--r:18.4;--b:17.3;--d:22.4;background:#1c8f4aa6}
+#btns.def #b1{background:#0b0f1699}#btns.def #b3{background:#8a5a12a6}
 @media (pointer:coarse){#com{max-width:36vw;font-size:13px}}
 </style>
 </head>
@@ -109,7 +109,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="ban"></div><div id="com"></div>
 <div id="pw"><i id="pwi"></i></div>
 <div id="jz"><div id="joy"><div id="knob"></div></div></div>
-<div id="btns"><div id="b3">THROUGH</div><div id="b4">LOB</div><div id="b5">SPRINT<small>SKILL</small></div><div id="b1">PASS</div><div id="b2">SHOOT</div></div>
+<div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
  <div class="top"><div class="logo">PITCH<b>11</b></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
@@ -466,7 +466,7 @@ const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:
 
 // Állapot
 let state='menu',clock=0,score=[0,0],user=null,pauseT=0,nextKick=0,half=1,setTaker=null,setType='',setBall={x:0,z:0},celT=0,scorer=null,goalSide=1;
-let rec=[],rpBuf=[],rpI=0,shots=[0,0],poss=[0,0],scorers=[],charge=0,c6used=false,lastSay=0,curl=false,skillV=null;
+let rec=[],rpBuf=[],rpI=0,shots=[0,0],poss=[0,0],scorers=[],charge=0,c6used=false,lastSay=0,shotK='',jockOn=false,tapQ=[],press2=null,press2T=0,rushT=0,swT=0;
 const keys={},btn={},edge={},joy={x:0,y:0};
 const act=a=>a.filter(p=>!p.out);
 const spd=(p,s)=>(4.8+p.st.pac*0.025)*(s?1.28:1)*(0.8+0.002*p.sta);
@@ -487,22 +487,25 @@ function isOff(p,m){const ad=AD[p.team],mx=m.pos.x*ad;if(mx<=0||mx<=ball.pos.x*a
 const passErr=p=>(100-p.st.pas)*0.0022;
 function kdir(dx,dz,err){const a=Math.atan2(dz,dx)+rnd(-1,1)*err;return[Math.cos(a),Math.sin(a)]}
 function passTo(p,m,type){const ad=AD[p.team];let tx=m.pos.x+m.vel.x*0.5,tz=m.pos.z+m.vel.z*0.5;
- if(type==='thr'){tx=clamp(m.pos.x+m.vel.x*0.8+ad*7,-HW+1,HW-1);tz=m.pos.z+m.vel.z*0.8}
- const off=!ball.noOff&&isOff(p,m),dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,[ux,uz]=kdir(dx,dz,passErr(p)*(type==='lob'?1.3:1)),q=1+rnd(-1,1)*passErr(p)*0.4;
- if(type==='lob'||(d>30&&type!=='thr')){const th=0.6,v0=solveAir(d*0.92,th,22)*q,c=Math.cos(th);kick(p,ux*v0*c,uz*v0*c,v0*Math.sin(th),[-uz*22,0,ux*22])}
- else{const v0=solveGround(d,type==='thr'?3:5)*q;kick(p,ux*v0,uz*v0,0,[uz*v0/R,0,-ux*v0/R])}
+ const thr=type[0]==='t',air=/lob/.test(type),tri=type.startsWith('tri');
+ if(thr){tx=clamp(m.pos.x+m.vel.x*0.8+ad*7,-HW+1,HW-1);tz=m.pos.z+m.vel.z*0.8}
+ const off=!ball.noOff&&isOff(p,m),dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,[ux,uz]=kdir(dx,dz,passErr(p)*(air?1.3:1)*(tri?1.25:1)),q=1+rnd(-1,1)*passErr(p)*0.4;
+ // Külsős (trivela) passz: oldalpörgés, a kezdőirány pedig ellentart a csavarodásnak
+ const cs=tri?(Math.sign(tz-p.pos.z)||1)*(ux>=0?-1:1)*(air?15:34):0,ca=clamp(CM*cs*d/(air?26:46),-0.35,0.35),cx=ux-uz*ca,cz=uz+ux*ca;
+ if(air||(d>30&&!thr)){const th=thr?0.45:0.6,v0=solveAir(d*(thr?0.8:0.92),th,22)*q,c=Math.cos(th);kick(p,cx*v0*c,cz*v0*c,v0*Math.sin(th),[-uz*22,cs,ux*22])}
+ else{const v0=solveGround(d,thr?3:type==='drv'?11:5)*q;kick(p,cx*v0,cz*v0,0,[uz*v0/R,cs,-ux*v0/R])}
  ball.target=m;ball.offside=off?m:null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(m.team===0)setUser(m)}
 function userPass(p,type){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,ad=AD[p.team];let best=null,bs=-1e9;
  for(const m of teams[p.team]){if(m===p||m.out)continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);const cs=(dx*dir.x+dz*dir.z)/(d*l);if(cs<0.55||d>65)continue;
-  const s=cs*30-d*0.45-(type==='g'&&laneBlocked(p.pos,m.pos,p.team)?6:0)+(type==='thr'?dx*ad*0.3:0);if(s>bs){bs=s;best=m}}
- if(best)passTo(p,best,type);else{const s=type==='lob'?12:14;kick(p,dir.x/l*s,dir.z/l*s,type==='lob'?6:0.3);ball.noOff=false}}
+  const s=cs*30-d*0.45-(type==='g'&&laneBlocked(p.pos,m.pos,p.team)?6:0)+(type[0]==='t'?dx*ad*0.3:0);if(s>bs){bs=s;best=m}}
+ if(best)passTo(p,best,type);else{const air=/lob/.test(type),s=air?12:type==='drv'?20:14;kick(p,dir.x/l*s,dir.z/l*s,air?6:0.3);ball.noOff=false}}
 function aiPass(p,long){const ad=AD[p.team];let best=null,bs=-1e9,bt='g';for(const m of teams[p.team]){if(m===p||m.out||m.role==='GK')continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);if(d<6||d>(long?60:38))continue;
  const free=nearestOpp(m).d;let s=dx*ad*0.5-d*0.1+Math.min(free,8),t=d>30?'lob':'g';
  if(laneBlocked(p.pos,m.pos,p.team)){if(D.smart>=1&&d>12){t='lob';s-=3}else s-=8}
  if(D.smart>=1&&dx*ad>5&&free>4&&m.role!=='D'&&Math.random()<0.45){t='thr';s+=2}
  if(s>bs){bs=s;best=m;bt=t}}
  if(!best||(bs<0&&!long))return false;passTo(p,best,bt);return true}
-function shoot(p,pw,isUser,fin,vol){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;
+function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;
  if(isUser){const d=p.dir;tz=d.x*ad>0.15?p.pos.z+d.z*(gx-p.pos.x)/d.x:p.pos.z*0.3;tz=clamp(tz,-GW-1.5,GW+1.5)}else tz=(Math.random()<0.5?-1:1)*rnd(GW*0.3,GW-0.4);
  if(fin){tz=clamp(tz,-GW+0.5,GW-0.5);if(Math.abs(tz)<1.2)tz=(p.pos.z>0?-1:1)*(GW-0.7)}
  const k=(100-p.st.sho)*(vol?1.7:1);tz+=rnd(-1,1)*(0.3+k*0.045)*(fin?0.6:1)*(0.6+pw*0.8);
@@ -510,13 +513,20 @@ function shoot(p,pw,isUser,fin,vol){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.
  const th=Math.max(R,0.25+pw*1.5+(pw>0.9?(pw-0.9)*15:0)+rnd(-1,1)*k*0.012*(0.5+pw)+gauss()*far*0.11);
  const b=ball.pos,dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w;
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}
- const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,th,sp,w);kick(p,v[0],v[2],v[1],w);
- ball.shot=true;ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:`${p.name} shoots!`,true)}
+ let ty=th;if(kind==='u'){sp=clamp(d*0.75,9,16);ty=rnd(1.2,1.9);w=[-uz*10,0,ux*10]} // emelés
+ else if(kind==='d'){ty=R+rnd(0,0.25);sp+=1;w=[uz*12,0,-ux*12]} // lapos
+ else if(kind==='r'){tz+=rnd(-0.7,0.7);sp=17+pw*10;w=[uz*4,-(Math.sign(tz)||1)*Math.sign(dx)*34,-ux*4]} // külsős
+ const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,ty,sp,w);kick(p,v[0],v[2],v[1],w);
+ ball.shot=true;ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:kind==='u'?`${p.name} tries the chip!`:kind==='d'?`${p.name} drills it low!`:kind==='r'?`${p.name} with the outside of the boot!`:`${p.name} shoots!`,true)}
+// Csapattársak indítása: a két legjobb helyzetben lévő támadó vagy középpályás befut
+function goTeammates(p){const ad=AD[p.team];act(teams[p.team]).filter(m=>m!==p&&m.role!=='GK'&&m.role!=='D').sort((a,b)=>hyp(a.pos.x-p.pos.x-ad*8,a.pos.z-p.pos.z)-hyp(b.pos.x-p.pos.x-ad*8,b.pos.z-p.pos.z)).slice(0,2).forEach(m=>m.goT=2.6);say(`${p.name} sends the runners.`,true)}
 function skill(p,sv){if(p.skillCd>0)return;
- // Irányított csel: a húzás iránya a futásirányhoz képest (előre, oldalra, hátra)
- if(sv){const f=p.dir.x*sv.x+p.dir.z*sv.z,c=p.dir.x*sv.z-p.dir.z*sv.x,k=f>0.7?'f':f<-0.7?'b':'s',a=Math.atan2(p.dir.z,p.dir.x)+(k==='f'?0:k==='b'?Math.PI:(Math.sign(c)||1)*1.2);
-  p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=k==='f'?0.5:k==='b'?0.25:0.35;p.immune=k==='f'?0.35:0.6;p.skillCd=1.3;
-  say(k==='f'?`${p.name} knocks it on!`:k==='b'?`${p.name} drags it back.`:`${p.name} skins his marker.`,true);return}
+ // Húzásos cselek: fel = megtolás, balra = sarkas, jobbra = szivárványcsel
+ if(sv){const ang=Math.atan2(p.dir.z,p.dir.x);let a=ang;p.skillCd=1.3;
+  if(sv==='r'){const c=p.dir.x,z=p.dir.z;const v0=Math.max(6.5,hyp(p.vel.x,p.vel.z));p.vel.set(c*v0,0,z*v0);kick(p,c*(v0+1.4),z*(v0+1.4),4.6);ball.cool=0.6;p.bdx=c;p.bdz=z;p.boostT=1;p.immune=0.6;say(`${p.name} with the rainbow flick!`,true);return} // átemeli a védőn
+  if(sv==='l'){const o=nearestOpp(p),c2=o.p?p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x):p.pos.z;a=ang+(c2>0?-1:1)*0.9}
+  p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=sv==='u'?0.5:0.4;p.immune=sv==='u'?0.4:0.65;
+  say(sv==='u'?`${p.name} pushes it past his man!`:`${p.name} with the heel flick!`,true);return}
  const v=inputVec(),cr=p.dir.x*v.z-p.dir.z*v.x;let sg=Math.abs(cr)>0.2?Math.sign(cr):(Math.random()<0.5?-1:1);
  if(p.team===1){const o=nearestOpp(p);if(o.p){const c2=p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x);sg=c2>0?-1:1}}
  const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=0.35;p.immune=0.6;p.skillCd=1.3;say(`${p.name} skins his marker.`,true)}
@@ -600,6 +610,7 @@ function gkAI(p){const ad=AD[p.team],gx=-ad*HW,b=ball.pos;let tx=gx+ad*1.2,tz=cl
  if(ball.pen&&!ball.owner){tx=gx+ad*0.3;tz=p.guess*GW*0.8;sp=p.react*1.1}
  else if(!ball.owner&&ball.vel.x*ad<-4){const t=(gx-b.x)/ball.vel.x;if(t>0&&t<2){tz=clamp(b.z+ball.vel.z*t+ball.cz*t*t*0.5,-GW-0.3,GW+0.3);sp=p.react;if(ball.shot&&!(p.diveT>0)&&Math.abs(tz-p.pos.z)>1.4&&t<0.9){p.diveT=0.9;p.diveDir=Math.sign(tz-p.pos.z)}}}
  else if(!ball.owner&&Math.abs(b.x-gx)<14&&Math.abs(b.z)<18&&hyp(b.x-p.pos.x,b.z-p.pos.z)<9&&hyp(ball.vel.x,ball.vel.z)<10){tx=b.x;tz=b.z;sp=7}
+ if(p.team===0&&rushT>0&&!ball.pen&&Math.abs(b.x-gx)<38&&(!ball.owner||ball.owner.team===1)&&!ball.shot){tx=b.x;tz=b.z;sp=spd(p,true)}
  steer(p,tx,tz,sp)}
 // A kapus előreívelése
 function gkPunt(p){const ad=AD[p.team],tz=rnd(-20,20),dx=ad*rnd(42,55),dz=tz-p.pos.z,d=hyp(dx,dz),v0=solveAir(d,0.75,15),c=Math.cos(0.75);kick(p,dx/d*v0*c,dz/d*v0*c,v0*Math.sin(0.75),[-dz/d*15,0,dx/d*15]);ball.pos.y=0.9}
@@ -618,6 +629,8 @@ function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;
  const l=hyp(dx,dz)||1,s=spd(p,o.d>6)*0.9;p.want.set(dx/l*s,0,dz/l*s)}
 function ai(p,dt){if(ball.owner===p){ownerAI(p,dt);return}if(p.role==='GK'){gkAI(p);return}
  if(p.stun>0){p.want.set(0,0,0);return}
+ if(p.goT>0){p.goT-=dt;if((ball.owner?ball.owner.team:ball.lastTouch)===p.team){const ad=AD[p.team];steer(p,clamp(Math.min(p.pos.x*ad+12,Math.max(offLine[p.team],ball.pos.x*ad)-0.8),-HW+2,HW-3)*ad,p.pos.z,spd(p,true));return}p.goT=0}
+ if(p===press2&&press2T>0&&ball.owner&&ball.owner.team!==p.team){steer(p,ball.owner.pos.x+ball.owner.vel.x*0.25,ball.owner.pos.z+ball.owner.vel.z*0.25,spd(p,true));return}
  if(chase.has(p)){const it=intercept();steer(p,it[0],it[1],spd(p,true)*0.95);return}
  if(p.runT>0)p.runT-=dt;const ow=ball.owner;
  if(p.role==='F'&&ow&&ow.team===p.team&&ow!==p&&ow.dir.x*AD[p.team]>0.5&&p.runT<=0&&Math.random()<dt*0.35)p.runT=1.8;
@@ -627,29 +640,39 @@ function ai(p,dt){if(ball.owner===p){ownerAI(p,dt);return}if(p.role==='GK'){gkAI
 function nearestHome(ex){let best=null,bd=1e9;for(const p of teams[0]){if(p.out||p===ex||p.role==='GK')continue;const d=hyp(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);if(d<bd){bd=d;best=p}}return[best,bd]}
 function handleUser(dt,setMode){const u=user;if(!u)return;
  if(!setMode&&ball.owner&&ball.owner.team===0&&ball.owner!==u)setUser(ball.owner);
- const att=ball.owner===user,def=!!(ball.owner&&ball.owner.team===1),v=inputVec(),vl=hyp(v.x,v.z),spr=btn.b5||keys.ShiftLeft||keys.ShiftRight,jock=!!(btn.b4||keys.KeyF)&&def&&!setMode,uu=user;
+ const att=ball.owner===user,def=!!(ball.owner&&ball.owner.team===1),v=inputVec(),vl=hyp(v.x,v.z),spr=btn.b5||keys.ShiftLeft||keys.ShiftRight,jock=!!(jockOn||keys.KeyF)&&def&&!setMode,uu=user;
  if(setMode){if(att&&vl>0.2){uu.dir.set(v.x/vl,0,v.z/vl);uu.pos.set(setBall.x-uu.dir.x*0.7,0,setBall.z-uu.dir.z*0.7)}}
  else if(uu.slideT>0){}else if(uu.stun>0)uu.want.set(0,0,0);
  else if(uu.boostT>0){uu.boostT-=dt;const s=spd(uu,true)*1.2;uu.want.set(uu.bdx*s,0,uu.bdz*s)}
  else{const s=jock?3.6:spd(uu,spr)*(att?0.9:1);uu.want.set(v.x*s,0,v.z*s);if(att&&vl>0.2)uu.dir.set(v.x/vl,0,v.z/vl);
   if(jock){const o=ball.owner,dx=o.pos.x-uu.pos.x,dz=o.pos.z-uu.pos.z,l=hyp(dx,dz)||1;uu.dir.set(dx/l,0,dz/l)}}
  uu.jock=jock;
- const sh=btn.b2||keys.Space,fin=btn.b6||keys.KeyC||curl;
+ const sh=btn.b2||keys.Space,fin=keys.KeyC||shotK==='l';
  if(edge.b6)c6used=false;
  if(edge.b1){if(att)userPass(uu,'g');else if(def&&!setMode)standTackle(uu)}
  if(edge.b3){if(att)userPass(uu,'thr');else if(!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}}
  if(edge.b4&&att)userPass(uu,'lob');
+ for(const[k,d]of tapQ){
+  if(k==='pass'&&att&&ball.owner===uu){userPass(uu,{u:'lob',l:'drv'}[d]||'g');if(d==='d')uu.goT=2.6}
+  else if(k==='thr'&&att&&ball.owner===uu)userPass(uu,{u:'thrlob',l:'tri',r:'trilob'}[d]||'thr');
+  else if(k==='skill'&&att&&!setMode){if(d==='d')goTeammates(uu);else skill(uu,d)}
+  else if(k==='switch'&&!att&&!setMode){const[b]=nearestHome(uu);if(b){setUser(b);swT=1.5}}
+  else if(k==='second'&&!att&&!setMode){const[b]=nearestHome(uu);if(b){press2=b;press2T=4;say(`${b.name} joins the press.`,true)}}
+  else if(k==='rush'&&!att&&!setMode){rushT=3;say(`${teams[0][0].name} comes off his line!`,true)}}
+ // TACKLE nyomva: rátámad a labdásra, és közelről magától szerel
+ if(uu.tkCd>0)uu.tkCd-=dt;
+ if(btn.b5&&def&&!setMode&&!jock&&uu.stun<=0&&uu.slideT<=0){const o=ball.owner,dx=o.pos.x-uu.pos.x,dz=o.pos.z-uu.pos.z,l=hyp(dx,dz)||1;
+  if(vl<0.2||(l<6&&(v.x*dx+v.z*dz)/l>0.3*vl)){const s2=spd(uu,true);uu.want.set(dx/l*s2,0,dz/l*s2)}
+  if(l<1.5&&!(uu.tkCd>0)){uu.tkCd=0.9;standTackle(uu)}}
  if(edge.q&&!att&&!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}
  const canShoot=att&&!(setMode&&(setType==='thr'||setType==='kick'));
- if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,charge,true,fin);charge=0;curl=false}}
+ if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,touch?Math.max(charge,0.45):charge,true,fin,false,fin?'':shotK);charge=0;shotK=''}}
  else{charge=0;if(edge.b2&&!att&&!setMode)slide(uu)}
- if(skillV){if(att&&!setMode)skill(uu,skillV);skillV=null}else if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
+ if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
- if(!setMode&&(!ball.owner||ball.owner.team===1)){const[b,bd]=nearestHome(uu);const ud=hyp(uu.pos.x-ball.pos.x,uu.pos.z-ball.pos.z);
+ if(swT>0)swT-=dt;else if(!setMode&&(!ball.owner||ball.owner.team===1)){const[b,bd]=nearestHome(uu);const ud=hyp(uu.pos.x-ball.pos.x,uu.pos.z-ball.pos.z);
   if(b&&b!==uu&&ud>bd+8&&!(ball.target&&ball.target.team===0)&&uu.slideT<=0)setUser(b)}
- const lab=att?['PASS','SHOOT','THROUGH','LOB','SPRINT<small>SKILL</small>']:['TACKLE','SLIDE','SWITCH','JOCKEY','SPRINT'];
- if(setMode&&!canShoot&&att)lab[1]='—';
- lab.forEach((t,i)=>{const e=$('b'+(i+1));if(e.lb!==t){e.lb=t;e.innerHTML=t}});
+ if(touch)btnLabels(att?'att':'def');
  const pl=`#${user.num} ${user.name} · ${user.st.ovr}<span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 
 function move(p,dt){if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
@@ -949,7 +972,7 @@ function update(dt){if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]
   if(celT<=0){s.b.position.y=0;if(rpBuf.length>40){state='replay';rpI=Math.max(0,rpBuf.length-240);$('rpl').style.display='block'}else endReplay()}}
  else if(state==='replay'){rpI+=dt*60*rpSpd;if(rpI>=rpBuf.length-1){if(!rp2&&Math.random()<0.5&&rpBuf.length>120){rp2=1;rpI=rpBuf.length-110;rpSpd=0.35;rpAng=pick(['goal','side','high','follow'].filter(a=>a!==rpAng))}else endReplay()}else applyFrame(rpBuf,rpI)}
  else if(state==='rview'){if(rv.play){rv.i=Math.min(rv.buf.length-1,rv.i+dt*60*rv.sp);if(rv.i>=rv.buf.length-1)rvPlay(false)}applyFrame(rv.buf,rv.i);$('rvs').value=Math.round(rv.i/(rv.buf.length-1)*1000)}
- skillV=null;for(const k in edge)edge[k]=0}
+ tapQ.length=0;if(press2T>0&&(press2T-=dt)<=0)press2=null;if(rushT>0)rushT-=dt;for(const k in edge)edge[k]=0}
 
 const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){const live=state==='play'||state==='set';ring.visible=arrow.visible=live&&!!user;
@@ -989,17 +1012,25 @@ addEventListener('pointerdown',()=>{if(state==='cine'){if(!(cine&&cine.shots[cin
 if(touch){$('jz').style.display='block';$('btns').style.display='block'}
 // Lebegő joystick: ott jelenik meg, ahol a bal oldalon leteszed az ujjad
 const jz=$('jz'),jy=$('joy'),kn=$('knob');let jid=null,jx0=0,jy0=0;
-jz.addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;jz.setPointerCapture(jid);const r=jz.getBoundingClientRect(),h=66;jx0=clamp(e.clientX,r.left+h+4,r.right-h);jy0=clamp(e.clientY,r.top+h,r.bottom-h-4);
+jz.addEventListener('pointerdown',e=>{if(jid!==null)return;jid=e.pointerId;jz.setPointerCapture(jid);const r=jz.getBoundingClientRect(),h=56;jx0=clamp(e.clientX,r.left+h+4,r.right-h);jy0=clamp(e.clientY,r.top+h,r.bottom-h-4);
  jy.style.left=jx0-r.left-h+'px';jy.style.top=jy0-r.top-h+'px';jy.style.bottom='auto';jz.classList.add('on');jm(e)});
 jz.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
 const jend=e=>{if(e.pointerId!==jid)return;jid=null;joy.x=joy.y=0;kn.style.transform='';jy.style.left=jy.style.top=jy.style.bottom='';jz.classList.remove('on')};jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
 function jm(e){let dx=e.clientX-jx0,dy=e.clientY-jy0;const l=hyp(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}kn.style.transform=`translate(${dx}px,${dy}px)`;joy.x=dx/m;joy.y=-dy/m}
-// Gombok. SPRINT: nyomva tartva fut, koppintásra vagy húzásra cselez. SHOOT: elhúzva csavart lövés
-for(const id of['b1','b2','b3','b4','b5']){const el=$(id);let x0=0,y0=0,t0=0,swiped=false;
- el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');btn[id]=1;edge[id]=1;x0=e.clientX;y0=e.clientY;t0=e.timeStamp;swiped=false;if(id==='b2')curl=false;if(id==='b5'&&btn.b2){curl=true;swiped=true}});
- el.addEventListener('pointermove',e=>{if(!btn[id])return;const dx=e.clientX-x0,dy=e.clientY-y0,l=hyp(dx,dy);if(l<26)return;
-  if(id==='b2')curl=true;else if(id==='b5'){swiped=true;skillV={x:dx/l,z:dy/l};x0=e.clientX;y0=e.clientY}});
- const up=e=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;edge[id+'up']=1;if(id==='b5'&&!swiped&&e.type==='pointerup'&&e.timeStamp-t0<230){edge.b6=1;edge.b6up=1}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+// Gombok: koppintás, nyomva tartás és húzás 4 irányba. A lenyomáskor nálunk lévő labda dönti el, támadó vagy védő gomb-e
+for(const id of['b1','b2','b3','b5']){const el=$(id);let x0=0,y0=0,att=false,sw=false;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');btn[id]=1;edge[id+'t']=1;x0=e.clientX;y0=e.clientY;att=!!user&&ball.owner===user;sw=false;
+  if(id==='b2'){edge.b2=1;shotK=''}if(id==='b1'&&!att)tapQ.push(['switch'])});
+ el.addEventListener('pointermove',e=>{if(!btn[id]||sw)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(hyp(dx,dy)<24)return;sw=true;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):dy>0?'d':'u';
+  if(id==='b2')shotK=d;else if(id==='b5'){if(att)tapQ.push(['skill',d]);else if(d==='l')jockOn=true}else if(att)tapQ.push([id==='b1'?'pass':'thr',d]);else if(id==='b3')tapQ.push([d==='u'?'rush':'second'])});
+ const up=e=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;if(id==='b2')edge.b2up=1;if(id==='b5')jockOn=false;
+  if(!sw&&e.type==='pointerup'){if(att&&(id==='b1'||id==='b3'))tapQ.push([id==='b1'?'pass':'thr','']);else if(!att&&id==='b3')tapQ.push(['second'])}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+// Saját ikonok
+const ICO={PASS:'<circle cx="6" cy="16" r="3"/><path d="M11 14l8-6M14 7.5l5 .5-1 5"/>',SHOOT:'<path d="M3 19V6h18v13"/><circle cx="12" cy="15" r="3"/><path d="M12 9V7"/>','T-PASS':'<path d="M3 12h17M15 7l5 5-5 5M8 5v3M8 16v3"/>',DASH:'<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
+ SWITCH:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',SLIDE:'<path d="M3 20h18M5 7l10 8h4"/><circle cx="19.5" cy="8.5" r="2"/>','2ND DEF':'<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M10 7l6 4M10 17l6-4"/><circle cx="19.5" cy="12" r="1.6"/>',TACKLE:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'};
+const LBL={att:{b1:'PASS',b2:'SHOOT',b3:'T-PASS',b5:'DASH'},def:{b1:'SWITCH',b2:'SLIDE',b3:'2ND DEF',b5:'TACKLE'}};
+function btnLabels(m){if(btnLabels.m===m)return;btnLabels.m=m;$('btns').classList.toggle('def',m==='def');for(const k in LBL[m]){const t=LBL[m][k];$(k).innerHTML=`<svg viewBox="0 0 24 24">${ICO[t]}</svg><span>${t}</span>`}}
+btnLabels('att');
 
 function start(){ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('pb').style.display='block';$('snd').style.display='block';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
  buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';

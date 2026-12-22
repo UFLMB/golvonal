@@ -36,7 +36,16 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
 
 ## Irányítás (telefonon)
-Bal oldalt lebegő joystick. SPRINT: nyomva tartva futás, koppintásra csel, elhúzva irányított csel (előre: megtolás, oldalra: kicselezés, hátra: visszahúzás). SHOOT elhúzva: csavart lövés. Védekezésnél a gombok: TACKLE, SLIDE, SWITCH, JOCKEY, SPRINT.
+Bal oldalt lebegő joystick, jobb oldalt 4 gomb.
+
+| Gomb | Koppintás / tartás | Fel | Balra | Le | Jobbra |
+|---|---|---|---|---|---|
+| PASS | rövid passz | ívelt | erős, lapos | passz és indulás | – |
+| T-PASS | mélységi | ívelt mélységi | külsős | – | külsős ívelt |
+| SHOOT | lövés (tartva erősebb) | emelés | csavart | lapos | külsős |
+| DASH | tartva sprint | megtolás | sarkas csel | társak indítása | szivárványcsel |
+
+Védekezésnél: SWITCH (váltás), SLIDE (becsúszás), 2ND DEF (második védő, felfelé húzva a kapus kifut), TACKLE (tartva rátámad és szerel, balra húzva kísérget).
 
 ## Csapatok importálása (CSV)
 Menü → „Csapatok importálása (CSV)”. A böngésző megjegyzi; „Alap csapatok” visszaállít. GitHub Pages alatt az `index.html` mellé tett `teams.csv` automatikusan betöltődik.

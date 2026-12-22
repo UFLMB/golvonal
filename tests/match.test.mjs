@@ -89,33 +89,47 @@ test('reális szögletszám (minden 2-15. lövésre egy)', () => { const c = sum
 test('nincs öngólgyár (legfeljebb minden 10. meccsen egy)', () => { const o = total('own'); assert.ok(o <= Math.max(1, SEEDS.length / 10), `${o} öngól`); });
 
 // Telefon: valódi érintésekkel nyomja a gombokat
-test('mobil irányítás: feliratok, lebegő joystick, sprint és cselek', async () => {
+test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', async () => {
   const cdp = await touchPage.context().newCDPSession(touchPage);
-  const at = id => touchPage.evaluate(i => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, id);
+  const ev = (f, a) => touchPage.evaluate(f, a);
+  const at = id => ev(i => { const r = document.getElementById(i).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, id);
   const touch = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });
-  const step = (n = 1) => touchPage.evaluate(k => { for (let i = 0; i < k; i++) update(1 / 30); }, n);
-  const reset = (team = 0) => touchPage.evaluate(t => { state = 'play'; const p = teams[t][9]; for (const q of players) if (q !== p) q.pos.set(-40, 0, q.i * 2 - 20); p.pos.set(0, 0, 0); p.dir.set(1, 0, 0); p.vel.set(0, 0, 0); p.skillCd = p.boostT = p.stun = 0; give(p); ball.protect = 5; window.p9 = p; }, team);
-  const skillDir = () => touchPage.evaluate(() => p9.boostT > 0 ? [Math.round(p9.bdx * 10) / 10, Math.round(p9.bdz * 10) / 10] : null);
-  await touchPage.evaluate(() => { document.getElementById('spl')?.remove(); start(); cine = null; cineQ.length = 0; });
+  const step = (n = 1) => ev(k => { for (let i = 0; i < k; i++) update(1 / 30); }, n);
+  // team 0: nálunk a labda; team 1: az ellenfél 3 méterre áll tőlünk a labdával
+  const reset = (team = 0) => ev(t => {
+    state = 'play'; tapQ.length = 0; press2 = null; press2T = rushT = 0; window.log = []; const p = teams[0][9], o = teams[1][9];
+    for (const q of players) { q.stun = q.slideT = q.boostT = q.goT = q.skillCd = q.tkCd = 0; q.vel.set(0, 0, 0); q.pos.set(q.team ? 45 : 14 + q.i, 0, q.i * 4 - 20); }
+    p.pos.set(0, 0, 0); p.dir.set(1, 0, 0); if (t) { o.pos.set(3, 0, 0); give(o); setUser(p); } else give(p); ball.protect = 5; window.p9 = p;
+  }, team);
+  const D = { '': [0, 0], u: [0, -40], d: [0, 40], l: [-40, 0], r: [40, 0] };
+  const press = async (id, dir) => { const s = await at(id), [dx, dy] = D[dir]; await touch('touchStart', s); if (dir) await touch('touchMove', { x: s.x + dx, y: s.y + dy }); await step(); };
+  const swipe = async (id, dir) => { await press(id, dir); await touch('touchEnd'); await step(); };
+  await ev(() => {
+    document.getElementById('spl')?.remove(); start(); cine = null; cineQ.length = 0; window.log = [];
+    const ps = passTo, sh = shoot, sk = skill, gt = goTeammates, sl = slide, tk = standTackle;
+    passTo = (p, m, t) => { log.push('pass:' + t); ps(p, m, t); }; shoot = (...a) => { if (a[2]) log.push('shot:' + (a[3] ? 'finesse' : a[5] || '')); sh(...a); };
+    skill = (p, d) => { log.push('skill:' + d); sk(p, d); }; goTeammates = p => { log.push('go'); gt(p); }; slide = p => { log.push('slide'); sl(p); }; standTackle = p => { log.push('tackle'); tk(p); };
+  });
+  const label = id => ev(i => document.getElementById(i).textContent, id);
 
-  await reset(1); await step(); assert.equal(await touchPage.evaluate(() => document.getElementById('b1').textContent), 'TACKLE');
-  await reset(0); await step(); assert.equal(await touchPage.evaluate(() => document.getElementById('b1').textContent), 'PASS');
+  await reset(1); await step(); assert.deepEqual([await label('b1'), await label('b2'), await label('b3'), await label('b5')], ['SWITCH', 'SLIDE', '2ND DEF', 'TACKLE']);
+  await reset(0); await step(); assert.deepEqual([await label('b1'), await label('b2'), await label('b3'), await label('b5')], ['PASS', 'SHOOT', 'T-PASS', 'DASH']);
 
   await touch('touchStart', { x: 200, y: 250 }); await touch('touchMove', { x: 260, y: 250 });
-  assert.ok(await touchPage.evaluate(() => joy.x > 0.95 && Math.abs(joy.y) < 0.1), 'a joystick nem az ujjhoz igazodik');
-  await touch('touchEnd'); assert.equal(await touchPage.evaluate(() => joy.x), 0);
+  assert.ok(await ev(() => joy.x > 0.95 && Math.abs(joy.y) < 0.1), 'a joystick nem az ujjhoz igazodik');
+  await touch('touchEnd'); assert.equal(await ev(() => joy.x), 0);
 
-  const s = await at('b5');
-  await reset(); await touch('touchStart', s); await touch('touchEnd'); await step(); assert.ok(await skillDir(), 'koppintásra nincs csel');
-  for (const [dx, dy, want] of [[40, 0, [1, 0]], [-40, 0, [-1, 0]], [0, -40, [0.4, -0.9]], [0, 40, [0.4, 0.9]]]) {
-    await reset(); await touch('touchStart', s); await touch('touchMove', { x: s.x + dx, y: s.y + dy }); await step();
-    assert.deepEqual((await skillDir())?.map(v => v + 0), want, `húzás ${dx},${dy}`);
-    assert.ok(await touchPage.evaluate(() => btn.b5), 'húzás közben is sprintel'); await touch('touchEnd'); await step();
-  }
-  await reset(); await touch('touchStart', s); await touchPage.waitForTimeout(300); await touch('touchEnd'); await step(); assert.equal(await skillDir(), null, 'hosszú nyomás ne cselezzen');
+  const attack = [['b1', '', 'pass:g'], ['b1', 'u', 'pass:lob'], ['b1', 'l', 'pass:drv'], ['b1', 'd', 'pass:g'], ['b3', '', 'pass:thr'], ['b3', 'u', 'pass:thrlob'], ['b3', 'l', 'pass:tri'], ['b3', 'r', 'pass:trilob'],
+    ['b2', '', 'shot:'], ['b2', 'u', 'shot:u'], ['b2', 'l', 'shot:finesse'], ['b2', 'd', 'shot:d'], ['b2', 'r', 'shot:r'], ['b5', 'u', 'skill:u'], ['b5', 'l', 'skill:l'], ['b5', 'r', 'skill:r'], ['b5', 'd', 'go']];
+  for (const [id, dir, want] of attack) { await reset(0); await swipe(id, dir); assert.deepEqual(await ev(() => log), [want], `${id} ${dir}`); if (id === 'b1' && dir === 'd') assert.ok(await ev(() => p9.goT > 2)); }
+  await reset(0); await press('b5', ''); await step(20); assert.ok(await ev(() => btn.b5 === 1 && log.length === 0), 'a sima sprint ne cselezzen'); await touch('touchEnd');
+  await reset(0); await swipe('b5', 'r'); await step(45); assert.ok(await ev(() => ball.owner === p9), 'a szivárványcsel után visszakapja a labdát');
 
-  const b = await at('b2');
-  await reset(); await touchPage.evaluate(() => { p9.pos.x = 35; window.__sh ??= shoot; shoot = (...a) => { window.fin = a[3]; window.__sh(...a); }; });
-  await touch('touchStart', b); await touch('touchMove', { x: b.x - 40, y: b.y }); await step(10); await touch('touchEnd'); await step();
-  assert.equal(await touchPage.evaluate(() => !!window.fin), true, 'elhúzott lövés legyen csavart');
+  await reset(1); await swipe('b1', ''); assert.ok(await ev(() => user !== p9), 'SWITCH');
+  await reset(1); await swipe('b2', ''); assert.deepEqual(await ev(() => log), ['slide']);
+  await reset(1); await swipe('b3', ''); assert.ok(await ev(() => press2 && press2 !== p9 && press2T > 0), '2ND DEF');
+  await reset(1); await swipe('b3', 'u'); assert.ok(await ev(() => rushT > 0), 'kapuskifutás');
+  await reset(1); await press('b5', 'l'); assert.ok(await ev(() => p9.jock), 'kísérgetés'); await touch('touchEnd'); await step(); assert.ok(await ev(() => !p9.jock));
+  await reset(1); await press('b5', ''); await step(40); assert.ok(await ev(() => log.includes('tackle')), 'TACKLE nyomva szerel'); await touch('touchEnd');
+  assert.deepEqual(pageErrors, []);
 });
