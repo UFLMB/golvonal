@@ -127,7 +127,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.15</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.16</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -143,11 +143,11 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
  <div class="opts"><div class="spin" data-for="sf"><em>Formation</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
  <button id="go" class="cta">START MATCH</button></section>
  <section id="t-squad" class="tab"><div id="sqGrid" class="cards"></div><button id="edb" class="cta2">OPEN PLAYER EDITOR</button></section>
- <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="ssw"><em>Player switching</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sas"><em>Movement assist</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
+ <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="ssw"><em>Player switching</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sas"><em>Movement assist</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sbl"><em>Match ball</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
   <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><p id="csvs"></p>
     <table class="keys"><tr><td><kbd>WASD</kbd></td><td>Move</td></tr><tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr><tr><td><kbd>E</kbd></td><td>Pass / Tackle</td></tr><tr><td><kbd>Space</kbd></td><td>Shoot / Slide</td></tr><tr><td><kbd>R</kbd></td><td>Through ball</td></tr><tr><td><kbd>F</kbd></td><td>Lob / Jockey</td></tr><tr><td><kbd>C</kbd></td><td>Skill move</td></tr><tr><td><kbd>Q</kbd></td><td>Switch player</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr><tr><td><kbd>I J K L · U · O</kbd></td><td>Celebrate</td></tr></table></section>
  <div class="hint">Click / Tap Select · Esc Back</div>
- <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sas"><option value="on">On</option><option value="off">Off</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
+ <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sas"><option value="on">On</option><option value="off">Off</option></select><select id="sbl"><option value="light">Classic</option><option value="dark">Dark</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
 </div>
 <div id="ed" style="display:none"><h2>Player Editor</h2><label>Player<select id="ep"></select></label><p id="eclub" style="margin:0;font-size:12px;opacity:.85"></p><label>Name<input id="en" maxlength="18"></label>
 <label>Height: <span id="ehv"></span><input type="range" id="eh" min="1.6" max="2.02" step="0.01"></label><label>Build (slim → muscular)<input type="range" id="eb" min="0.82" max="1.22" step="0.01"></label>
@@ -498,23 +498,28 @@ const ZOOM=[[14.5,30,5],[16.5,35,6],[19,42,7]];let zoomI=touch?0:1;try{const z=l
 // Labda
 // PITCH11 meccslabda: 12 csomópont, ebből 11 turbina (a 11 játékos) és egy embléma
 const bc=document.createElement('canvas'),bb=document.createElement('canvas');bc.width=bb.width=1024;bc.height=bb.height=512;
-{const W1=1024,H1=512,g=bc.getContext('2d'),h=bb.getContext('2d'),A=g.createImageData(W1,H1),B=h.createImageData(W1,H1),f=(1+Math.sqrt(5))/2,N=[];
+// Változatok: alap, panelszél, szegély, turbina, él, közép, varrás
+const BALLS={light:{b:[248,249,252],p:[206,216,232],g:[226,176,58],m:[10,22,51],n:[40,232,122],h:[248,249,252],s:[120,130,150],e:0x4a4a4a},dark:{b:[27,31,42],p:[52,60,80],g:[236,190,78],m:[0,205,72],n:[120,255,150],h:[27,31,42],s:[7,9,14],e:0x808080}};
+let ballSkin='light';try{if(localStorage.getItem('pitch11_ball')==='dark')ballSkin='dark'}catch(e){}
+function drawBall(){const Q=BALLS[ballSkin],W1=1024,H1=512,g=bc.getContext('2d'),h=bb.getContext('2d'),A=g.createImageData(W1,H1),B=h.createImageData(W1,H1),f=(1+Math.sqrt(5))/2,N=[];
  for(const a of[-1,1])for(const b of[-f,f])N.push([0,a,b],[a,b,0],[b,0,a]);N.forEach(n=>{const l=Math.hypot(...n);n[0]/=l;n[1]/=l;n[2]/=l});
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],F=N.map(n=>{const m=N.find(q=>q!==n&&dot(q,n)>0.3),d=dot(m,n),t=[m[0]-n[0]*d,m[1]-n[1]*d,m[2]-n[2]*d],l=Math.hypot(...t);t[0]/=l;t[1]/=l;t[2]/=l;return[t,[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]]]});
  const lc=document.createElement('canvas');lc.width=lc.height=256;const q=lc.getContext('2d');q.fillStyle='#0a1633';q.beginPath();q.arc(128,128,126,0,7);q.fill();q.lineWidth=9;q.strokeStyle='#e0b54a';q.beginPath();q.arc(128,128,121,0,7);q.stroke();q.lineWidth=6;q.strokeStyle='#2fe07a';q.beginPath();q.arc(128,128,108,0,7);q.stroke();q.textAlign='center';q.fillStyle='#fff';q.font='italic 900 44px system-ui,sans-serif';q.fillText('PITCH',126,92);q.fillStyle='#2fe07a';q.font='italic 900 118px system-ui,sans-serif';q.fillText('11',120,194);
  const LG=q.getImageData(0,0,256,256).data,sm=(a,b,x)=>{x=x<a?0:x>b?1:(x-a)/(b-a);return x*x*(3-2*x)},mixc=(c,r,gg,b,k)=>{c[0]+=(r-c[0])*k;c[1]+=(gg-c[1])*k;c[2]+=(b-c[2])*k};
  for(let j=0;j<H1;j++){const th=(j+0.5)/H1*Math.PI,y=Math.cos(th),st=Math.sin(th);for(let i=0;i<W1;i++){const ph=(i+0.5)/W1*Math.PI*2,x=-Math.cos(ph)*st,z=Math.sin(ph)*st;let b1=-2,b2=-2,n=0;
   for(let k=0;k<12;k++){const d=x*N[k][0]+y*N[k][1]+z*N[k][2];if(d>b1){b2=b1;b1=d;n=k}else if(d>b2)b2=d}
-  const al=Math.acos(Math.min(1,b1)),T=F[n],u=x*T[0][0]+y*T[0][1]+z*T[0][2],v=x*T[1][0]+y*T[1][1]+z*T[1][2],be=Math.atan2(v,u),c=[248,249,252];
-  mixc(c,206,216,232,0.55*sm(0.02,0.16,b1-b2)*(1-sm(0.16,0.34,b1-b2))); // gyöngyházfény a panelek szélén
+  const al=Math.acos(Math.min(1,b1)),T=F[n],u=x*T[0][0]+y*T[0][1]+z*T[0][2],v=x*T[1][0]+y*T[1][1]+z*T[1][2],be=Math.atan2(v,u),c=[...Q.b];
+  mixc(c,...Q.p,0.55*sm(0.02,0.16,b1-b2)*(1-sm(0.16,0.34,b1-b2))); // gyöngyházfény a panelek szélén
   let ht=215;const seam=1-sm(0.006,0.02,b1-b2);
   if(n===0){if(al<0.42){const r=al/0.42*126,p=((128-Math.sin(be)*r|0)*256+(128+Math.cos(be)*r|0))*4,k=1-sm(0.408,0.42,al);mixc(c,LG[p],LG[p+1],LG[p+2],k)}}
   else{const t=be+al*3.4,s=al-(0.1+0.4*Math.pow(Math.abs(Math.cos(2.5*t)),2.2)),side=Math.sin(5*t); // csavart, ötágú turbina
-   mixc(c,226,176,58,1-sm(0.018,0.03,s));mixc(c,10,22,51,1-sm(-0.002,0.008,s));mixc(c,40,232,122,sm(0.05,0.3,side)*sm(-0.15,-0.13,s)*(1-sm(-0.02,-0.008,s))*sm(0.13,0.17,al));mixc(c,248,249,252,1-sm(0.05,0.06,al));if(s<0.03&&s>-0.01)ht=165}
-  mixc(c,120,130,150,seam*0.75);ht-=seam*130;ht+=(i*7+j*13)%7;const k=(j*W1+i)*4;A.data[k]=c[0];A.data[k+1]=c[1];A.data[k+2]=c[2];A.data[k+3]=255;B.data[k]=B.data[k+1]=B.data[k+2]=ht;B.data[k+3]=255}}
+   mixc(c,...Q.g,1-sm(0.018,0.03,s));mixc(c,...Q.m,1-sm(-0.002,0.008,s));mixc(c,...Q.n,sm(0.05,0.3,side)*sm(-0.15,-0.13,s)*(1-sm(-0.02,-0.008,s))*sm(0.13,0.17,al));mixc(c,...Q.h,1-sm(0.05,0.06,al));if(s<0.03&&s>-0.01)ht=165}
+  mixc(c,...Q.s,seam*0.75);ht-=seam*130;ht+=(i*7+j*13)%7;const k=(j*W1+i)*4;A.data[k]=c[0];A.data[k+1]=c[1];A.data[k+2]=c[2];A.data[k+3]=255;B.data[k]=B.data[k+1]=B.data[k+2]=ht;B.data[k+3]=255}}
  g.putImageData(A,0,0);h.putImageData(B,0,0)}
+drawBall();
 const bTex=new THREE.CanvasTexture(bc);bTex.anisotropy=8;
-const bm=new THREE.Mesh(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhysicalMaterial({map:bTex,bumpMap:new THREE.CanvasTexture(bb),bumpScale:0.004,roughness:0.34,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2,emissive:0x4a4a4a,emissiveMap:bTex}));bm.castShadow=true;scene.add(bm);
+const bm=new THREE.Mesh(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhysicalMaterial({map:bTex,bumpMap:new THREE.CanvasTexture(bb),bumpScale:0.004,roughness:0.34,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2,emissive:BALLS[ballSkin].e,emissiveMap:bTex}));bm.castShadow=true;scene.add(bm);
+function setBallSkin(k){ballSkin=k==='dark'?'dark':'light';try{localStorage.setItem('pitch11_ball',ballSkin)}catch(e){}drawBall();bTex.needsUpdate=true;bm.material.emissive.setHex(BALLS[ballSkin].e)}
 const ball={pos:bm.position,vel:new THREE.Vector3(),owner:null,kicker:null,last:null,cool:0,protect:0,lastTouch:0,target:null,offside:null,noOff:false,cz:0,w:new THREE.Vector3(),ps:0,shot:false,pen:false,kn:0,kt:0,kp:0,sT:0};
 
 // Állapot
@@ -1303,7 +1308,7 @@ $('sqGrid').onclick=e=>{const c=e.target.closest('.card');if(c){edIdx=+c.dataset
 function warm(dt){for(const p of players){if(p.out)continue;if(!(p.wt>0)){p.wt=rnd(2,5);p.wx=p.role==='GK'?-AD[p.team]*(HW-3):-AD[p.team]*rnd(4,40);p.wz=p.role==='GK'?rnd(-3,3):rnd(-28,28)}p.wt-=dt;steer(p,p.wx,p.wz,2.6);move(p,dt)}}
 $('go').onclick=start;$('again').onclick=()=>{$('end').style.display='none';$('menu').style.display='flex';state='menu'};
 {const sp=$('spl');sp.classList.add(Math.random()<0.5?'v1':'v2');const go=()=>{sp.style.transition='opacity .5s';sp.style.opacity=0;setTimeout(()=>sp.remove(),500)};setTimeout(go,2100);sp.onclick=go}
-buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
+buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('sbl').value=ballSkin;$('sbl').onchange=e=>setBallSkin(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
 {let t=null;try{t=localStorage.getItem('pitch11_csv')}catch(e){}if(t)loadCSV(t,'mentett');else if(location.protocol!=='file:')fetch('teams.csv').then(r=>r.ok?r.text():null).then(t=>t&&loadCSV(t,'teams.csv')).catch(()=>{})}requestAnimationFrame(loop);
 }
 </script>
