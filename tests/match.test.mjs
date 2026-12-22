@@ -27,6 +27,13 @@ function playMatch(seed) {
   setUser = () => { user = null; };            // nincs emberi játékos: mindkét csapatot a gép viszi
   document.getElementById('sh').value = seed % 2 ? 0 : 1;
   document.getElementById('sa').value = seed % 2 ? 1 : 0;
+  window.__goal ??= goal; window.__set ??= setPiece;
+  window.__say ??= say;
+  let saves = 0, pens = 0;
+  say = (m, l) => { if (/tips it over|round the post|parries the shot|Great save|holds the shot|right there!/.test(m)) saves++; window.__say(m, l); };
+  let own = 0, cornerGoals = 0, lastCorner = -99;
+  goal = t => { if (ball.last && ball.last.team !== t) own++; if (clock - lastCorner < 3) cornerGoals++; window.__goal(t); };
+  setPiece = (...a) => { if (a[3] === 'corner') lastCorner = clock; else lastCorner = -99; if (a[3] === 'pen') pens++; window.__set(...a); };
   start(); user = null;
   let steps = 0, wait = 0, maxWait = 0, bad = 0, far = 0, error = null;
   try {
@@ -37,7 +44,7 @@ function playMatch(seed) {
       if (!isFinite(ball.pos.x + ball.pos.y + ball.pos.z)) bad++;
     }
   } catch (e) { error = e.stack || String(e); }
-  const out = { seed, clock, steps, maxWait, bad, far, error, score: [...score], shots: [...shots], poss: poss.map(Math.round), pass: [...ST.pass], corners: [...ST.cor], fouls: [...ST.foul] };
+  const out = { seed, clock, steps, maxWait, bad, far, error, score: [...score], shots: [...shots], poss: poss.map(Math.round), pass: [...ST.pass], corners: [...ST.cor], fouls: [...ST.foul], own, cornerGoals, saves, pens };
   cine = null; cineQ.length = 0; state = 'menu';
   return out;
 }
@@ -61,9 +68,11 @@ before(async () => {
   results = [];
   for (const s of SEEDS) results.push(await page.evaluate(playMatch, s));
   for (const m of results) console.log(`#${m.seed} ${m.score.join('-')} | lövés ${m.shots.join('-')} | passz ${m.pass.join('-')} | birtoklás ${m.poss.join('-')} | szöglet ${m.corners.join('-')} | fault ${m.fouls.join('-')}`);
+  console.log(`ÖSSZESEN ${results.length} meccs: ${sum('score')} gól (szögletből ${total('cornerGoals')}, öngól ${total('own')}, büntető ${total('pens')}), ${sum('shots')} lövés, ${total('saves')} védés, ${sum('corners')} szöglet`);
 }, { timeout: 300000 });
 after(() => browser?.close());
 
+const total = k => results.reduce((n, m) => n + m[k], 0);
 const sum = (k, i) => results.reduce((n, m) => n + (i === undefined ? m[k][0] + m[k][1] : m[k][i]), 0);
 
 test('a játék hiba nélkül betölt', () => assert.deepEqual(pageErrors, []));
@@ -71,5 +80,5 @@ test('minden meccs lemegy a 90. percig', () => { for (const m of results) { asse
 test('nem ragad be átvezetőben vagy pontrúgásnál', () => { for (const m of results) assert.ok(m.maxWait < 1500, `#${m.seed}: ${m.maxWait} lépés állás`); });
 test('nincs hibás vagy pályáról elkóborló pozíció', () => { for (const m of results) { assert.equal(m.bad, 0); assert.equal(m.far, 0, `#${m.seed}`); } });
 test('reális gólszám (meccsenként 0,3-8)', () => { const g = sum('score') / SEEDS.length; assert.ok(g >= 0.3 && g <= 8, `átlag ${g.toFixed(1)}`); });
-// Ismert hiány: a kapus sosem üti szögletre a labdát. A javítás után a { todo } törölhető.
-test('van elég szöglet (legalább 1 minden 15 lövésre)', { todo: 'kapushárítás szögletre' }, () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s, `${c} szöglet ${s} lövésre`); });
+test('reális szögletszám (minden 2-15. lövésre egy)', () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s && c * 2 <= s, `${c} szöglet ${s} lövésre`); });
+test('nincs öngólgyár (legfeljebb minden 10. meccsen egy)', () => { const o = total('own'); assert.ok(o <= Math.max(1, SEEDS.length / 10), `${o} öngól`); });
