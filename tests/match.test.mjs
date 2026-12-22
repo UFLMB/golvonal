@@ -132,6 +132,9 @@ test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', asy
   assert.ok(await ev(() => { updCam(0.03); return markP.sp.visible && markP.sp.position.x === press2.pos.x; }), 'a második védő jelölője');
   await reset(1); await swipe('b3', 'u'); assert.ok(await ev(() => rushT > 0), 'kapuskifutás');
   assert.ok(await ev(() => { updCam(0.03); return markG.sp.visible && !markP.sp.visible && markS.sp.visible; }), 'kapus- és váltásjelölő');
+  // képernyőn kívüli kapus: nyíl a bal szélen, balra mutat; ha visszaér a képbe, eltűnik
+  const edge = gx => ev(v => { const g = teams[0][0]; g.pos.set(p9.pos.x + v, 0, p9.pos.z); rushT = 3; for (let i = 0; i < 60; i++) updCam(0.1); edgeTick(); const q = EDGE.find(e => e.m === markG); return [q.on, q.e.getBoundingClientRect().x < 80, /rotate\(-?(3|2\.[5-9])/.test(q.a.style.transform)]; }, gx);
+  await reset(1); await swipe('b3', 'u'); assert.deepEqual(await edge(-45), [true, true, true], 'szélnyíl'); assert.equal((await edge(-6))[0], false, 'képben nincs szélnyíl');
   await reset(1); await press('b5', 'l'); assert.ok(await ev(() => p9.jock), 'kísérgetés'); await touch('touchEnd'); await step(); assert.ok(await ev(() => !p9.jock));
   await reset(1); await press('b5', ''); await step(40); assert.ok(await ev(() => log.includes('tackle')), 'TACKLE nyomva szerel'); await touch('touchEnd');
   assert.deepEqual(pageErrors, []);

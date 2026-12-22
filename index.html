@@ -101,6 +101,9 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 #btns #b3{--r:39.9;--b:38.6;background:#0b0f1699}#btns #b5{--r:18.4;--b:17.3;--d:22.4;background:#1c8f4aa6}
 #btns.def #b1{background:#0b0f1699}#btns.def #b3{background:#8a5a12a6}
 /* Meccsfelület */
+.edg{position:fixed;left:0;top:0;width:0;height:0;z-index:4;display:none;pointer-events:none}.edg svg{position:absolute;left:-19px;top:-19px;width:38px;height:38px;fill:var(--c);stroke:#fff;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #000a)}
+.edg span{position:absolute;top:-38px;left:0;transform:translateX(-50%);font:800 13px/1 'Barlow Condensed',system-ui;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}.edg span.l{left:-24px;transform:none}.edg span.r{left:24px;transform:translateX(-100%)}
+.edg.dng svg{animation:dng .55s infinite alternate}@keyframes dng{from{scale:1}to{scale:1.35}}
 :root{--sl:max(16px,env(safe-area-inset-left));--sr:max(16px,env(safe-area-inset-right))}
 #hud{top:12px;left:var(--sl);height:34px;align-items:stretch;border-radius:8px;background:linear-gradient(180deg,#18212ee6,#0a0f17e6);box-shadow:0 4px 16px #0008,inset 0 0 0 1px #ffffff1f;font-size:18px;color:#fff}
 #hud div{display:flex;align-items:center;padding:0 11px}#hud>i{width:5px}#hud #sc{gap:7px;background:#ffffff14;font-size:22px;padding:0 12px}#hud #sc b{background:none;color:#fff;min-width:11px;text-align:center;padding:0}#hud #sc s{text-decoration:none;opacity:.45}#hud #tm{background:#3ad16b;color:#03210f;min-width:46px;justify-content:center;font-variant-numeric:tabular-nums}
@@ -123,7 +126,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.6</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.7</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -466,17 +469,28 @@ function mkRing(col,r,dash){const c=document.createElement('canvas');c.width=c.h
  const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,toneMapped:false}));m.rotation.order='YXZ';m.rotation.x=-Math.PI/2;m.renderOrder=2;m.visible=false;scene.add(m);return m}
 const ring=mkRing('#2dff7a',1.6);
 function mkMark(c1,c2,k,named,gr){const c=document.createElement('canvas');c.width=512;c.height=192;const tx=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false,toneMapped:false}));sp.scale.set(6*k,2.25*k,1);sp.center.set(0.5,0);sp.renderOrder=9;sp.visible=false;scene.add(sp);let last;
- return{sp,set(p,bob,noName,tag){sp.visible=!!p;if(gr)gr.visible=!!p;if(!p)return;sp.position.set(p.pos.x,(p.h||1.8)+0.2+(bob||0),p.pos.z);if(gr){gr.position.set(p.pos.x,0.045,p.pos.z);gr.rotation.y=Math.atan2(-p.dir.z,p.dir.x)}
-  const n=tag||(named&&!noName?String(p.name):'');if(n===last)return;last=n;const g=c.getContext('2d');g.clearRect(0,0,512,192);g.lineJoin='round';g.textAlign='center';
+ return{sp,gr,c:c2,p:null,n:'',set(p,bob,noName,tag){this.p=p;sp.visible=!!p;if(gr)gr.visible=!!p;if(!p)return;sp.position.set(p.pos.x,(p.h||1.8)+0.2+(bob||0),p.pos.z);if(gr){gr.position.set(p.pos.x,0.045,p.pos.z);gr.rotation.y=Math.atan2(-p.dir.z,p.dir.x)}
+  const n=tag||(named&&!noName?String(p.name):'');this.n=n;if(n===last)return;last=n;const g=c.getContext('2d');g.clearRect(0,0,512,192);g.lineJoin='round';g.textAlign='center';
   g.save();g.shadowColor='#000b';g.shadowBlur=10;g.shadowOffsetY=3;const lg=g.createLinearGradient(0,112,0,180);lg.addColorStop(0,c1);lg.addColorStop(1,c2);g.beginPath();g.moveTo(212,112);g.lineTo(256,130);g.lineTo(300,112);g.lineTo(256,178);g.closePath();g.lineWidth=9;g.strokeStyle='#fff';g.stroke();g.shadowColor='#0000';g.fillStyle=lg;g.fill();g.restore();
   if(n){let f=54;const F=()=>g.font=`700 ${f}px 'Barlow Condensed',system-ui`;F();while(g.measureText(n).width>480&&f>28){f-=3;F()}g.save();g.shadowColor='#000';g.shadowBlur=9;g.shadowOffsetY=2;g.fillStyle='#fff';g.fillText(n,256,88);g.fillText(n,256,88);g.restore()}tx.needsUpdate=true}}}
 const markU=mkMark('#7dffad','#12c957',1,true,ring),markO=mkMark('#ff9a8f','#e02a1c',0.85,true,mkRing('#ff4a3a',1.35)),markT=mkMark('#ffffff','#c9d6e6',0.7,false,mkRing('#ffffff',1.3,true));
 // Segítők: második védő, kifutó kapus, elindított társak, és akire a SWITCH váltana
-const markP=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markG=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markR=[0,1].map(()=>mkMark('#b8f7ff','#19b6e0',0.75,false,mkRing('#2fd0ff',1.3))),markS=mkMark('#ffffff','#9fb0c4',0.6,false);
+const markP=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markG=mkMark('#efb8ff','#a01cff',1.05,false,mkRing('#b52bff',1.7)),markR=[0,1].map(()=>mkMark('#b8f7ff','#19b6e0',0.75,false,mkRing('#2fd0ff',1.3))),markS=mkMark('#ffffff','#9fb0c4',0.6,false);
 function helperMarks(on){const o=ball.owner,def=on&&state==='play'&&!!user&&(o?o.team===1:ball.lastTouch===1),pr=def&&press2T>0&&press2&&press2!==user&&!press2.out?press2:null,gk=teams[0]&&teams[0][0];
  markP.set(pr,0,false,'PRESS');markG.set(def&&rushT>0&&gk&&gk!==user&&!gk.out?gk:null,0,false,'KEEPER');
+ {const q=1+Math.sin(performance.now()/110)*0.13;markG.sp.scale.set(6.3*q,2.36*q,1);markG.gr.scale.set(q,q,1)} // veszélyes: lüktet
  const run=on&&state==='play'&&!def?teams[0].filter(p=>p.goT>0&&p!==user&&p!==mateP&&!p.out):[];markR.forEach((m,i)=>m.set(run[i]||null,0,false,'RUN'));
  const nx=def?nearestHome(user)[0]:null;markS.set(nx&&nx!==pr?nx:null)}
+// Képernyőn kívüli jelölt játékos: nyíl a képernyő szélén, felé mutatva
+const EDGE=[markU,markO,markT,markP,markG,...markR].map(m=>{const e=document.createElement('div');e.className='edg';e.style.setProperty('--c',m.c);e.innerHTML='<svg viewBox="0 0 40 40"><path d="M35 20L10 6l6 14-6 14z"/></svg><span></span>';document.body.appendChild(e);if(m===markG)e.classList.add('dng');return{m,e,a:e.firstChild,t:e.lastChild,on:false}}),edV=new THREE.Vector3();
+function edgeTick(){const w=innerWidth,h=innerHeight,T=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();let k=0;
+ for(const q of EDGE){const p=q.m.sp.visible?q.m.p:null;let on=false;
+  if(p){edV.set(p.pos.x,1,p.pos.z).applyMatrix4(cam.matrixWorldInverse);const d=Math.max(1,-edV.z),x=w/2+edV.x/d/(T*cam.aspect)*w/2,y=h/2-edV.y/d/T*h/2;
+   if(x<4||x>w-4||y<4||y>h-4){on=true;const bx=touch?h*0.56:0;let ex=clamp(x,46,w-46),ey=clamp(y,104,h-34);
+    if(touch&&ex>w-bx&&ey>h*0.4){if(y>h-4&&x<w-4)ex=w-bx;else ey=h*0.4} // ne a gombokra essen
+    if(ey>h-112&&Math.abs(ex-w/2)<96)ey=h-112; // se a kistérképre
+    q.e.style.transform=`translate(${ex|0}px,${ey|0}px)`;q.a.style.transform=`rotate(${Math.atan2(y-ey,x-ex)}rad)`;if(q.t.textContent!==q.m.n)q.t.textContent=q.m.n;q.t.className=ex>w-110?'r':ex<110?'l':''}}
+  if(on!==q.on){q.on=on;q.e.style.display=on?'block':'none'}}}
 const ZOOM=[[14.5,30,5],[16.5,35,6],[19,42,7]];let zoomI=touch?0:1;try{const z=localStorage.getItem('pitch11_cam');if(z!==null&&ZOOM[+z])zoomI=+z}catch(e){}
 
 // Labda
@@ -967,7 +981,7 @@ function hud(){const c=Math.min(90,clock),t=String(Math.floor(c)).padStart(2,'0'
 // Kisterkép
 const rdC=$('rad'),rdG=rdC.getContext('2d');let rdF=0;
 function radar(){const on=state==='play'||state==='set';if(rdC.hidden===on)rdC.hidden=!on;if(!on||++rdF%4)return;const g=rdG,X=x=>132+x*2.4,Y=z=>86+z*2.4;g.clearRect(0,0,264,172);g.fillStyle='#07130ca6';g.fillRect(0,0,264,172);g.strokeStyle='#fff6';g.lineWidth=2;g.strokeRect(X(-HW),Y(-HH),W*2.4,H*2.4);g.beginPath();g.moveTo(132,Y(-HH));g.lineTo(132,Y(HH));g.stroke();g.beginPath();g.arc(132,86,22,0,7);g.stroke();for(const q of[-1,1])g.strokeRect(q<0?X(-HW):X(HW-16.5),Y(-20.16),16.5*2.4,40.32*2.4);
- for(const p of players){if(p.out)continue;g.beginPath();g.arc(X(p.pos.x),Y(p.pos.z),p===user?8:5.5,0,7);g.fillStyle=p===user?'#4dff88':p.team?'#ff5a4d':'#fff';g.fill();if(p===user){g.lineWidth=2;g.strokeStyle='#04120a';g.stroke()}}g.beginPath();g.arc(X(ball.pos.x),Y(ball.pos.z),4.5,0,7);g.fillStyle='#ffe14a';g.fill()}
+ for(const p of players){if(p.out)continue;g.beginPath();g.arc(X(p.pos.x),Y(p.pos.z),p===user?8:5.5,0,7);g.fillStyle=p===user?'#4dff88':p===markG.p?'#c04dff':p===markP.p?'#ff9d1f':p.team?'#ff5a4d':'#fff';g.fill();if(p===user){g.lineWidth=2;g.strokeStyle='#04120a';g.stroke()}}g.beginPath();g.arc(X(ball.pos.x),Y(ball.pos.z),4.5,0,7);g.fillStyle='#ffe14a';g.fill()}
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;if(!og)scorer.goals=(scorer.goals||0)+1;
  scorers.push(`${og?ball.last.name+' (OG)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GOOOAL!',2);
  say(og?`Own goal! ${ball.last.name} puts it into his own net.`:pick([`GOOOAL! ${scorer.name} scores in minute ${minute()}!`,`${scorer.name} buries it! ${kits[0].s} ${score[0]}–${score[1]} ${kits[1].s}.`,`What a finish from ${scorer.name}!`]));
@@ -1030,7 +1044,7 @@ function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps
  // Akadásnál előbb az árnyék megy le, csak utána a felbontás, de HD alá nem
  if(fps<40){if(!DR.lite&&DR.q!=='low'){DR.lite=true;const pr=DR.pr;applyQ(DR.q);DR.pr=pr;ren.setPixelRatio(pr);DR.cool=2}else if(DR.pr>DR.min){DR.pr=Math.max(DR.min,DR.pr-0.2);ren.setPixelRatio(DR.pr);DR.cool=2}}
  else if(fps>57&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}
-function loop(now){lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}radar();ren.render(scene,cam);requestAnimationFrame(loop)}
+function loop(now){lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}radar();edgeTick();ren.render(scene,cam);requestAnimationFrame(loop)}
 
 // Hang (Web Audio, generált)
 let AC=null,crowdG=null,muted=false,noiseB=null;
