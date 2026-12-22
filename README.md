@@ -45,7 +45,7 @@ Bal oldalt lebegő joystick, jobb oldalt 4 gomb.
 | SHOOT | lövés (tartva erősebb) | emelés | csavart | lapos | külsős |
 | DASH | tartva sprint | megtolás | sarkas csel | társak indítása | szivárványcsel |
 
-Védekezésnél: SWITCH (váltás), SLIDE (becsúszás), 2ND DEF (második védő, felfelé húzva a kapus kifut), TACKLE (tartva rátámad és szerel, balra húzva kísérget).
+Védekezésnél: SWITCH (koppintás: legjobb helyzetű védő; húzás: az abban az irányban lévő társ, középre visszahúzva mégse), SLIDE (becsúszás), 2ND DEF (második védő, felfelé húzva a kapus kifut), TACKLE (tartva rátámad és szerel, balra húzva kísérget).
 
 **Játékosváltás (SETTINGS → Player switching):** Auto = mindig a legjobb helyzetű védő; Semi-auto = csak szabad labdánál vált; Manual = csak a SWITCH gombra.
 

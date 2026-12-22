@@ -127,7 +127,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.8</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.9</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -476,14 +476,14 @@ function mkMark(c1,c2,k,named,gr){const c=document.createElement('canvas');c.wid
   if(n){let f=54;const F=()=>g.font=`700 ${f}px 'Barlow Condensed',system-ui`;F();while(g.measureText(n).width>480&&f>28){f-=3;F()}g.save();g.shadowColor='#000';g.shadowBlur=9;g.shadowOffsetY=2;g.fillStyle='#fff';g.fillText(n,256,88);g.fillText(n,256,88);g.restore()}tx.needsUpdate=true}}}
 const markU=mkMark('#7dffad','#12c957',1,true,ring),markO=mkMark('#ff9a8f','#e02a1c',0.85,true,mkRing('#ff4a3a',1.35)),markT=mkMark('#ffffff','#c9d6e6',0.7,false,mkRing('#ffffff',1.3,true));
 // Segítők: második védő, kifutó kapus, elindított társak, és akire a SWITCH váltana
-const markP=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markG=mkMark('#efb8ff','#a01cff',1.05,false,mkRing('#b52bff',1.7)),markR=[0,1].map(()=>mkMark('#b8f7ff','#19b6e0',0.75,false,mkRing('#2fd0ff',1.3))),markS=mkMark('#ffffff','#9fb0c4',0.6,false);
-function helperMarks(on){const o=ball.owner,def=on&&state==='play'&&!!user&&(o?o.team===1:ball.lastTouch===1),pr=def&&press2T>0&&press2&&press2!==user&&!press2.out?press2:null,gk=teams[0]&&teams[0][0];
- markP.set(pr,0,false,'PRESS');markG.set(def&&rushT>0&&gk&&gk!==user&&!gk.out?gk:null,0,false,'KEEPER');
+const markP=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markG=mkMark('#efb8ff','#a01cff',1.05,false,mkRing('#b52bff',1.7)),markR=[0,1].map(()=>mkMark('#b8f7ff','#19b6e0',0.75,false,mkRing('#2fd0ff',1.3))),markS=mkMark('#ffffff','#9fb0c4',0.6,false),markL=mkMark('#ffffff','#ffe14a',0.95,true,mkRing('#ffe14a',1.5));
+function helperMarks(on){const o=ball.owner,def=on&&state==='play'&&!!user&&(o?o.team===1:ball.lastTouch===1),pr=def&&press2T>0&&press2&&press2!==user&&!press2.out?press2:null,sel=on&&state==='play'&&slideV&&user&&ball.owner!==user?pickDir(user,slideV):null,gk=teams[0]&&teams[0][0];
+ markL.set(sel);markP.set(pr===sel?null:pr,0,false,'PRESS');markG.set(def&&rushT>0&&gk&&gk!==user&&!gk.out?gk:null,0,false,'KEEPER');
  {const q=1+Math.sin(performance.now()/110)*0.13;markG.sp.scale.set(6.3*q,2.36*q,1);markG.gr.scale.set(q,q,1)} // veszélyes: lüktet
  const run=on&&state==='play'&&!def?teams[0].filter(p=>p.goT>0&&p!==user&&p!==mateP&&!p.out):[];markR.forEach((m,i)=>m.set(run[i]||null,0,false,'RUN'));
- const nx=def?switchTo(user):null;markS.set(nx&&nx!==pr?nx:null)}
+ const nx=def&&!slideV?switchTo(user):null;markS.set(nx&&nx!==pr?nx:null)}
 // Képernyőn kívüli jelölt játékos: nyíl a képernyő szélén, felé mutatva
-const EDGE=[markU,markO,markT,markP,markG,...markR].map(m=>{const e=document.createElement('div');e.className='edg';e.style.setProperty('--c',m.c);e.innerHTML='<svg viewBox="0 0 40 40"><path d="M35 20L10 6l6 14-6 14z"/></svg><span></span>';document.body.appendChild(e);if(m===markG)e.classList.add('dng');return{m,e,a:e.firstChild,t:e.lastChild,on:false}}),edV=new THREE.Vector3();
+const EDGE=[markU,markO,markT,markP,markG,markL,...markR].map(m=>{const e=document.createElement('div');e.className='edg';e.style.setProperty('--c',m.c);e.innerHTML='<svg viewBox="0 0 40 40"><path d="M35 20L10 6l6 14-6 14z"/></svg><span></span>';document.body.appendChild(e);if(m===markG)e.classList.add('dng');return{m,e,a:e.firstChild,t:e.lastChild,on:false}}),edV=new THREE.Vector3();
 function edgeTick(){const w=innerWidth,h=innerHeight,T=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();let k=0;
  for(const q of EDGE){const p=q.m.sp.visible?q.m.p:null;let on=false;
   if(p){edV.set(p.pos.x,1,p.pos.z).applyMatrix4(cam.matrixWorldInverse);const d=Math.max(1,-edV.z),x=w/2+edV.x/d/(T*cam.aspect)*w/2,y=h/2-edV.y/d/T*h/2;
@@ -694,8 +694,11 @@ function defScore(p,T){const gx=-AD[0]*HW,x=T[0]-gx,z=T[1],l=hyp(x,z)||1,px=p.po
 function bestDef(ex,skip){const T=defPoint();let best=null,bs=1e9;for(const p of teams[0]){if(p.out||p===ex||p.role==='GK'||(skip&&skip.includes(p)))continue;const q=defScore(p,T);if(q<bs){bs=q;best=p}}return[best,bs,T]}
 const switchTo=u=>bestDef(u,swSeen)[0]||bestDef(u)[0];
 function doSwitch(u){const p=switchTo(u);if(!p)return;swSeen.push(u);if(swSeen.length>3)swSeen.shift();setUser(p);swT=1.5;swWait=0}
+// Húzásos váltás: a húzás irányában lévő társ (közelebb és pontosabb irányban = jobb)
+let slideV=null,slideHold=false;
+function pickDir(u,v){let best=null,bs=1e9;for(const p of teams[0]){if(p.out||p===u||p.role==='GK')continue;const dx=p.pos.x-u.pos.x,dz=p.pos.z-u.pos.z,l=hyp(dx,dz)||1,c=(dx*v.x+dz*v.z)/l;if(c<0.35)continue;const q=(l+4)*(1+(1-c)*3);if(q<bs){bs=q;best=p}}return best}
 function autoSwitch(u,dt){if(swT>0){if((swT-=dt)<=0)swSeen.length=0;return}
- const o=ball.owner;if(swMode==='manual'||(swMode==='semi'&&o)||(o&&o.team===0)||(ball.target&&ball.target.team===0)||btn.b5||jockOn||keys.KeyF||keys.ShiftLeft||keys.ShiftRight||u.slideT>0){swWait=0;return}
+ const o=ball.owner;if(swMode==='manual'||(swMode==='semi'&&o)||(o&&o.team===0)||(ball.target&&ball.target.team===0)||slideHold||btn.b5||jockOn||keys.KeyF||keys.ShiftLeft||keys.ShiftRight||u.slideT>0){swWait=0;return}
  const[b,bs,T]=bestDef(u);if(!b||defScore(u,T)<bs+(o?5:3)){swWait=0;return}
  if((swWait+=dt)>0.2){swWait=0;setUser(b);swT=0.8}} // csak tartós előnynél vált, így nem ugrál
 function nearestHome(ex){let best=null,bd=1e9;for(const p of teams[0]){if(p.out||p===ex||p.role==='GK')continue;const d=hyp(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);if(d<bd){bd=d;best=p}}return[best,bd]}
@@ -717,7 +720,8 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
   if(k==='pass'&&att&&ball.owner===uu){userPass(uu,{u:'lob',l:'drv'}[d]||'g');if(d==='d')uu.goT=2.6}
   else if(k==='thr'&&att&&ball.owner===uu)userPass(uu,{u:'thrlob',l:'tri',r:'trilob'}[d]||'thr');
   else if(k==='skill'&&att&&!setMode){if(d==='d')goTeammates(uu);else skill(uu,d)}
-  else if(k==='switch'&&!att&&!setMode)doSwitch(uu)
+  else if(k==='switch'&&!att&&!setMode)doSwitch(uu);
+  else if(k==='slide'&&!att&&!setMode){const p=pickDir(uu,d);if(p){swSeen.push(uu);if(swSeen.length>3)swSeen.shift();setUser(p);swT=1.5;swWait=0}}
   else if(k==='second'&&!att&&!setMode){const[b]=nearestHome(uu);if(b){press2=b;press2T=4;say(`${b.name} joins the press.`,true)}}
   else if(k==='rush'&&!att&&!setMode){rushT=3;say(`${teams[0][0].name} comes off his line!`,true)}}
  // TACKLE nyomva: rátámad a labdásra, és közelről magától szerel
@@ -1087,10 +1091,12 @@ function jm(e){let dx=e.clientX-jx0,dy=e.clientY-jy0;const l=hyp(dx,dy),m=46;if(
 // Gombok: koppintás, nyomva tartás és húzás 4 irányba. A lenyomáskor nálunk lévő labda dönti el, támadó vagy védő gomb-e
 for(const id of['b1','b2','b3','b5']){const el=$(id);let x0=0,y0=0,att=false,sw=false;
  el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);el.classList.add('on');btn[id]=1;edge[id+'t']=1;x0=e.clientX;y0=e.clientY;att=!!user&&ball.owner===user;sw=false;
-  if(id==='b2'){edge.b2=1;shotK=''}if(id==='b1'&&!att)tapQ.push(['switch'])});
- el.addEventListener('pointermove',e=>{if(!btn[id]||sw)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(hyp(dx,dy)<24)return;sw=true;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):dy>0?'d':'u';
+  if(id==='b2'){edge.b2=1;shotK=''}if(id==='b1'){slideV=null;slideHold=!att}});
+ el.addEventListener('pointermove',e=>{if(!btn[id])return;const dx=e.clientX-x0,dy=e.clientY-y0,l=hyp(dx,dy);
+  if(id==='b1'&&!att){if(l>=24){sw=true;slideV={x:dx/l,z:dy/l}}else if(l<16)slideV=null;return} // húzásos váltás: élőben választ, középre visszahúzva mégse
+  if(sw||l<24)return;sw=true;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):dy>0?'d':'u';
   if(id==='b2')shotK=d;else if(id==='b5'){if(att)tapQ.push(['skill',d]);else if(d==='l')jockOn=true}else if(att)tapQ.push([id==='b1'?'pass':'thr',d]);else if(id==='b3')tapQ.push([d==='u'?'rush':'second'])});
- const up=e=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;if(id==='b2')edge.b2up=1;if(id==='b5')jockOn=false;
+ const up=e=>{if(!btn[id])return;el.classList.remove('on');btn[id]=0;if(id==='b1'&&!att){if(e.type==='pointerup'){if(slideV)tapQ.push(['slide',slideV]);else if(!sw)tapQ.push(['switch'])}slideV=null;slideHold=false}if(id==='b2')edge.b2up=1;if(id==='b5')jockOn=false;
   if(!sw&&e.type==='pointerup'){if(att&&(id==='b1'||id==='b3'))tapQ.push([id==='b1'?'pass':'thr','']);else if(!att&&id==='b3')tapQ.push(['second'])}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 // Saját ikonok
 const ICO={PASS:'<circle cx="6" cy="16" r="3"/><path d="M11 14l8-6M14 7.5l5 .5-1 5"/>',SHOOT:'<path d="M3 19V6h18v13"/><circle cx="12" cy="15" r="3"/><path d="M12 9V7"/>','T-PASS':'<path d="M3 12h17M15 7l5 5-5 5M8 5v3M8 16v3"/>',DASH:'<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',

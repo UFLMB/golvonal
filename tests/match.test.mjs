@@ -127,6 +127,13 @@ test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', asy
   await reset(0); await swipe('b5', 'r'); await step(45); assert.ok(await ev(() => ball.owner === p9), 'a szivárványcsel után visszakapja a labdát');
 
   await reset(1); await swipe('b1', ''); assert.ok(await ev(() => user !== p9), 'SWITCH');
+  // húzásos váltás: a négy irányban álló társak közül a megfelelőre, élő jelöléssel; középre visszahúzva mégse
+  const cross = async () => { await reset(1); await ev(() => { const P = teams[0]; swMode = 'auto'; [[8, 0, -9], [7, 0, 9], [6, -9, 0], [10, 11, 0]].forEach(([i, x, z]) => P[i].pos.set(x, 0, z)); }); };
+  for (const [dir, i] of [['u', 8], ['d', 7], ['l', 6], ['r', 10]]) {
+    await cross(); await press('b1', dir); assert.ok(await ev(k => { updCam(0.03); return user === p9 && markL.p === teams[0][k] && !markS.sp.visible; }, i), `élő jelölés ${dir}`);
+    await touch('touchEnd'); await step(); assert.ok(await ev(k => user === teams[0][k] && !slideV && !slideHold, i), `váltás ${dir}`);
+  }
+  await cross(); await press('b1', 'u'); await touch('touchMove', await at('b1')); await step(); await touch('touchEnd'); await step(); assert.ok(await ev(() => user === p9), 'középre visszahúzva nem vált');
   await reset(1); await swipe('b2', ''); assert.deepEqual(await ev(() => log), ['slide']);
   await reset(1); await swipe('b3', ''); assert.ok(await ev(() => press2 && press2 !== p9 && press2T > 0), '2ND DEF');
   assert.ok(await ev(() => { updCam(0.03); return markP.sp.visible && markP.sp.position.x === press2.pos.x; }), 'a második védő jelölője');
