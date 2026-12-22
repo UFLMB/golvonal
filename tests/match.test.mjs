@@ -139,3 +139,32 @@ test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', asy
   await reset(1); await press('b5', ''); await step(40); assert.ok(await ev(() => log.includes('tackle')), 'TACKLE nyomva szerel'); await touch('touchEnd');
   assert.deepEqual(pageErrors, []);
 });
+
+test('játékosváltás: jó helyzetű védőre vált, módonként helyesen, és nem ugrál', async () => {
+  const ev = (f, a) => touchPage.evaluate(f, a);
+  // beaten: a labdához legközelebbi, de már lefutott társ; good: a labda és a kapu között áll
+  const run = (mode, loose, held) => ev(([m, l, h]) => {
+    state = 'play'; swMode = m; swT = swWait = 0; swSeen.length = 0; tapQ.length = 0; press2 = null; press2T = rushT = 0; joy.x = joy.y = 0; btn.b5 = h ? 1 : 0; jockOn = false;
+    for (const q of players) { q.stun = q.slideT = q.boostT = q.goT = 0; q.vel.set(0, 0, 0); q.pos.set(q.team ? 40 : 35, 0, q.i * 3 - 16); }
+    const [far, beaten, good] = [teams[0][9], teams[0][8], teams[0][3]], o = teams[1][9];
+    o.pos.set(0, 0, 0); far.pos.set(25, 0, 20); beaten.pos.set(3, 0, 0); good.pos.set(-6, 0, 0); give(o); o.immune = 9; setUser(far);
+    if (l) { ball.owner = null; ball.target = null; ball.lastTouch = 1; ball.pos.set(0, 9, 0); ball.vel.set(0, 0, 0); ball.kicker = o; ball.cool = 1; }
+    const arrow = switchTo(user) === good; for (let i = 0; i < 9; i++) { o.pos.set(0, 0, 0); beaten.pos.set(3, 0, 0); good.pos.set(-6, 0, 0); update(1 / 30); }
+    btn.b5 = 0; return [arrow, user === good, user === far];
+  }, [mode, loose, held]);
+  assert.deepEqual(await run('auto', false), [true, true, false], 'auto');
+  assert.deepEqual(await run('auto', false, true), [true, false, true], 'nyomva tartott TACKLE közben nem vált');
+  assert.deepEqual(await run('semi', false), [true, false, true], 'félautomata: labdás ellenfélnél nem vált');
+  assert.equal((await run('semi', true))[2], false, 'félautomata: szabad labdánál vált');
+  assert.deepEqual(await run('manual', true), [true, false, true], 'kézi');
+  // egymás utáni SWITCH: mindig új játékos
+  assert.equal(await ev(() => { state = 'play'; swMode = 'manual'; swSeen.length = 0; const seen = new Set([user]); for (let i = 0; i < 3; i++) { doSwitch(user); seen.add(user); } return seen.size; }), 4);
+  // beállítás gomb
+  assert.equal(await ev(() => { const s = document.querySelector('[data-for=ssw]'); swMode = 'auto'; document.getElementById('ssw').value = 'auto'; s.querySelector('[data-d="1"]').click(); return swMode; }), 'semi');
+  // teljes meccs: ne ugráljon
+  const n = await ev(() => { swMode = 'auto'; start(); let hold = 0, sw = 0, quick = 0, prev = null, last = -9, t = 0; const o = setUser; let auto = autoSwitch; autoSwitch = (u, d) => { const a = user; auto(u, d); if (user !== a) { sw++; if (user === prev && t - last < 1.5) quick++; prev = a; last = t; } };
+    let k = 0, play = 0; while (clock < 44 && k++ < 9000) { if (state === 'set' && setTaker === user && (hold += 1 / 30) > 1.4) { hold = 0; aiSet(setTaker); } if (state === 'play' && ball.owner === user && k % 40 === 0) tapQ.push(['pass', '']); update(state === 'cine' ? 0.3 : 1 / 30); if (state === 'play') { play += 1 / 30; t += 1 / 30; } } autoSwitch = auto; return { sw, quick, play: Math.round(play), clock: Math.round(clock) }; });
+  console.log('Autováltás:', JSON.stringify(n)); assert.ok(n.play > 40, 'lement a félidő'); assert.ok(n.quick <= 1, 'oda-vissza ugrál'); assert.ok(n.sw / n.play < 0.5, 'túl gyakran vált');
+  assert.deepEqual(await ev(() => ['menu', 'play'].map(s => { state = s; updCam(0.03); return document.body.classList.contains('noctl'); })), [true, false], 'menüben rejtve a gombok');
+  assert.deepEqual(pageErrors, []);
+});

@@ -47,6 +47,8 @@ Bal oldalt lebegő joystick, jobb oldalt 4 gomb.
 
 Védekezésnél: SWITCH (váltás), SLIDE (becsúszás), 2ND DEF (második védő, felfelé húzva a kapus kifut), TACKLE (tartva rátámad és szerel, balra húzva kísérget).
 
+**Játékosváltás (SETTINGS → Player switching):** Auto = mindig a legjobb helyzetű védő; Semi-auto = csak szabad labdánál vált; Manual = csak a SWITCH gombra.
+
 ## Csapatok importálása (CSV)
 Menü → „Csapatok importálása (CSV)”. A böngésző megjegyzi; „Alap csapatok” visszaállít. GitHub Pages alatt az `index.html` mellé tett `teams.csv` automatikusan betöltődik.
 

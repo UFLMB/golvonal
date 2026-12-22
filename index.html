@@ -101,6 +101,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 #btns #b3{--r:39.9;--b:38.6;background:#0b0f1699}#btns #b5{--r:18.4;--b:17.3;--d:22.4;background:#1c8f4aa6}
 #btns.def #b1{background:#0b0f1699}#btns.def #b3{background:#8a5a12a6}
 /* Meccsfelület */
+.noctl #btns,.noctl #jz{opacity:0;pointer-events:none}.noctl #btns *{pointer-events:none!important}
 .edg{position:fixed;left:0;top:0;width:0;height:0;z-index:4;display:none;pointer-events:none}.edg svg{position:absolute;left:-19px;top:-19px;width:38px;height:38px;fill:var(--c);stroke:#fff;stroke-width:2.6;stroke-linejoin:round;filter:drop-shadow(0 2px 4px #000a)}
 .edg span{position:absolute;top:-38px;left:0;transform:translateX(-50%);font:800 13px/1 'Barlow Condensed',system-ui;color:#fff;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 6px #000}.edg span.l{left:-24px;transform:none}.edg span.r{left:24px;transform:translateX(-100%)}
 .edg.dng svg{animation:dng .55s infinite alternate}@keyframes dng{from{scale:1}to{scale:1.35}}
@@ -126,7 +127,7 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.7</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.8</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -142,11 +143,11 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
  <div class="opts"><div class="spin" data-for="sf"><em>Formation</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
  <button id="go" class="cta">START MATCH</button></section>
  <section id="t-squad" class="tab"><div id="sqGrid" class="cards"></div><button id="edb" class="cta2">OPEN PLAYER EDITOR</button></section>
- <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
+ <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="ssw"><em>Player switching</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
   <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><p id="csvs"></p>
     <table class="keys"><tr><td><kbd>WASD</kbd></td><td>Move</td></tr><tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr><tr><td><kbd>E</kbd></td><td>Pass / Tackle</td></tr><tr><td><kbd>Space</kbd></td><td>Shoot / Slide</td></tr><tr><td><kbd>R</kbd></td><td>Through ball</td></tr><tr><td><kbd>F</kbd></td><td>Lob / Jockey</td></tr><tr><td><kbd>C</kbd></td><td>Skill move</td></tr><tr><td><kbd>Q</kbd></td><td>Switch player</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr><tr><td><kbd>I J K L · U · O</kbd></td><td>Celebrate</td></tr></table></section>
  <div class="hint">Click / Tap Select · Esc Back</div>
- <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
+ <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
 </div>
 <div id="ed" style="display:none"><h2>Player Editor</h2><label>Player<select id="ep"></select></label><p id="eclub" style="margin:0;font-size:12px;opacity:.85"></p><label>Name<input id="en" maxlength="18"></label>
 <label>Height: <span id="ehv"></span><input type="range" id="eh" min="1.6" max="2.02" step="0.01"></label><label>Build (slim → muscular)<input type="range" id="eb" min="0.82" max="1.22" step="0.01"></label>
@@ -480,7 +481,7 @@ function helperMarks(on){const o=ball.owner,def=on&&state==='play'&&!!user&&(o?o
  markP.set(pr,0,false,'PRESS');markG.set(def&&rushT>0&&gk&&gk!==user&&!gk.out?gk:null,0,false,'KEEPER');
  {const q=1+Math.sin(performance.now()/110)*0.13;markG.sp.scale.set(6.3*q,2.36*q,1);markG.gr.scale.set(q,q,1)} // veszélyes: lüktet
  const run=on&&state==='play'&&!def?teams[0].filter(p=>p.goT>0&&p!==user&&p!==mateP&&!p.out):[];markR.forEach((m,i)=>m.set(run[i]||null,0,false,'RUN'));
- const nx=def?nearestHome(user)[0]:null;markS.set(nx&&nx!==pr?nx:null)}
+ const nx=def?switchTo(user):null;markS.set(nx&&nx!==pr?nx:null)}
 // Képernyőn kívüli jelölt játékos: nyíl a képernyő szélén, felé mutatva
 const EDGE=[markU,markO,markT,markP,markG,...markR].map(m=>{const e=document.createElement('div');e.className='edg';e.style.setProperty('--c',m.c);e.innerHTML='<svg viewBox="0 0 40 40"><path d="M35 20L10 6l6 14-6 14z"/></svg><span></span>';document.body.appendChild(e);if(m===markG)e.classList.add('dng');return{m,e,a:e.firstChild,t:e.lastChild,on:false}}),edV=new THREE.Vector3();
 function edgeTick(){const w=innerWidth,h=innerHeight,T=Math.tan(cam.fov*Math.PI/360);cam.updateMatrixWorld();let k=0;
@@ -684,6 +685,19 @@ function ai(p,dt){if(ball.owner===p){ownerAI(p,dt);return}if(p.role==='GK'){gkAI
  const sp=support.get(p);if(sp&&!(p.role==='F'&&p.runT>0)){steer(p,sp[0],sp[1],spd(p,hyp(sp[0]-p.pos.x,sp[1]-p.pos.z)>8));return}
  const[tx,tz]=formTarget(p);const d=hyp(tx-p.pos.x,tz-p.pos.z),def=ow&&ow.team!==p.team;steer(p,tx,tz,p.runT>0?spd(p,true):d>8||(def&&d>3)?spd(p,d>10):3.8)}
 
+// Játékosváltás: ki van a legjobb helyzetben védekezni (kisebb = jobb)
+let swMode='auto',swSeen=[],swWait=0;try{const m=localStorage.getItem('pitch11_switch');if(m==='semi'||m==='manual')swMode=m}catch(e){}
+function defPoint(){const b=ball.pos,v=ball.vel,o=ball.owner;if(o)return[o.pos.x+o.vel.x*0.4,o.pos.z+o.vel.z*0.4];
+ const t=b.y>0.8||v.y>1.5?(v.y+Math.sqrt(Math.max(0,v.y*v.y+2*G*b.y)))/G*0.92:0.5;return[clamp(b.x+v.x*t,-HW,HW),clamp(b.z+v.z*t,-HH,HH)]} // hova érkezik a labda
+function defScore(p,T){const gx=-AD[0]*HW,x=T[0]-gx,z=T[1],l=hyp(x,z)||1,px=p.pos.x-gx,pz=p.pos.z,along=(px*x+pz*z)/l;
+ return hyp(p.pos.x-T[0],p.pos.z-T[1])+(along>l+0.5?6:0)+Math.min(4,Math.abs(px*z-pz*x)/l*0.25)+(p.stun>0||p.slideT>0?6:0)} // lefutott, félreeső vagy fekvő védő hátrébb sorolva
+function bestDef(ex,skip){const T=defPoint();let best=null,bs=1e9;for(const p of teams[0]){if(p.out||p===ex||p.role==='GK'||(skip&&skip.includes(p)))continue;const q=defScore(p,T);if(q<bs){bs=q;best=p}}return[best,bs,T]}
+const switchTo=u=>bestDef(u,swSeen)[0]||bestDef(u)[0];
+function doSwitch(u){const p=switchTo(u);if(!p)return;swSeen.push(u);if(swSeen.length>3)swSeen.shift();setUser(p);swT=1.5;swWait=0}
+function autoSwitch(u,dt){if(swT>0){if((swT-=dt)<=0)swSeen.length=0;return}
+ const o=ball.owner;if(swMode==='manual'||(swMode==='semi'&&o)||(o&&o.team===0)||(ball.target&&ball.target.team===0)||btn.b5||jockOn||keys.KeyF||keys.ShiftLeft||keys.ShiftRight||u.slideT>0){swWait=0;return}
+ const[b,bs,T]=bestDef(u);if(!b||defScore(u,T)<bs+(o?5:3)){swWait=0;return}
+ if((swWait+=dt)>0.2){swWait=0;setUser(b);swT=0.8}} // csak tartós előnynél vált, így nem ugrál
 function nearestHome(ex){let best=null,bd=1e9;for(const p of teams[0]){if(p.out||p===ex||p.role==='GK')continue;const d=hyp(p.pos.x-ball.pos.x,p.pos.z-ball.pos.z);if(d<bd){bd=d;best=p}}return[best,bd]}
 function handleUser(dt,setMode){const u=user;if(!u)return;
  if(!setMode&&ball.owner&&ball.owner.team===0&&ball.owner!==u)setUser(ball.owner);
@@ -697,13 +711,13 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
  const sh=btn.b2||keys.Space,fin=keys.KeyC||shotK==='l';
  if(edge.b6)c6used=false;
  if(edge.b1){if(att)userPass(uu,'g');else if(def&&!setMode)standTackle(uu)}
- if(edge.b3){if(att)userPass(uu,'thr');else if(!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}}
+ if(edge.b3){if(att)userPass(uu,'thr');else if(!setMode)doSwitch(uu)}
  if(edge.b4&&att)userPass(uu,'lob');
  for(const[k,d]of tapQ){
   if(k==='pass'&&att&&ball.owner===uu){userPass(uu,{u:'lob',l:'drv'}[d]||'g');if(d==='d')uu.goT=2.6}
   else if(k==='thr'&&att&&ball.owner===uu)userPass(uu,{u:'thrlob',l:'tri',r:'trilob'}[d]||'thr');
   else if(k==='skill'&&att&&!setMode){if(d==='d')goTeammates(uu);else skill(uu,d)}
-  else if(k==='switch'&&!att&&!setMode){const[b]=nearestHome(uu);if(b){setUser(b);swT=1.5}}
+  else if(k==='switch'&&!att&&!setMode)doSwitch(uu)
   else if(k==='second'&&!att&&!setMode){const[b]=nearestHome(uu);if(b){press2=b;press2T=4;say(`${b.name} joins the press.`,true)}}
   else if(k==='rush'&&!att&&!setMode){rushT=3;say(`${teams[0][0].name} comes off his line!`,true)}}
  // TACKLE nyomva: rátámad a labdásra, és közelről magától szerel
@@ -711,14 +725,13 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
  if(btn.b5&&def&&!setMode&&!jock&&uu.stun<=0&&uu.slideT<=0){const o=ball.owner,dx=o.pos.x-uu.pos.x,dz=o.pos.z-uu.pos.z,l=hyp(dx,dz)||1;
   if(vl<0.2||(l<6&&(v.x*dx+v.z*dz)/l>0.3*vl)){const s2=spd(uu,true);uu.want.set(dx/l*s2,0,dz/l*s2)}
   if(l<1.5&&!(uu.tkCd>0)){uu.tkCd=0.9;standTackle(uu)}}
- if(edge.q&&!att&&!setMode){const[b]=nearestHome(uu);if(b)setUser(b)}
+ if(edge.q&&!att&&!setMode)doSwitch(uu)
  const canShoot=att&&!(setMode&&(setType==='thr'||setType==='kick'));
  if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,touch?Math.max(charge,0.45):charge,true,fin,false,fin?'':shotK);charge=0;shotK=''}}
  else{charge=0;if(edge.b2&&!att&&!setMode)slide(uu)}
  if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
- if(swT>0)swT-=dt;else if(!setMode&&(!ball.owner||ball.owner.team===1)){const[b,bd]=nearestHome(uu);const ud=hyp(uu.pos.x-ball.pos.x,uu.pos.z-ball.pos.z);
-  if(b&&b!==uu&&ud>bd+8&&!(ball.target&&ball.target.team===0)&&uu.slideT<=0)setUser(b)}
+ if(!setMode&&user===uu)autoSwitch(uu,dt);else if(swT>0)swT-=dt;
  if(touch)btnLabels(att?'att':'def');
  const pl=`<b>${user.st.ovr}</b><em>${user.name}</em><span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 
@@ -1029,6 +1042,7 @@ const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){const live=state==='play'||state==='set';markU.set(live&&!(state==='set'&&setCam==='behind')?user:null,Math.sin(performance.now()/220)*0.07);{const o=ball.owner;markO.set(live&&o&&o.team===1&&state==='play'?o:null,0,!!(user&&o&&Math.abs(o.pos.x-user.pos.x)<5&&Math.abs(o.pos.z-user.pos.z)<3));if(live&&user&&o===user){if(!(++mateF%5))mateP=pickMate(user,'g')}else mateP=null;markT.set(live&&state==='play'?mateP:null);helperMarks(live)}
  if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
  {const hv=state==='menu'||state==='edit'?'hidden':'';if($('hud').style.visibility!==hv){$('hud').style.visibility=hv;$('pl').style.visibility=hv;$('tb').style.visibility=hv}}
+ if(updCam.l!==live){updCam.l=live;document.body.classList.toggle('noctl',!live)} // menüben és átvezetőben nincsenek játékgombok
  if(state==='menu'){sceneCam();return}
  if(state==='cine')return;
  if(state==='rview'){rvCam(dt);return}
@@ -1191,7 +1205,7 @@ $('sqGrid').onclick=e=>{const c=e.target.closest('.card');if(c){edIdx=+c.dataset
 function warm(dt){for(const p of players){if(p.out)continue;if(!(p.wt>0)){p.wt=rnd(2,5);p.wx=p.role==='GK'?-AD[p.team]*(HW-3):-AD[p.team]*rnd(4,40);p.wz=p.role==='GK'?rnd(-3,3):rnd(-28,28)}p.wt-=dt;steer(p,p.wx,p.wz,2.6);move(p,dt)}}
 $('go').onclick=start;$('again').onclick=()=>{$('end').style.display='none';$('menu').style.display='flex';state='menu'};
 {const sp=$('spl');sp.classList.add(Math.random()<0.5?'v1':'v2');const go=()=>{sp.style.transition='opacity .5s';sp.style.opacity=0;setTimeout(()=>sp.remove(),500)};setTimeout(go,2100);sp.onclick=go}
-buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('sf').value='433';spinUI();koUpd();sceneSet('home');
+buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();$('sq').value=touch?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>applyQ(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
 {let t=null;try{t=localStorage.getItem('pitch11_csv')}catch(e){}if(t)loadCSV(t,'mentett');else if(location.protocol!=='file:')fetch('teams.csv').then(r=>r.ok?r.text():null).then(t=>t&&loadCSV(t,'teams.csv')).catch(()=>{})}requestAnimationFrame(loop);
 }
 </script>
