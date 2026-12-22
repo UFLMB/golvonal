@@ -1,0 +1,75 @@
+// Meccsteszt: böngészőben, gyorsítva végigjátszik néhány teljes gép-gép meccset.
+// Az index.html-t nem módosítja, csak a memóriában nyitja ki a kód külső { } blokkját.
+// Futtatás: cd tests && npm install && npx playwright install chromium && npm test
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const ROOT = new URL('../', import.meta.url);
+const THREE_JS = new URL('./node_modules/three/build/three.min.js', import.meta.url);
+const SEEDS = Array.from({ length: Number(process.env.MECCSEK) || 6 }, (_, i) => i + 1);
+const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg' };
+let browser, results, pageErrors = [];
+
+async function openedHtml() {
+  const s = (await readFile(new URL('index.html', ROOT), 'utf8')).replace(/\r\n/g, '\n');
+  const open = '<script>\n{\n', close = '\n}\n</script>';
+  const a = s.indexOf(open), b = s.lastIndexOf(close);
+  assert.ok(a > 0 && b > a, 'Megváltozott az index.html kerete, a teszt betöltőjét is igazítani kell');
+  return s.slice(0, a) + '<script>\n' + s.slice(a + open.length, b) + '\n</script>' + s.slice(b + close.length);
+}
+
+// A böngészőben fut. Páratlan seed: 0-1. csapat, páros: felcserélve, hogy a csapaterő ne torzítson.
+function playMatch(seed) {
+  let r = seed * 7919;
+  Math.random = () => { r = (r + 0x6D2B79F5) | 0; let t = Math.imul(r ^ (r >>> 15), 1 | r); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  setUser = () => { user = null; };            // nincs emberi játékos: mindkét csapatot a gép viszi
+  document.getElementById('sh').value = seed % 2 ? 0 : 1;
+  document.getElementById('sa').value = seed % 2 ? 1 : 0;
+  start(); user = null;
+  let steps = 0, wait = 0, maxWait = 0, bad = 0, far = 0, error = null;
+  try {
+    while (clock < 90 && steps < 40000) {
+      update(state === 'cine' ? 0.3 : 1 / 30); steps++;
+      wait = state === 'play' ? 0 : wait + 1; maxWait = Math.max(maxWait, wait);
+      for (const p of players) { if (!isFinite(p.pos.x + p.pos.z)) bad++; else if (state === 'play' && !p.out && (Math.abs(p.pos.x) > HW + 8 || Math.abs(p.pos.z) > HH + 8)) far++; }
+      if (!isFinite(ball.pos.x + ball.pos.y + ball.pos.z)) bad++;
+    }
+  } catch (e) { error = e.stack || String(e); }
+  const out = { seed, clock, steps, maxWait, bad, far, error, score: [...score], shots: [...shots], poss: poss.map(Math.round), pass: [...ST.pass], corners: [...ST.cor], fouls: [...ST.foul] };
+  cine = null; cineQ.length = 0; state = 'menu';
+  return out;
+}
+
+before(async () => {
+  const html = await openedHtml();
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+  page.on('pageerror', e => pageErrors.push(String(e)));
+  // Már betöltéskor rögzített véletlen és álló rajzolás: így minden futás ugyanazt adja.
+  await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
+  await page.route('**/*', async route => {
+    const u = new URL(route.request().url());
+    if (u.pathname.endsWith('/three.min.js')) return route.fulfill({ path: THREE_JS.pathname, contentType: 'text/javascript' });
+    if (u.host !== 'pitch11.test') return route.abort();
+    if (u.pathname === '/') return route.fulfill({ body: html, contentType: TYPES.html });
+    try { return await route.fulfill({ body: await readFile(new URL('.' + u.pathname, ROOT)), contentType: TYPES[u.pathname.split('.').pop()] || 'text/plain' }); }
+    catch { return route.fulfill({ status: 404 }); }
+  });
+  await page.goto('http://pitch11.test/', { waitUntil: 'load', timeout: 90000 });
+  results = [];
+  for (const s of SEEDS) results.push(await page.evaluate(playMatch, s));
+  for (const m of results) console.log(`#${m.seed} ${m.score.join('-')} | lövés ${m.shots.join('-')} | passz ${m.pass.join('-')} | birtoklás ${m.poss.join('-')} | szöglet ${m.corners.join('-')} | fault ${m.fouls.join('-')}`);
+}, { timeout: 300000 });
+after(() => browser?.close());
+
+const sum = (k, i) => results.reduce((n, m) => n + (i === undefined ? m[k][0] + m[k][1] : m[k][i]), 0);
+
+test('a játék hiba nélkül betölt', () => assert.deepEqual(pageErrors, []));
+test('minden meccs lemegy a 90. percig', () => { for (const m of results) { assert.equal(m.error, null); assert.ok(m.clock >= 90, `#${m.seed} megállt: ${m.clock}. perc`); } });
+test('nem ragad be átvezetőben vagy pontrúgásnál', () => { for (const m of results) assert.ok(m.maxWait < 1500, `#${m.seed}: ${m.maxWait} lépés állás`); });
+test('nincs hibás vagy pályáról elkóborló pozíció', () => { for (const m of results) { assert.equal(m.bad, 0); assert.equal(m.far, 0, `#${m.seed}`); } });
+test('reális gólszám (meccsenként 0,3-8)', () => { const g = sum('score') / SEEDS.length; assert.ok(g >= 0.3 && g <= 8, `átlag ${g.toFixed(1)}`); });
+// Ismert hiány: a kapus sosem üti szögletre a labdát. A javítás után a { todo } törölhető.
+test('van elég szöglet (legalább 1 minden 15 lövésre)', { todo: 'kapushárítás szögletre' }, () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s, `${c} szöglet ${s} lövésre`); });
