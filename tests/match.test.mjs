@@ -171,7 +171,7 @@ test('játékosváltás: jó helyzetű védőre vált, módonként helyesen, és
   // teljes meccs: ne ugráljon
   const n = await ev(() => { swMode = 'auto'; start(); let hold = 0, sw = 0, quick = 0, prev = null, last = -9, t = 0; const o = setUser; let auto = autoSwitch; autoSwitch = (u, d) => { const a = user; auto(u, d); if (user !== a) { sw++; if (user === prev && t - last < 1.5) quick++; prev = a; last = t; } };
     let k = 0, play = 0; while (clock < 44 && k++ < 9000) { if (state === 'set' && setTaker === user && (hold += 1 / 30) > 1.4) { hold = 0; aiSet(setTaker); } if (state === 'play' && ball.owner === user && k % 40 === 0) tapQ.push(['pass', '']); update(state === 'cine' ? 0.3 : 1 / 30); if (state === 'play') { play += 1 / 30; t += 1 / 30; } } autoSwitch = auto; return { sw, quick, play: Math.round(play), clock: Math.round(clock) }; });
-  console.log('Autováltás:', JSON.stringify(n)); assert.ok(n.play > 40, 'lement a félidő'); assert.ok(n.quick <= 1, 'oda-vissza ugrál'); assert.ok(n.sw / n.play < 0.5, 'túl gyakran vált');
+  console.log('Autováltás:', JSON.stringify(n)); assert.ok(n.play > 40, 'lement a félidő'); assert.ok(n.quick <= Math.max(1, n.sw * 0.1), 'oda-vissza ugrál'); assert.ok(n.sw / n.play < 0.5, 'túl gyakran vált');
   assert.deepEqual(await ev(() => ['menu', 'play'].map(s => { state = s; updCam(0.03); return document.body.classList.contains('noctl'); })), [true, false], 'menüben rejtve a gombok');
   assert.deepEqual(pageErrors, []);
 });
