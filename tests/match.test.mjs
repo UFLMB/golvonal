@@ -188,3 +188,18 @@ test('valós méretek és labdafizika', async () => {
   assert.deepEqual([r.ball, r.pitch, r.goal], [0.22, [105, 68], [7.32, 2.44]]);
   assert.ok(r.bounce > 0.6 && r.bounce < 1, 'pattanás 2 m-ről'); assert.ok(r.roll > 4 && r.roll < 10.5, 'gurulás'); assert.ok(r.fast < 37 && r.slow > 26, 'sprint km/h');
 });
+
+test('testi ütközések: tömeg, vállazás, labdafedezés', async () => {
+  const r = await touchPage.evaluate(() => {
+    const A = teams[0][9], B = teams[1][5], sa = { ...A.st }, sb = { ...B.st }, ha = A.h, hb = B.h, out = {};
+    const put = (ax, az, avx, avz, bx, bz, bvx, bvz) => { state = 'play'; for (const p of players) { p.pos.set(p.team ? 45 : -45, 0, p.i * 5 - 25); p.vel.set(0, 0, 0); p.stun = p.hitCd = p.immune = p.fallT = p.shT = p.slideT = p.duel = 0; } A.pos.set(ax, 0, az); A.vel.set(avx, 0, avz); B.pos.set(bx, 0, bz); B.vel.set(bvx, 0, bvz); A.dir.set(1, 0, 0); B.dir.set(1, 0, 0); ball.owner = null; ball.pos.set(1, R, 0); ball.vel.set(0, 0, 0); };
+    A.st.phy = 95; A.h = 1.95; B.st.phy = 50; B.h = 1.7; const mA = kg(A), mB = kg(B);
+    put(0, 0, 1.8, 0, 0.7, 0, 0, 0); separate(); out.momentum = Math.abs(mA * A.vel.x + mB * B.vel.x - mA * 1.8) < 0.01; out.pushed = B.vel.x > A.vel.x; out.apart = Math.hypot(A.pos.x - B.pos.x, A.pos.z - B.pos.z) >= 0.779;
+    put(0, 0, 6, 0, 0, 0.7, 6, 0); for (let i = 0; i < 20; i++) { A.vel.x = B.vel.x = 6; A.pos.x = B.pos.x = 0; B.pos.z = Math.min(B.pos.z, A.pos.z + 0.75); separate(); } out.duel = B.vel.z > 0.3 && Math.abs(A.vel.z) < 0.5 && B.stun <= 0;
+    let falls = 0, rev = 0; const f = foul; foul = () => {}; for (let i = 0; i < 200; i++) { put(0, 0, 8, 0, 0.7, 0, 0, 0); separate(); if (B.fallT > 0) falls++; put(0, 0, 0, 0, 0.7, 0, -8, 0); separate(); if (A.fallT > 0) rev++; } foul = f; out.falls = falls; out.rev = rev;
+    put(0, 0, 0, 0, 1, 0, 0, 0); for (let i = 0; i < 40; i++) shield(A, B, 1 / 30); out.shield = A.dir.x < -0.95 && A.shT > 0;
+    A.st = sa; B.st = sb; A.h = ha; B.h = hb; return out;
+  });
+  console.log('Ütközés:', JSON.stringify(r));
+  assert.ok(r.momentum && r.pushed && r.apart && r.duel && r.shield, JSON.stringify(r)); assert.ok(r.falls > 60 && r.rev < r.falls / 3, 'az erős fellöki a gyengét, fordítva ritkán');
+});
