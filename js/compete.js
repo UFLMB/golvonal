@@ -13,7 +13,7 @@ function ratingsHtml(t){return[...teams[t]].map(p=>[p,rating(p)]).sort((a,b)=>b[
 // ---- Sorozat adatai ----
 const CPK='pitch11_comp',RND=n=>({16:'ROUND OF 16',8:'QUARTER-FINAL',4:'SEMI-FINAL',2:'FINAL'}[n]||'ROUND');
 let CP={cur:null,hon:[]};try{const q=JSON.parse(localStorage.getItem(CPK)||'null');if(q&&Array.isArray(q.hon))CP=q}catch(e){}
-const cpSave=()=>{try{localStorage.setItem(CPK,JSON.stringify(CP))}catch(e){}},cpI=n=>CLUBS.findIndex(c=>c.n===n),cpC=n=>CLUBS[cpI(n)];
+const cpSave=car=>{try{let cur=CP.cur;if(car||COMP.car)cur=(JSON.parse(localStorage.getItem(CPK)||'null')||{}).cur||null;localStorage.setItem(CPK,JSON.stringify({cur,hon:CP.hon}))}catch(e){}},cpI=n=>CLUBS.findIndex(c=>c.n===n),cpC=n=>CLUBS[cpI(n)];
 const COMP={pend:false,on:false,title:null,sel:'',view:'next'};
 const shufA=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
 function cpNew(kind,rounds){const me=CLUBS[+$('sh').value].n,O=shufA(CLUBS.filter(c=>c.n!==me)),N=kind==='cup'?(CLUBS.length>=16?16:CLUBS.length>=8?8:CLUBS.length>=4?4:2):Math.min(8,CLUBS.length&~1);
@@ -35,22 +35,22 @@ function simMatch(h,b,ko){const A=cpC(h),B=cpC(b);if(!A||!B)return{s:[A?3:0,B?3:
  if(ko&&s[0]===s[1]){s[0]+=pois(0.35*Math.exp(d));s[1]+=pois(0.35*Math.exp(-d));q.et=1;if(s[0]===s[1])do q.p=[2+Math.floor(Math.random()*4),2+Math.floor(Math.random()*4)];while(q.p[0]===q.p[1])}
  [A,B].forEach((c,t)=>{const S=squadOf(c),wt=p=>p.role==='GK'?0:Math.pow(Math.max(20,p.st.sho)/80,3)*({F:3.2,M:1.3,D:0.4}[p.role]||1),wa=p=>p.role==='GK'?0.05:Math.pow(p.st.pas/80,3)*({F:1.4,M:2,D:0.9}[p.role]||1),one=w=>{let r=Math.random()*S.reduce((a,p)=>a+w(p),0);for(const p of S)if((r-=w(p))<0)return p.name;return S[S.length-1].name};
   const R=S.map(()=>6.1+Math.random()*0.9+(s[t]>s[1-t]?0.35:s[t]<s[1-t]?-0.25:0));for(let i=0;i<s[t];i++){const n=one(wt),as=Math.random()<0.72?one(wa):'';q.g.push({t,n,a:as===n?'':as,m:1+Math.floor(Math.random()*(q.et&&i===s[t]-1?119:90))});R[S.findIndex(p=>p.name===n)]+=1.1;if(as&&as!==n)R[S.findIndex(p=>p.name===as)]+=0.7}
-  S.forEach((p,i)=>cpRate(c.n,p.name,clamp(R[i]+(p.role==='GK'||p.role==='D'?(s[1-t]?-0.2*s[1-t]:0.5):0),3,10)))});
+  (q.R=q.R||[])[t]={};S.forEach((p,i)=>{const v=Math.round(clamp(R[i]+(p.role==='GK'||p.role==='D'?(s[1-t]?-0.2*s[1-t]:0.5):0),3,10)*10)/10;q.R[t][p.name]=v;cpRate(c.n,p.name,v)})});
  q.g.sort((x,y)=>x.m-y.m);return q}
 function cpRate(c,n,v){const R=CP.cur.rt,k=c+'|'+n,e=R[k]||(R[k]=[0,0]);e[0]=Math.round((e[0]+v)*10)/10;e[1]++}
-function cpBook(f,q){f[2]=q;const c=CP.cur;for(const g of q.g){if(!g.n)continue;const k=f[g.t]+'|'+g.n;c.g[k]=(c.g[k]||0)+1;if(g.a){const j=f[g.t]+'|'+g.a;c.a[j]=(c.a[j]||0)+1}}}
+function cpBook(f,q){delete q.R;f[2]=q;const c=CP.cur;for(const g of q.g){if(!g.n)continue;const k=f[g.t]+'|'+g.n;c.g[k]=(c.g[k]||0)+1;if(g.a){const j=f[g.t]+'|'+g.a;c.a[j]=(c.a[j]||0)+1}}}
 // A saját meccs beírása, a forduló többi meccsének lejátszása, továbbjutás
 function cpRound(q){const c=CP.cur,f=cpMine(),R=c.fx[c.r],ko=c.k==='cup';if(f)cpBook(f,q);for(const g of R)if(!g[2])cpBook(g,simMatch(g[0],g[1],ko));
  if(ko&&R.length>1){const w=R.map(cpWin),n=[];for(let i=0;i<w.length;i+=2)n.push([w[i],w[i+1],null]);c.fx.push(n)}c.r++;
  const s=cpState();if(s===2&&ko)while(c.fx[c.r]){const r=c.fx[c.r];for(const g of r)cpBook(g,simMatch(g[0],g[1],true));if(r.length>1){const w=r.map(cpWin),n=[];for(let i=0;i<w.length;i+=2)n.push([w[i],w[i+1],null]);c.fx.push(n)}c.r++}
- if(s&&!c.done){c.done=s;if(s===1)CP.hon.push({k:c.k,c:c.me,n:c.n,r:c.fx.length})}cpSave()}
-const cpName=()=>{const c=CP.cur;return c.k==='cup'?'PITCH11 Cup · '+RND(c.fx[c.r].length*2).toLowerCase().replace(/^./,x=>x.toUpperCase()):`PITCH11 League · Matchday ${c.r+1}/${c.fx.length}`};
+ if(s&&!c.done){c.done=s;if(s===1&&!COMP.car)CP.hon.push({k:c.k,c:c.me,n:c.n,r:c.fx.length})}if(!COMP.car)cpSave()}
+const cpName=()=>{const c=CP.cur;return c.nm&&c.k==='lg'?`${c.nm} · Matchday ${c.r+1}/${c.fx.length}`:c.k==='cup'?(c.nm?'Cup · ':'PITCH11 Cup · ')+RND(c.fx[c.r].length*2).toLowerCase().replace(/^./,x=>x.toUpperCase()):`PITCH11 League · Matchday ${c.r+1}/${c.fx.length}`};
 const compName=()=>COMP.on&&CP.cur&&CP.cur.fx[CP.cur.r]?cpName():'Friendly',drawNow=()=>COMP.on?CP.cur.k==='cup'?'et':'end':drawMode;
 function compPlay(){const f=cpMine();if(!f)return;const o=f[0]===CP.cur.me?f[1]:f[0],a=cpI(CP.cur.me),b=cpI(o);if(a<0||b<0)return;$('sh').value=a;$('sa').value=b;COMP.pend=true;start()}
 // Lefújáskor: eredmény a sorozatba; ha ezzel eldőlt a kupa vagy a bajnokság, jön a serlegátadó
 function compRecord(){COMP.title=null;if(!COMP.on||COMP.rec)return;COMP.rec=true;const c=CP.cur,f=cpMine();if(!f)return;const me=f[0]===c.me?0:1,o=v=>me?[v[1],v[0]]:[...v],fin=c.k==='cup'&&c.fx[c.r].length===1;
  for(const t of[0,1])for(const p of teams[t])cpRate(f[t===0?me:1-me],p.name,rating(p));
- cpRound({s:o(score),p:SO.w>=0?o([soG(0),soG(1)]):null,et:half>2?1:0,g:GL.map(g=>({t:me?1-g.t:g.t,n:g.n,a:g.a,m:g.m}))});
+ const q={s:o(score),p:SO.w>=0?o([soG(0),soG(1)]):null,et:half>2?1:0,g:GL.map(g=>({t:me?1-g.t:g.t,n:g.n,a:g.a,m:g.m}))};cpRound(q);if(COMP.car)carRecord(f,q,me);
  if(fin)COMP.title={k:'cup',w:wnr()};else if(c.k==='lg'&&cpState()===1)COMP.title={k:'lg',w:0};COMP.view=c.k==='cup'?'next':'res'}
 // ---- Felület ----
 const cpImg=(n,s=26)=>{const c=cpC(n);if(!c)return'';const m=cpImg.m||(cpImg.m={});return`<img width="${s}" height="${s}" alt="" src="${m[n+c.c]||(m[n+c.c]=crestURL(c))}">`},cpS=n=>esc((cpC(n)||{s:'—'}).s);
