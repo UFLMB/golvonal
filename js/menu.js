@@ -9,12 +9,19 @@ function sceneSet(n){if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];for(const p 
  else if(n==='train'){const p=show(bestOf(0),HW-15,5,0.5);setPose(p,'crossed',1e9);ball.pos.set(HW-14.4,R,5.6);conesPut([...Array(5)].map((_,i)=>[HW-22+i*2.4,1]))}
  else if(n==='squad'){const p=show(bestOf(0),-7.4,-DZ,Math.PI/2);setPose(p,'crossed',1e9);ball.pos.set(0,-5,0)}
  else{show(bestOf(0),HW-24,6,Math.PI/2);const g=teams[1][0];show(g,HW-0.6,0,-Math.PI/2);ball.pos.set(HW-23.3,R,6)}}
-function sceneTick(dt){scT+=dt;const T=scT;
- if(scn==='home'){const p=scP[0],ph=(T*1.3)%1,y=0.2+Math.sin(ph*Math.PI)*0.75;ball.pos.set(p.pos.x+0.3,y,p.pos.z+0.45);bm.rotation.x+=dt*8;const k=Math.max(0,1-ph*6)+Math.max(0,(ph-0.86)*6);p.legs[1].rotation.x=-0.9*Math.min(1,k);p.knees&&(p.knees[1].rotation.x=0.4*Math.min(1,k));p.legs[0].rotation.x=0.05;p.arms[0].rotation.z=-0.35;p.arms[1].rotation.z=0.35}
- else if(scn==='play'){for(const p of scP){p.ph+=dt*0.8;p.b.position.y=Math.abs(Math.sin(p.ph*2+p.i))*0.03}}
- else if(scn==='settings'){const p=scP[0],c=T%3.4;if(c<dt*1.5){ball.owner=null;ball.pos.set(HW-23.3,R,6);ball.vel.set(0,0,0);ball.w.set(0,0,0);p.pos.set(HW-24.2,0,6.1)}
-  if(c>0.9&&c-dt<=0.9){const tz=(Math.random()<0.5?-1:1)*(GW-0.7),w=[0,(Math.sign(tz)||1)*38,-6],v=aimShot({x:ball.pos.x,y:R,z:ball.pos.z},HW,tz,rnd(0.6,1.8),24,w);ball.vel.set(v[0],v[1],v[2]);ball.w.set(...w);p.kickT=p.kD=0.5;p.kK='curl'}
-  if(c>0.4&&c<0.9)p.pos.x+=dt*0.9;physics(dt);if(p.kickT>0){p.kickT-=dt;const t=1-p.kickT/0.3;p.legs[1].rotation.x=t<0.35?0.6-t/0.35*2:-1.4+(t-0.35)/0.65*1.4}}}
+// A háttér szereplői ugyanazzal a mozgásrendszerrel élnek, mint a meccsen
+function sceneTick(dt){scT+=dt;const T=scT,P=scP[0];if(!P)return;
+ if(scn==='home'){juggle(P,dt);return}
+ if(scn==='settings'){fkScene(dt,P,scP[1]);return}
+ scP.forEach((p,i)=>{p.want.set(0,0,0);p.vel.set(0,0,0);if(scn==='play'){p.eye=null;chat(p,dt,['jog','stretch','nod','talk','clap'],2.2)}animate(p,dt)})}
+// Szabadrúgás-gyakorlás: nekifutás ívben, csavart lövés, a kapus vetődik, utána mindketten reagálnak
+function fkScene(dt,p,g){const F=fkScene,bx=HW-23.3,bz=6;if(F.p!==p||(F.t+=dt)>7){F.p=p;F.t=0;F.k=0;F.r='';ball.owner=null;ball.pos.set(bx,R,bz);ball.vel.set(0,0,0);ball.w.set(0,0,0);for(const q of[p,g]){q.pose=null;q.poseT=q.acT=q.kickT=q.dvA=0;q.b.position.set(0,0,0);q.b.rotation.set(0,0,0);q.vel.set(0,0,0);q.want.set(0,0,0)}p.pos.set(bx-2.9,0,bz+(p.foot?-1.5:1.5));p.dir.set(1,0,0);g.pos.set(HW-0.7,0,0);g.dir.set(-1,0,0)}
+ const t=F.t,s=p.foot?-1:1;p.eye=t<2.6?null:ball.pos;g.eye=ball.pos;g.want.set(0,0,0);
+ if(t<1.5){p.want.set(0,0,0);if(t>0.3&&t<1.2)setPose(p,'hips',0.2)}
+ else if(!F.k){const tx=bx-0.42,tz=bz+s*0.2,d=hyp(tx-p.pos.x,tz-p.pos.z);p.want.set((tx-p.pos.x)/(d||1)*Math.min(5.2,2+t*2),0,(tz-p.pos.z)/(d||1)*Math.min(5.2,2+t*2));if(d<0.5&&!(p.kickT>0)){p.kK='curl';p.kickT=p.kD=0.5;F.c=0.14}if(p.kickT>0&&(F.c-=dt)<=0){F.k=1;const tz2=(Math.random()<0.5?-1:1)*(GW-rnd(0.4,1.3)),ty=rnd(0.5,2.2),w=[0,(Math.sign(tz2)||1)*38,-6],v=aimShot({x:ball.pos.x,y:R,z:ball.pos.z},HW,tz2,ty,24,w);ball.vel.set(v[0],v[1],v[2]);ball.w.set(...w);F.tz=tz2;F.ty=ty;F.d=rnd(0.42,0.6);F.sv=Math.random()<0.4;thud(0.5)}}
+ else{p.want.set(Math.max(0,2.2-(t-2.4)*3),0,0);if(F.d>0&&(F.d-=dt)<=0)gkDive(g,F.tz*(F.sv?1:rnd(0.4,0.8)),F.ty);if(!F.r&&(ball.pos.x>HW+R||Math.abs(ball.vel.x)<3)){F.r=ball.pos.x>HW&&Math.abs(ball.pos.z)<GW?'g':'m';F.rt=t}if(F.r&&t-F.rt>0.35&&t-F.rt<2.3)setPose(p,F.r==='g'?'fist':'head',0.2);
+  if(F.k===1&&g.dvA>0.1&&g.dvA<1&&ball.pos.x>HW-1.5&&ball.pos.x<HW&&F.sv){F.k=2;ball.vel.set(-rnd(3,6),rnd(1,3),g.diveDir*rnd(3,7));thud(0.3)}}
+ if(!(g.dvA>0)&&t<2.4)chat(g,dt,['jog','clap'],0.7);for(const q of[p,g])move(q,dt);physics(dt)}
 function sceneCam(){const T=scT,P=scP[0];if(!P)return;
  if(scn==='home'){const a=0.5+Math.sin(T*0.25)*0.5,c=V3(P.pos.x+Math.sin(a)*3.4,1.45+Math.sin(T*0.3)*0.15,P.pos.z+Math.cos(a)*3.4);cam.position.copy(c);const r=V3(Math.cos(a),0,-Math.sin(a));cam.lookAt(P.pos.x-r.x*1.5,1.15,P.pos.z-r.z*1.5)}
  else if(scn==='play'){cam.position.set(0.3+Math.sin(T*0.2)*0.3,1.6,-(HH+7.4)-T*0.15%3);cam.lookAt(-1.6,1.4,-(HH+13))}

@@ -90,7 +90,7 @@ function toTunnel(p){const x=p.team?0.9:-0.9;if(p.pos.z>-(HH+1.5)&&hyp(p.pos.x-x
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
 function playCine(shots,end,min=5){for(const q of shots)if(!q.cam)q.cam=()=>[cam.position.clone(),camLook.clone()];const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
  cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden'}
-function shotStart(q){if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
+function shotStart(q){for(const c of coaches)if(c.vel)c.vel.set(0,0,0);if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
 function cineTick(dt){const c=cine,sh=c.shots[c.i],dt0=dt;c.t+=dt;c.T+=dt;if(sh.slow)dt*=sh.slow(c.t);sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
  if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<60){restless(p,dt);animate(p,dt)}
  const[P,L]=sh.cam(c.t);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
