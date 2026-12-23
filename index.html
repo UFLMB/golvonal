@@ -165,7 +165,7 @@ function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webk
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.28</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="train">TRAINING</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button><button data-t="help">HELP</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.29</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="train">TRAINING</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button><button data-t="help">HELP</button></nav></div>
  <section id="t-home" class="tab on"><button id="tutB"><b>NEW HERE?</b> Play the 3-minute tutorial ▶</button><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -664,13 +664,13 @@ function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;sho
  const b=ball.pos,PEN=state==='set'&&setType==='pen',kp=PEN?1+(85-p.st.sho)*0.02:1; // tizenegyes: nyugodt, célzott rúgás, kis szórással
  if(PEN&&!isUser)tz=(Math.random()<0.5?-1:1)*(Math.random()<0.12?rnd(0,0.8):rnd(1.9,GW-0.4))+gauss()*0.45*kp;
  if(SW&&isUser)tz=SW.z+gauss()*(0.13+k*0.006+SW.pw*0.1)*(PEN?1:0.9);
- const dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w;
+ const dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w,chipV;
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}
- let ty=PEN&&!isUser?Math.max(R,(Math.random()<0.65?rnd(0.15,0.8):rnd(0.9,1.9))+gauss()*0.36*kp):fin?rnd(0.8,2.1)+gauss()*far*0.03:th;if(kind==='u'){sp=clamp(d*0.75,9,16);ty=rnd(1.2,1.9);w=[-uz*10,0,ux*10]} // emelés
+ let ty=PEN&&!isUser?Math.max(R,(Math.random()<0.65?rnd(0.15,0.8):rnd(0.9,1.9))+gauss()*0.36*kp):fin?rnd(0.8,2.1)+gauss()*far*0.03:th;if(kind==='u'){sp=clamp(d*0.75,9,16);ty=rnd(1.2,1.9);w=[-uz*10,0,ux*10];const K=teams[1-p.team][0],q=hyp(K.pos.x-b.x,K.pos.z-b.z)/d;if(!K.out&&q>0.12&&q<0.88){ty=rnd(0.9,2.75);const T=Math.sqrt(Math.max(0.4,(rnd(2.45,3.15)-q*ty)/(4.9*q*(1-q))));sp=clamp(d/T,4,16);chipV=ty/T+4.9*T}} // emelés, a kint álló kapus fölött
  else if(kind==='d'){ty=R+rnd(0,0.25);sp+=1;w=[uz*12,0,-ux*12]} // lapos
  else if(kind==='r'){tz+=rnd(-0.7,0.7);sp=17+pw*10;w=[uz*4,-(Math.sign(tz)||1)*Math.sign(dx)*34,-ux*4]} // külsős
  if(SW&&isUser){ty=Math.max(R,SW.y+gauss()*(0.09+SW.pw*0.1));sp=(PEN?19:20)+SW.pw*(PEN?10:9)-Math.abs(SW.curl)*0.06;w=[uz*6,SW.curl,-ux*6]}
- let up;if(isUser&&state==='set'&&setType==='fk'&&kind!=='d'&&d>14&&d<34){const q=9.15/d,T=Math.sqrt(Math.max(0.1,((SW?3.05:2.6)-q*ty)/(4.9*q*(1-q))));sp=Math.min(sp,d/T*1.06);up=ty/T+4.9*T} // szabadrúgás: a sorfal fölött emeli át
+ let up=chipV;if(isUser&&state==='set'&&setType==='fk'&&kind!=='d'&&d>14&&d<34){const q=9.15/d,T=Math.sqrt(Math.max(0.1,((SW?3.05:2.6)-q*ty)/(4.9*q*(1-q))));sp=Math.min(sp,d/T*1.06);up=ty/T+4.9*T} // szabadrúgás: a sorfal fölött emeli át
  const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,ty,sp,w,up);kick(p,v[0],v[2],v[1],w);
  if(!fin&&!kind&&!PEN&&!SW&&pw>0.7&&sp>27){ball.kn=rnd(1.5,4.5);ball.kt=0;ball.kp=rnd(0,6.28);ball.w.multiplyScalar(0.2)} // pörgés nélküli, erős lövés
  ball.fk=!!SW&&isUser&&setType==='fk';ball.shot=true;ball.sT=0;for(const q of[0,1]){const g=teams[q][0];g.rt=clamp(rnd(0.2,0.34)-(g.st.gk-85)*0.004+(d<13?-SV.near:0),0.15,0.42);g.rerr=gauss()*0.55;if(isUser&&state==='set'&&setType==='fk')g.rt+=SW?FKR+0.12:FKR}ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:kind==='u'?`${p.name} tries the chip!`:kind==='d'?`${p.name} drills it low!`:kind==='r'?`${p.name} with the outside of the boot!`:`${p.name} shoots!`,true)}
@@ -797,11 +797,23 @@ function penTick(){const on=penDef();if(on){const x=(keys.KeyD||keys.ArrowRight?
 {const P=new Map();addEventListener('pointerdown',e=>{if(penDef())P.set(e.pointerId,[e.clientX,e.clientY])},true);
  addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];if(hyp(dx,dy)<26)return;penPick(Math.abs(dx)>=Math.abs(dy)?Math.sign(dx):0);P.set(e.pointerId,[e.clientX,e.clientY])},true);
  for(const k of['pointerup','pointercancel'])addEventListener(k,e=>P.delete(e.pointerId),true)}
-function gkAI(p){const ad=AD[p.team],gx=-ad*HW,b=ball.pos;let tx=gx+ad*1.2,tz=clamp(b.z*0.35,-GW+0.5,GW-0.5),sp=6;
+// Egy az egyben: van-e még mezőnyjátékos a labda és a kapu között
+function gkAlone(p){const o=ball.owner,gx=-AD[p.team]*HW,b=ball.pos,dB=hyp(b.x-gx,b.z);if(!o||o.team===p.team||dB>27)return false;for(const q of teams[p.team]){if(q.out||q===p||q.stun>0.2)continue;const d=hyp(q.pos.x-gx,q.pos.z);if(d>dB-0.8)continue;const k=(q.pos.x-gx)*(b.x-gx)+q.pos.z*b.z,u=k/(dB*dB||1);if(hyp(q.pos.x-gx-(b.x-gx)*u,q.pos.z-b.z*u)<3)return false}return true}
+const O1={gap:4.4,far:0.3,max:8,sm:2.9,win:14,w:0.6}; // kijövetel: távolság a labdától, vetődés a lábra
+const nearestTo=(L,x,z)=>{let d=99;for(const q of L)if(!q.out)d=Math.min(d,hyp(q.pos.x-x,q.pos.z-z));return d};
+function gkOut(p){const o=ball.owner,ad=AD[p.team],gx=-ad*HW,b=ball.pos,dB=hyp(b.x-gx,b.z)||1,ux=(b.x-gx)/dB,uz=b.z/dB,dK=hyp(b.x-p.pos.x,b.z-p.pos.z);
+ if(dK<O1.sm&&!(p.smT>0)&&!(p.dvA>0)&&!(o.immune>0)){p.smT=2.2;p.diveT=0.9;gkDive(p,b.z+o.vel.z*0.3,0.2);if(Math.random()<0.5)say(`${p.name} spreads himself at ${o.name}'s feet!`,true)}
+ if(dK<O1.sm+0.2||(p.smT>1.6))return[b.x+o.vel.x*0.12,b.z+o.vel.z*0.24,7.4]; // rámegy a labdára
+ const T=dB>17?dB*O1.far:Math.min(O1.max,Math.max(dB-O1.gap,1.4)),cl=dB>17?5.2:6.2;return[gx+ux*T,uz*T,cl]}
+function gkAI(p){if(p.smT>0)p.smT-=1/60;const ad=AD[p.team],gx=-ad*HW,b=ball.pos;let tx=gx+ad*1.2,tz=clamp(b.z*0.35,-GW+0.5,GW-0.5),sp=6;
  if(ball.pen&&!ball.owner){tx=gx+ad*0.3;tz=p.guess*GW*0.78;sp=p.react*0.8;if(ball.vel.x*ad<-4&&Math.abs(tz-p.pos.z)>0.5&&!(p.dvA>0)){const t=(gx-b.x)/ball.vel.x;if(t<0.42)p.diveT=0.9,gkDive(p,tz,b.y+ball.vel.y*t-G*t*t/2)}}
  else if(!ball.owner&&ball.vel.x*ad<-4&&ball.shot&&ball.lastTouch!==p.team&&ball.sT<p.rt){tx=p.pos.x;tz=p.pos.z} // még nem reagált
+ else if(!ball.owner&&ball.vel.x*ad<-4&&ball.shot&&ball.lastTouch!==p.team&&(p.pos.x-gx)*ad>2.2&&(b.x-p.pos.x)*ad>0){ // kint van: a saját vonalában állja el, átemelésnél hátrál
+  const t=(p.pos.x-b.x)/ball.vel.x,z=b.z+ball.vel.z*t,y=b.y+ball.vel.y*t-G*t*t/2,d=Math.abs(z-p.pos.z);tx=p.pos.x;tz=z;sp=p.react*0.5;if(y>2.7){tx=gx+ad*0.6;tz=z*0.7;sp=5}else if(d>0.55&&d<3&&t<0.45&&!(p.dvA>0)){if(d>1.1)p.diveT=0.9;gkDive(p,z,y)}}
  else if(!ball.owner&&ball.vel.x*ad<-4){const t=(gx-b.x)/ball.vel.x;if(t>0&&t<2){const own=ball.shot&&ball.lastTouch!==p.team;tz=clamp(b.z+ball.vel.z*t+ball.cz*t*t*0.5*(own?clamp(ball.sT*SV.read,0,1):1)+(own?p.rerr*Math.min(1,t*1.6):0),-GW-0.3,GW+0.3);sp=p.react*(own?SV.lat:1);if(ball.shot&&!(p.diveT>0)&&t<0.9){const d=Math.abs(tz-p.pos.z),ty=b.y+ball.vel.y*t-G*t*t/2;if(d>1.4){p.diveT=0.9;gkDive(p,tz,ty)}else if(d>0.7&&t<0.45&&!(p.dvA>0))gkDive(p,tz,ty)}}}
  else if(!ball.owner&&Math.abs(b.x-gx)<14&&Math.abs(b.z)<18&&hyp(b.x-p.pos.x,b.z-p.pos.z)<9&&hyp(ball.vel.x,ball.vel.z)<10){tx=b.x;tz=b.z;sp=7}
+ else if(!ball.owner&&!ball.shot&&Math.abs(b.x-gx)<21&&Math.abs(b.z)<17&&b.y<1.5&&hyp(ball.vel.x,ball.vel.z)<15){const mx=b.x+ball.vel.x*0.4,mz=b.z+ball.vel.z*0.4,k=hyp(mx-p.pos.x,mz-p.pos.z),n=nearestTo(teams[1-p.team],mx,mz);if(k/6.8+0.25<n/8){tx=mx;tz=mz;sp=7}} // kisöpri a mögöttes labdát, ha ő ér oda előbb
+ else if(ball.owner&&gkAlone(p))[tx,tz,sp]=gkOut(p);
  if(p.team===0&&rushT>0&&!ball.pen&&Math.abs(b.x-gx)<38&&(!ball.owner||ball.owner.team===1)&&!ball.shot){tx=b.x;tz=b.z;sp=spd(p,true)}
  steer(p,tx,tz,sp)}
 // A kapus előreívelése
@@ -813,7 +825,7 @@ function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;
  if(p.holdT>0){p.holdT-=dt;if(o.p&&o.d<3){shield(p,o.p,dt);p.want.set(0,0,0);if(p.holdT<=0)aiPass(p);return}p.holdT=0}
  if(p.think<=0&&ball.protect<=0){p.think=D.think;
   const clear=D.smart<2||!laneBlocked(p.pos,{x:gx,z:0},p.team)||dG<12;
-  if(dG<24&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:dG<18?0.5:0.13)){shoot(p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35);return}
+  if(dG<24&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:dG<18?0.5:0.13)){const K=teams[1-p.team][0],kd=hyp(K.pos.x-p.pos.x,K.pos.z-p.pos.z);if(dG>8&&kd<dG*0.72&&kd>2.5&&Math.random()<0.25){shoot(p,0.5,false,false,false,'u');return}shoot(p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35);return}
   if(o.d<2.6&&Math.random()<D.skill*3){skill(p);return}
   if(o.d<3.2&&Math.random()<0.55&&aiPass(p))return;
   if(o.d<2&&dG>18&&Math.random()<0.2*phy(p)/75){p.holdT=rnd(0.5,1.1);return}
@@ -1085,9 +1097,9 @@ function gkReach(p,y){if(!(ball.shot&&ball.lastTouch!==p.team))return 1.4+p.st.g
 const SV={dt:0.42,hi:0.4,lat:0.25,read:0.6,base:1.05,dive:0.85,miss:0.05,cz:0.35,cy:0.12,near:0.07,us:0.055,uv:0.034};
 function gkTouch(p){ball.kn=0;ball.w.set(0,0,0);ball.kicker=p;ball.last=p;ball.lastTouch=p.team;ball.cool=0.5;ball.offside=null;ball.target=null;ball.pen=false}
 function gkSave(p,sp){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-ad*HW,ln=(b.x-gx)*ad,shot=ball.shot&&ball.lastTouch!==p.team;
- const r=v.x*ad<-2&&ln>0?simTo(b,v.x,v.y,v.z,[w.x,w.y,w.z],gx):null,cy=r?r.y:b.y,cz=r?r.z:b.z,reach=Math.abs(cz-p.pos.z),near=nearestOpp(p).d;
+ const r=v.x*ad<-2&&ln>0?simTo(b,v.x,v.y,v.z,[w.x,w.y,w.z],gx):null,cy=r?r.y:b.y,cz=r?r.z:b.z,offL=(p.pos.x-gx)*ad>2.2,reach=Math.abs((offL?b.z:cz)-p.pos.z),near=nearestOpp(p).d;
  // Jól helyezett, erős lövésnél lemaradhat róla
- if(shot&&Math.random()<clamp(SV.miss+SV.cz*(Math.abs(cz)/GW)**2+(cy>1.6?SV.cy:0)+(sp-20)*0.012+(86-p.st.gk)*0.01+(ball.pen?(p.team===0&&penSel?0.05:PENM):0)+(ball.fk?0.42*Math.abs(cz)/GW:0),0.02,ball.pen||ball.fk?0.85:0.6)){ball.kicker=p;ball.cool=0.6;return}
+ if(shot&&Math.random()<clamp(SV.miss+(offL?0.13+0.5*Math.min(1,reach/1.3)**2:SV.cz*(Math.abs(cz)/GW)**2)+(cy>1.6?SV.cy:0)+(sp-20)*0.012+(86-p.st.gk)*0.01+(ball.pen?(p.team===0&&penSel?0.05:PENM):0)+(ball.fk?0.42*Math.abs(cz)/GW:0),0.02,ball.pen||ball.fk?0.85:0.6)){ball.kicker=p;ball.cool=0.6;return}
  const hold=shot?clamp(1-(sp-9)*0.046-reach*0.16-(cy>1.8?0.2:0)+(p.st.gk-78)*0.008,0.06,0.97):b.y>1.7&&near<2?0.6:sp>8+p.st.gk*0.12?0.4:1;
  if(Math.random()<hold){act1(p,b.y>1.35?'catchH':'catchL',0.55);give(p);return}
  act1(p,'punch',0.45);
@@ -1102,6 +1114,8 @@ function gkSave(p,sp){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-ad*
 function blockShot(p,sp){const v=ball.vel,on=Math.random()<0.6,a=Math.atan2(v.z,v.x)+(Math.random()<0.5?-1:1)*(on?rnd(0.2,0.9):rnd(1.5,3.1)),s=sp*(on?rnd(0.55,0.8):rnd(0.2,0.4));
  v.set(Math.cos(a)*s,rnd(0.5,on?4.5:3),Math.sin(a)*s);ball.w.set(0,0,0);ball.sT=0;ball.kicker=p;ball.cool=0.4;ball.lastTouch=p.team;ball.target=null;p.stun=Math.max(p.stun,0.2);act1(p,'block',0.4);ball.kn=0;thud(0.5);
  if(!on){ball.last=p;ball.shot=false}say(on?`It takes a deflection off ${p.name}!`:`${p.name} blocks the shot!`)}
+// Távolság a játékostól; vetődő kapusnál az egész kinyújtott test számít
+function bodyD(p,b){const dx=b.x-p.pos.x;let dz=b.z-p.pos.z;if(p.dvA>0.1&&p.dvA<1.1){const s=dz*p.diveDir;dz=s>0?Math.max(0,s-1.7):s}return hyp(dx,dz)}
 const calm=p=>p===user&&!(btn.b2||keys.Space)&&nearestOpp(p).d>1.8&&hyp(AD[0]*HW-p.pos.x,p.pos.z)>11;
 function updBall(dt){if(ball.shot)ball.sT+=dt;ball.tgT=ball.owner?0:(ball.tgT||0)+dt;
  if(boxG){const ad=AD[boxG.t],o=ball.owner;boxG.T-=dt;if(boxG.T<=0||(ball.pos.x*ad+HW)>16.5||Math.abs(ball.pos.z)>20.16||(o&&o.team!==boxG.t))boxG=null}
@@ -1110,7 +1124,7 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
   if(inHands(o)&&o.dvA>0){const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2]);o.handT=0}
   else if(inHands(o)){b.set(clamp(o.pos.x+AD[o.team]*0.4,-HW+0.3,HW-0.3),1.05,o.pos.z);o.handT=(o.handT||0)+dt;if(o===user&&o.handT>8){gkPunt(o);say(`${o.name} has to release the ball.`);return}} // 8 másodperces szabály
   if(ball.protect<=0&&o.immune<=0&&!inHands(o))for(const p of teams[1-o.team]){if(p.out||p.stun>0||p.slideT>0||(p===user&&!p.jock&&!autoNow))continue;
-   if(hyp(p.pos.x-b.x,p.pos.z-b.z)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?3:D.tk)){const w=tackleWin(p,o)+(p.jock?0.1:0);
+   if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk)){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
     if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else p.stun=0.35;break}}
   return}
  physics(dt);
@@ -1391,7 +1405,7 @@ function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps
  else if(fps>57&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}
 let fpsCap=60,fpsShow=false,fpsNext=0;try{if(localStorage.getItem('pitch11_fps')==='120')fpsCap=120;fpsShow=localStorage.getItem('pitch11_fpsshow')==='on'}catch(e){}
 // ---- Fagyásvédelem: egy hiba nem állíthatja meg a játékot, és naplóba kerül ----
-const VER='0.28',LOGK='pitch11_log';let errRow=0,fpsLog=[];
+const VER='0.29',LOGK='pitch11_log';let errRow=0,fpsLog=[];
 function logErr(e,where){try{const m=String(e&&e.message||e),L=JSON.parse(localStorage.getItem(LOGK)||'[]'),old=L.find(x=>x.m===m&&x.w===where&&x.v===VER);if(old){old.n++;old.t=new Date().toISOString()}else L.push({v:VER,t:new Date().toISOString(),w:where,m,n:1,s:String(e&&e.stack||'').split('\n').slice(1,4).map(x=>x.trim().slice(0,110)).join(' < '),st:`${state} ${setType} ${Math.round(clock)}' ${score.join('-')}${cine?' cine':''}`});localStorage.setItem(LOGK,JSON.stringify(L.slice(-20)))}catch(x){}}
 function recover(){ // előbb kilép az átvezetőből, utána újrakezdi a játékot középről, végül a menübe tér vissza
  if(errRow===8){cine=null;cineQ.length=0;tapQ.length=0;state='play';ball.owner=null}
@@ -1662,7 +1676,7 @@ $('trG').onclick=e=>{const b=e.target.closest('button');if(b)trStart(b.dataset.d
 // [cím, leírás, érintés: [gomb, mozdulat], billentyű] – a mozdulatokat a teszt a valódi gombokon ellenőrzi
 const HELP=[['BASICS',[['Move','Put your left thumb anywhere on the left side and drag.',['JOY','move'],'W A S D'],['Sprint','Hold it with or without the ball. It drains stamina, so save it for the right moment.',['DASH','hold'],'Shift'],['Help with running','A team-mate you pass to runs onto the ball by himself. Turn this off with Movement assist in Settings.',null,''],['Reading the pitch','Green ring: your player. White arrow: who your pass will go to. Radar at the bottom: everyone else.',null,''],['Autoplay','AUTO at the top lets the game play for you. Touch any control to take over.',['AUTO','tap'],'G'],['Skip a scene','Tap anywhere to skip a cutscene, a replay or your own celebration.',['','tap'],'Esc']]],
  ['PASSING',[['Pass','Goes to the team-mate you are facing. Aim with the joystick.',['PASS','tap'],'E'],['Lob','Over the defenders, to a far team-mate.',['PASS','up'],'F'],['Driven pass','Hard and low. Quick, but trickier to control.',['PASS','left'],''],['Pass and go','You pass, then your player makes a run.',['PASS','down'],''],['Through ball','Into the space in front of a runner. Watch for offside.',['T-PASS','tap'],'R'],['Lobbed through ball','Through ball over the defence.',['T-PASS','up'],''],['Outside-foot pass','Bends around a defender. Swipe right for a lofted one.',['T-PASS','left'],'']]],
- ['SHOOTING',[['Shot','Hold for power, let go to shoot. Aim with the joystick; with no aim it goes to the far side from the keeper.',['SHOOT','hold'],'Space'],['Curled shot','Bends into the corner. Best from the edge of the box.',['SHOOT','left'],'C + Space'],['Chip','Over a keeper who has come out.',['SHOOT','up'],''],['Low drive','Fast, along the ground.',['SHOOT','down'],''],['Outside of the boot','Bends the other way.',['SHOOT','right'],''],['Volley','Hold SHOOT while a high ball is on its way to you.',['SHOOT','hold'],'Space'],['Too much power','A full bar often flies over. Around half is plenty near goal.',null,'']]],
+ ['SHOOTING',[['Shot','Hold for power, let go to shoot. Aim with the joystick; with no aim it goes to the far side from the keeper.',['SHOOT','hold'],'Space'],['Curled shot','Bends into the corner. Best from the edge of the box.',['SHOOT','left'],'C + Space'],['Chip','Over a keeper who has come out.',['SHOOT','up'],''],['Low drive','Fast, along the ground.',['SHOOT','down'],''],['Outside of the boot','Bends the other way.',['SHOOT','right'],''],['Volley','Hold SHOOT while a high ball is on its way to you.',['SHOOT','hold'],'Space'],['Alone with the keeper','He comes out to block you and dives at your feet. Shoot early into a corner, chip him, or go around him late.',null,''],['Too much power','A full bar often flies over. Around half is plenty near goal.',null,'']]],
  ['DRIBBLING',[['Knock-on','Push the ball past your man and run after it.',['DASH','up'],''],['Side-step (keyboard)','A quick step past the defender on the C key.',null,'C'],['Heel turn','Cut sharply away from the defender.',['DASH','left'],''],['Rainbow flick','Lift the ball over the defender.',['DASH','right'],''],['Send runners','Two team-mates sprint forward.',['DASH','down'],''],['Shielding','Let go of the joystick near a defender and your player protects the ball.',null,'']]],
  ['DEFENDING',[['Switch player','To the best-placed defender. Your player can also switch by himself; see Settings.',['SWITCH','tap'],'Q'],['Pick who to switch to','Hold and drag towards a team-mate, then let go. Drag back to cancel.',['SWITCH','up'],''],['Tackle','Hold it and your player closes down and tackles.',['TACKLE','hold'],'E','Run at the attacker and press it when you are close.'],['Slide tackle','Long reach, but from behind it is a foul, maybe a card.',['SLIDE','tap'],'Space'],['Jockey','Swipe left and hold: face the attacker and stay in front.',['TACKLE','left'],'F','Hold it: face the attacker and stay in front.'],['Second defender','A team-mate joins the press.',['2ND DEF','tap'],''],['Keeper off his line','He rushes out to close the angle.',['2ND DEF','up'],'']]],
  ['SET PIECES',[['Free kick near goal','Swipe from the ball to the goal. Where you let go is where it goes.',['BALL','up'],'Mouse drag'],['Curl it','Draw a curved swipe to bend it around the wall.',['BALL','curve'],'Mouse drag'],['Power','A fast swipe hits it harder. A slower one is more accurate.',['BALL','up'],''],['Penalty','Same swipe. Go for a corner, not the middle.',['BALL','up'],'Mouse drag'],['Saving a penalty','Swipe left or right to dive. Swipe down to stay in the middle.',['','lr'],'← ↓ →'],['Corner, throw-in, long free kick','Aim with the joystick, then PASS. Swipe PASS up to cross it.',['PASS','tap'],'E / F'],['Prefer buttons?','Settings: Free kicks & penalties.',null,'']]],

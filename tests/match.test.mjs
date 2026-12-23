@@ -414,6 +414,17 @@ test('HOW TO PLAY: amit leír, azt a valódi gombok tényleg azt csinálják; a 
   console.log('Tutorial:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.ok(r.seen >= 16 && r.cards >= 40); assert.equal(r.end, 'trend'); assert.equal(r.steps.length, 13); assert.equal(r.saved, '1'); assert.equal(r.panel, 'none'); assert.ok(r.help > 3); assert.deepEqual(pageErrors, []);
 });
 
+test('egy az egyben: a kapus kijön, a labdára vetődik, de védő mellett a vonalon marad', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = { out: 0, cover: 0, dives: 0, goals: 0, n: 60 }, iv = inputVec;
+    for (const cover of [0, 1]) for (let k = 0; k < out.n; k++) { if (k % 20 === 0) start(); cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; const s = teams[0][9], K = teams[1][0], C = teams[1][3]; const away = () => { for (const q of players) if (q !== s && q !== K) q.pos.set(-40, 0, q.i * 4 - 20); if (cover) C.pos.set((s.pos.x + HW) / 2, 0, s.pos.z / 2); }; s.pos.set(HW - 27, 0, (k % 7 - 3) * 2); s.vel.set(6, 0, 0); s.stun = 0; K.pos.set(HW - 1.2, 0, 0); K.dvA = K.diveT = K.smT = K.stun = 0; ball.shot = ball.pen = false; ball.owner = null; ball.pos.set(s.pos.x + 0.5, R, s.pos.z); give(s); setUser(s); const a = score[0]; let m = 0, dv = 0;
+      for (let i = 0; i < 400 && state === 'play' && ball.owner !== K; i++) { const l = Math.hypot(HW - s.pos.x, s.pos.z); if (cover && l < 12) break; inputVec = () => ({ x: (HW - s.pos.x) / l, z: -s.pos.z / l }); away(); update(1 / 60); m = Math.max(m, HW - K.pos.x); if (K.dvA > 0) dv = 1; }
+      if (cover) out.cover += m / out.n; else { out.out += m / out.n; out.dives += dv; if (score[0] > a) out.goals++; } }
+    inputVec = iv; state = 'menu'; return out;
+  });
+  console.log('Egy az egyben:', JSON.stringify(r)); assert.ok(r.out > 4 && r.cover < 2.5); assert.ok(r.dives > 50, 'nem vetődik a lábra'); assert.ok(r.goals < 33, 'simán be lehet szaladni');
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
