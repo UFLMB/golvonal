@@ -31,14 +31,14 @@ def hand(kind):
                m=[MC['m'],(-.0085,.0245,-.0390),(-.0085,-.0010,-.0560),(-.0085,-.0190,-.0460)],
                r=[MC['r'],(.0100,.0165,-.0400),(.0085,-.0080,-.0540),(.0070,-.0240,-.0430)],
                p=[MC['p'],(.0270,.0020,-.0345),(.0245,-.0190,-.0460),(.0220,-.0320,-.0350)])
-        T=[(-.017,-.076,-.012),(-.0440,-.050,-.0230),(-.0545,-.0165,-.0320),(-.0512,.0165,-.0410)];tn=(-1,.0,.12)
+        T=[(-.017,-.076,-.012),(-.0440,-.049,-.0230),(-.0555,-.0135,-.0325),(-.0518,.0225,-.0425)];tn=(-1,.0,.12)
     else:
         J=dict(i=[MC['i'],(-.0365,.042,-.003),(-.040,.066,-.0085),(-.041,.0865,-.016)],
                m=[MC['m'],(-.0115,.0525,-.0015),(-.0125,.081,-.0075),(-.0125,.1035,-.0155)],
                r=[MC['r'],(.0155,.045,-.0045),(.0185,.071,-.0115),(.0195,.092,-.020)],
                p=[MC['p'],(.0385,.0245,-.0075),(.0435,.043,-.014),(.0465,.0595,-.0215)])
-        T=[(-.017,-.076,-.010),(-.0475,-.046,-.018),(-.0645,-.020,-.0205),(-.0755,.003,-.0215)];tn=(-.45,.1,.9)
-    TR=(.0132,.0120,.0108,.0086);N=[nail(T,tn,.0089)]
+        T=[(-.017,-.076,-.010),(-.0455,-.046,-.018),(-.0590,-.0165,-.0215),(-.0660,.0125,-.0250)];tn=(-.45,.1,.9)
+    TR=(.0126,.0110,.0098,.0072);N=[nail(T,tn,.0078)]
     if kind=='open': N+=[nail(J[k],(0,.25,1),R[k][3]*1.04) for k in 'imrp']
     W=A((0,-.092,-.003))
     def f(P):
@@ -60,11 +60,9 @@ def hand(kind):
             q=finger(P,J[k],R[k]);kn=ell(P,A(MC[k])+A((0,.001,.0012)),(R[k][0]*1.0,.0115,R[k][0]*.97))
             q=smin(q,kn,.004);j1=ell(P,A(J[k][1])+A((0,.0005,.0012)),(R[k][1]*1.03,R[k][1]*1.05,R[k][1]*1.02));q=smin(q,j1,.004);F=q if F is None else smin(F,q,.0016)
         d=smin(d,F,.0095)
-        th=finger(P,T,TR);th=smin(th,ell(P,A(T[1])+A((-.001,0,.001)),(.0122,.0125,.0122)),.004);d=smin(d,th,.0075)
+        th=finger(P,T,TR);th=smin(th,ell(P,A(T[1])+A((-.001,0,.001)),(.0112,.0118,.0112)),.004);d=smin(d,th,.0075)
         # hüvelykujj és mutató közti bőrredő
         d=smin(d,cone(P,(-.027,-.030,-.014),A(T[1])+A((.006,.012,0)),.0065,.0045),.014)
-        for n in N:
-            e=ell(P,n['c'],n['r'],n['ax']);d=np.minimum(smax(d,-(e-.0007),.0009),np.maximum(e,-.02))
         # ízületi ráncok
         for k in 'imrp':
             for j in (1,2):
@@ -93,13 +91,10 @@ def hand(kind):
     C*=(1-red[:,None]*A((.02,.14,.15)))
     ve=np.exp(-((vo[:,0]-(.013+.004*np.sin(vo[:,1]*70)))/.0022)**2)*((vo[:,1]<-.02)&(G[:,2]>.3))*.10;C*=1-ve[:,None]*A((1,.45,.1))
     C*=np.clip(ao,.42,1)[:,None]
-    for nn in N:
-        e2=ell(vo,nn['c'],A(nn['r'])*1.0,nn['ax']);m=np.clip(1.6-np.abs(e2)/.0009,0,1);tip=((vo-nn['c'])@nn['ax'][1])>nn['r'][1]*.62
-        col=np.where(tip[:,None],A((1.12,1.2,1.27)),A((1.08,1.0,1.02)));C=C*(1-m[:,None])+col*m[:,None]
     to=to[:,[0,1,2]];fn=np.cross(vo[to[:,1]]-vo[to[:,0]],vo[to[:,2]]-vo[to[:,0]]);
     if (fn*G[to[:,0]]).sum()<0: to=to[:,[0,2,1]]
     q=np.round((vo-lo)/(hi-lo)*65535).astype('<u2');nn8=np.round(G*127).astype('i1');c8=np.clip(np.round(C*200),0,255).astype('u1')
     print(kind,'csúcs',len(vo),'lap',len(to));raw=q.tobytes()+nn8.tobytes()+c8.tobytes()+to.astype('<u2').tobytes()
-    return [len(vo),len(to),*np.round(lo,4).tolist(),*np.round(hi,4).tolist()],base64.b64encode(raw).decode()
+    return [len(vo),len(to),*np.round(lo,4).tolist(),*np.round(hi,4).tolist()],base64.b64encode(raw).decode(),[[round(float(x),4) for x in (*n['c'],*n['ax'].ravel(),*n['r'])] for n in N]
 for k in ('grip','open'):
-    h,b=hand(k);open(f'js/hand-{k}.js','w').write(f"// PITCH11 – A játékvezető keze közelről ({'laptartás' if k=='grip' else 'nyitott tenyér'}): saját modell, tools/hand.py készíti\nconst HAND_{k.upper()}=[{','.join(map(str,h))},'{b}'];\n")
+    h,b,nl=hand(k);open(f'js/hand-{k}.js','w').write(f"// PITCH11 – A játékvezető keze közelről ({'laptartás' if k=='grip' else 'nyitott tenyér'}): saját modell, tools/hand.py készíti\nconst HAND_{k.upper()}=[{','.join(map(str,h))},'{b}',{str(nl).replace(' ','')}];\n")
