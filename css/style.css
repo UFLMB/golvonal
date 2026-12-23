@@ -137,3 +137,5 @@ kbd{display:inline-block;min-width:22px;padding:1px 7px;border:1px solid #ffffff
 #btns div{box-shadow:0 4px 14px #0006,inset 0 2px 6px #fff3;border:2px solid #ffffffa6}
 @media (pointer:fine){#com{left:50%;transform:translateX(-50%);border:0;border-radius:8px}}
 @media (pointer:coarse){#grain{display:none}#vig{background:radial-gradient(ellipse at center,#0000 70%,#0003 100%)}#com{font-size:13px}}
+
+#soh{position:fixed;top:58px;left:18px;z-index:3;display:none;font:700 13px system-ui;color:#fff;background:#0b0f16d9;border-radius:8px;overflow:hidden;box-shadow:0 4px 14px #0008;pointer-events:none}#soh div{display:flex;align-items:center;gap:5px;padding:4px 9px 4px 0;opacity:.75}#soh .on{opacity:1;background:#ffffff1c}#soh i{width:5px;height:18px;margin-right:4px}#soh b{width:36px}#soh u{width:15px;height:15px;border-radius:50%;border:1.5px solid #fff7;box-sizing:border-box;text-decoration:none;font-size:9px;line-height:12px;text-align:center}#soh .g{background:#2fc765;border-color:#2fc765}#soh .m{background:#e2453b;border-color:#e2453b}#soh em{font-style:normal;margin-left:6px;font-size:15px}.so #pl{display:none!important}

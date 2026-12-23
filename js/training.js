@@ -72,7 +72,7 @@ const DRILLS=[
   goal(t){t.ok++;trPop('GOAL!');this.lost(t)},lost(t){t.re=1.3},tick(t,dt){if(ball.owner&&ball.owner.team===1&&!t.re)t.re=1.2;if(t.re&&(t.re-=dt)<=0){t.re=0;const p=user&&!user.out&&user.role!=='GK'?user:teams[0][9];trGK(teams[1][0]);trBall(p,clamp(p.pos.x,HW-34,HW-20),clamp(p.pos.z,-20,20))}}}];
 function trPop(t,bad){banner(t,0.9,bad?'#ff8a6a':'#ffffff')}
 function trStart(id){const d=[...DRILLS,TUT].find(q=>q.id===id);if(!d)return;tutOff();initAudio();if(AC&&AC.resume)AC.resume();groundSet(true);$('menu').style.display='none';$('trE').style.display='none';$('end').style.display='none';document.body.classList.add('train');$('tb').style.display='flex';D=DIFFS[+$('sd').value];ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};
- let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;setAuto(false);if(!players.length||TR===null)buildTeams(h,a);cine=null;cineQ.length=0;aft=null;rec=[];score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;
+ soReset();let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;setAuto(false);if(!players.length||TR===null)buildTeams(h,a);cine=null;cineQ.length=0;aft=null;rec=[];score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;
  conesPut([]);mark();TC.man.forEach((m,i)=>m.position.set(-22-i*1.3,0,-HH-4.6));TR={d,score:0,ok:0,k:0,T:0,ph:'go',w:0,at:0,re:0};bm.visible=true;bm.scale.setScalar(1);applyQ($('sq').value);
  if(d.next)trNext();else d.setup(TR);camT.x=clamp(ball.pos.x,-HW+20,HW-20);camT.z=ball.pos.z*0.35;hud.t='';trHud();if(!d.tut)banner(d.n.toUpperCase(),1.4);if(touch)goFull()}
 function trNext(){const t=TR;if(t.k>=t.d.N){trEnd();return}t.k++;t.ph='go';t.at=0;t.w=0;t.shot=false;t.d.next(t)}

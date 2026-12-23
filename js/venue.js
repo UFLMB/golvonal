@@ -4,11 +4,11 @@ for(const x of[-9,9]){const dg=new THREE.Mesh(new THREE.BoxGeometry(6,1.75,0.12)
 const sbC=document.createElement('canvas');sbC.width=512;sbC.height=224;const sbX=sbC.getContext('2d'),sbT=new THREE.CanvasTexture(sbC);let sbS='';
 for(const sx of[-1,1]){const X=sx*(HW+4),Z=-(HH+30),m=new THREE.Mesh(new THREE.PlaneGeometry(18,7.9),new THREE.MeshBasicMaterial({map:sbT}));m.position.set(X,31,Z);m.rotation.y=Math.atan2(-X,-Z);scene.add(m);
  const fr=new THREE.Mesh(new THREE.BoxGeometry(19,8.8,0.6),wallM);fr.position.copy(m.position);fr.rotation.y=m.rotation.y;fr.translateZ(-0.35);scene.add(fr)}
-function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${score[1]} ${kits[1].s}|${minute()}'`;if(t===sbS)return;sbS=t;const g=sbX;
+function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${score[1]} ${kits[1].s}|${SO.on||SO.w>=0?'PENS '+soTxt():minute()+"'"}`;if(t===sbS)return;sbS=t;const g=sbX;
  g.fillStyle='#05070c';g.fillRect(0,0,512,224);g.fillStyle='#3ad16b';g.font='bold 26px system-ui';g.textAlign='center';g.fillText('SDG STADIUM',256,40);
  g.fillStyle=hex(kits[0].c);g.fillRect(24,70,150,90);g.fillStyle=hex(kits[1].c);g.fillRect(338,70,150,90);
  g.font='bold 44px system-ui';g.fillStyle=hex(kits[0].num);g.fillText(kits[0].s,99,130);g.fillStyle=hex(kits[1].num);g.fillText(kits[1].s,413,130);
- g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(minute()+"'",256,200);sbT.needsUpdate=true}
+ g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(t.split('|')[1],256,200);sbT.needsUpdate=true}
 const exc=[0,0,0];let flashRate=1.5,sbTimer=0;const flashes=[...Array(24)].map(()=>{const f=glow(0,-60,0,1);f.userData.t=0;return f});
 function stadiumTick(dt,t){fxTick(dt);confTick(dt,t);for(const f of flags){f.g.rotation.y=f.ry+Math.sin(t*1.4+f.ph)*0.5;f.fl.rotation.y=Math.sin(t*5+f.ph)*0.35}
  if(state==='play'&&Math.abs(ball.pos.x)>HW-25&&Math.random()<dt*3){const sd=Math.sign(ball.pos.x),c=photoPts.filter(p=>p[3]===sd);if(c.length)spawnFlash(pick(c))}

@@ -2,7 +2,7 @@
 // Menü-hátterek: élő 3D jelenetek fülenként
 let scn='home',scT=0,scP=[];
 const bestOf=t=>act(teams[t]).filter(p=>p.role!=='GK').sort((a,b)=>b.st.ovr-a.st.ovr)[0];
-function sceneSet(n){scn=n;scT=0;scP=[];for(const p of players){p.g.visible=false;p.pose=null;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.rotation.set(0,0,0);p.b.position.set(0,0,0)}bm.visible=true;bm.scale.setScalar(1);ball.owner=null;ball.vel.set(0,0,0);ball.w.set(0,0,0);
+function sceneSet(n){if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];for(const p of players){p.g.visible=false;p.pose=null;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.rotation.set(0,0,0);p.b.position.set(0,0,0)}bm.visible=true;bm.scale.setScalar(1);ball.owner=null;ball.vel.set(0,0,0);ball.w.set(0,0,0);
  const show=(p,x,z,ry)=>{p.g.visible=true;p.pos.set(x,0,z);p.g.rotation.y=ry;p.dir.set(Math.sin(ry),0,Math.cos(ry));scP.push(p);return p};
  if(n==='home'){show(bestOf(0),0,8,0);ball.pos.set(0.35,0.6,8.45)}
  else if(n==='play'){const L=[act(teams[0]),act(teams[1])];L.forEach((tm,t)=>tm.forEach((p,i)=>show(p,t?0.9:-0.9,-(HH+11)-i*1.3,0)));ball.pos.set(0,-5,0)}

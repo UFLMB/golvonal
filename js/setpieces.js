@@ -18,6 +18,7 @@ function gkBuild(p){const ad=AD[p.team];let b=null,bs=0;for(const m of act(teams
 function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
  const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK'),gx=ad*HW;let tk;
  if(type==='gk')tk=teams[t][0];
+ else if(SO.on&&SO.tk)tk=SO.tk;
  else if(type==='pen'||(type==='fk'&&hyp(gx-x,z)<30))tk=[...A].sort((a,b)=>b.st.sho-a.st.sho)[0];
  else if(type==='corner'||type==='fk')tk=[...A].sort((a,b)=>b.st.pas-a.st.pas)[0];
  else tk=[...A].sort((a,b)=>hyp(a.pos.x-x,a.pos.z-z)-hyp(b.pos.x-x,b.pos.z-z))[0];
@@ -31,7 +32,7 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
   for(const p of players)if(!p.out&&p!==tk&&p!==gk&&p.pos.x*ad>HW-19)p.pos.x=ad*(HW-rnd(19.5,24))}
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
  if(t===0)setUser(tk);
- const L={kick:'KICK-OFF',thr:'THROW-IN',corner:'CORNER',gk:'GOAL KICK',fk:'FREE KICK',pen:'PENALTY'};banner(L[type],1.1)}
+ const L={kick:'KICK-OFF',thr:'THROW-IN',corner:'CORNER',gk:'GOAL KICK',fk:'FREE KICK',pen:'PENALTY'};if(!SO.on)banner(L[type],1.1)}
 function kickoff(t){resetExtras();kidsClear();bm.visible=true;bm.scale.setScalar(1);for(const p of players)p.g.visible=!p.out;for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.set(0,0,0);p.pose=null;p.arms[0].rotation.set(0,0,-0.15);p.arms[1].rotation.set(0,0,0.15)}setPiece(t,0,0,'kick')}
 function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  if(setType==='pen')shoot(tk,rnd(0.5,0.85),false);

@@ -1,7 +1,7 @@
 // PITCH11 – A meccs menete: kijelző, térkép, szabályok, fő ciklus, kamera
 // Kisterkép
 const rdC=$('rad'),rdG=rdC.getContext('2d');let rdF=0;
-function radar(){const on=state==='play'||state==='set';if(rdC.hidden===on)rdC.hidden=!on;if(!on||++rdF%4)return;const g=rdG,X=x=>132+x*2.4,Y=z=>86+z*2.4;g.clearRect(0,0,264,172);g.fillStyle='#07130ca6';g.fillRect(0,0,264,172);g.strokeStyle='#fff6';g.lineWidth=2;g.strokeRect(X(-HW),Y(-HH),W*2.4,H*2.4);g.beginPath();g.moveTo(132,Y(-HH));g.lineTo(132,Y(HH));g.stroke();g.beginPath();g.arc(132,86,22,0,7);g.stroke();for(const q of[-1,1])g.strokeRect(q<0?X(-HW):X(HW-16.5),Y(-20.16),16.5*2.4,40.32*2.4);
+function radar(){const on=(state==='play'||state==='set')&&!SO.on;if(rdC.hidden===on)rdC.hidden=!on;if(!on||++rdF%4)return;const g=rdG,X=x=>132+x*2.4,Y=z=>86+z*2.4;g.clearRect(0,0,264,172);g.fillStyle='#07130ca6';g.fillRect(0,0,264,172);g.strokeStyle='#fff6';g.lineWidth=2;g.strokeRect(X(-HW),Y(-HH),W*2.4,H*2.4);g.beginPath();g.moveTo(132,Y(-HH));g.lineTo(132,Y(HH));g.stroke();g.beginPath();g.arc(132,86,22,0,7);g.stroke();for(const q of[-1,1])g.strokeRect(q<0?X(-HW):X(HW-16.5),Y(-20.16),16.5*2.4,40.32*2.4);
  for(const p of players){if(p.out)continue;g.beginPath();g.arc(X(p.pos.x),Y(p.pos.z),p===user?8:5.5,0,7);g.fillStyle=p===user?'#4dff88':p===markG.p?'#c04dff':p===markP.p?'#ff9d1f':p.team?'#ff5a4d':'#fff';g.fill();if(p===user){g.lineWidth=2;g.strokeStyle='#04120a';g.stroke()}}g.beginPath();g.arc(X(ball.pos.x),Y(ball.pos.z),4.5,0,7);g.fillStyle='#ffe14a';g.fill()}
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;if(!og)scorer.goals=(scorer.goals||0)+1;
  scorers.push(`${og?ball.last.name+' (OG)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GOOOAL!',2);
@@ -26,23 +26,24 @@ function applyFrame(buf,fi){let t=0;const i0=Math.max(0,Math.min(buf.length-1,Ma
  players.forEach((p,i)=>{const o=i*FS;if(o+24>=A.length)return;p.b.position.x=L(o+24);p.arms[0].rotation.y=L(o+18);p.arms[1].rotation.y=L(o+19);p.legs[0].rotation.y=L(o+20);p.legs[1].rotation.y=L(o+21);p.b.position.z=L(o+22);if(p.head)p.head.rotation.y=L(o+23);p.legs[0].rotation.z=L(o+16);p.legs[1].rotation.z=L(o+17);p.pos.x=L(o);p.pos.z=L(o+1);p.g.rotation.y=lerpA(A[o+2],B[o+2],t);p.legs[0].rotation.x=L(o+3);p.legs[1].rotation.x=L(o+7);p.knees[0].rotation.x=L(o+8);p.knees[1].rotation.x=L(o+9);p.arms[0].rotation.x=L(o+10);p.arms[1].rotation.x=L(o+11);p.elbows[0].rotation.x=L(o+12);p.elbows[1].rotation.x=L(o+13);p.arms[0].rotation.z=L(o+14);p.arms[1].rotation.z=L(o+15);p.b.rotation.x=L(o+4);p.b.rotation.z=L(o+5);p.b.position.y=L(o+6)});
  ball.pos.set(L(n*FS),L(n*FS+1),L(n*FS+2));refPlay(A,B,t,n*FS+3)}
 function endReplay(){$('rpl').style.display='none';state='set';cineKick(nextKick,()=>kickoff(nextKick))}
-function finish(){crowd(0.05);state='end';const[a,b]=score;$('endt').textContent=a>b?'VICTORY!':a<b?'DEFEAT':'DRAW';
- const pt=poss[0]+poss[1]||1;const mm=motmPick();$('ends').innerHTML=`${kits[0].n} ${a} – ${b} ${kits[1].n}<br>Player of the Match: #${mm.num} ${mm.name} (${kits[mm.team].s})<br>Possession: ${Math.round(poss[0]/pt*100)}% – ${Math.round(poss[1]/pt*100)}% · Shots: ${shots[0]} – ${shots[1]}<br>${scorers.join('<br>')}`;$('end').style.display='flex'}
+function finish(){crowd(0.05);state='end';const[a,b]=score,w=wnr();$('endt').textContent=w===0?'VICTORY!':w===1?'DEFEAT':'DRAW';
+ const pt=poss[0]+poss[1]||1;const mm=motmPick();$('ends').innerHTML=`${kits[0].n} ${a} – ${b} ${kits[1].n}${SO.w>=0?` (${soTxt()} on penalties)`:half>2?' (after extra time)':''}<br>Player of the Match: #${mm.num} ${mm.name} (${kits[mm.team].s})<br>Possession: ${Math.round(poss[0]/pt*100)}% – ${Math.round(poss[1]/pt*100)}% · Shots: ${shots[0]} – ${shots[1]}<br>${scorers.join('<br>')}`;$('end').style.display='flex'}
 // fő ciklus
-function update(dt){recDt=dt;if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]=0;return}if(state==='set'&&!cine&&cineQ.length){cineQ.shift()();return}if(state==='cine'){if(cine)cineTick(dt);for(const k in edge)edge[k]=0;return}if(state==='play'||state==='set'||state==='after')updOfficials(dt);if(state==='play'||state==='set')tacTick(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
+function update(dt){recDt=dt;if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]=0;return}if(state==='set'&&!cine&&cineQ.length){cineQ.shift()();return}if(state==='cine'){if(cine)cineTick(dt);for(const k in edge)edge[k]=0;return}if((state==='play'||state==='set'||state==='after')&&!SO.on)updOfficials(dt);else if(SO.on&&state==='set')soRefs(dt);if((state==='play'||state==='set')&&!SO.on)tacTick(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
  if(TR&&(state==='play'||state==='set')){trTick(dt);if(state!=='play'&&state!=='set'){for(const k in edge)edge[k]=0;return}}
- if(state==='play'){if(!TR)clock+=dt*90/MATCH;
+ if(state==='play'&&SO.on)soPlay(dt);
+ else if(state==='play'){if(!TR)clock+=dt*90/MATCH;
   if(!TR&&half===1&&timeUp()){half=2;clock=45;TAC.stop=0;TAC.add=null;TAC.adv=null;boardT=0;board4.visible=false;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('HALF-TIME',2);whistle(2);say('Half-time whistle.');cineWhistle(false,()=>cineRoom(()=>cineKick(1,()=>kickoff(1))))}
-  else if(!TR&&half===2&&timeUp()){boardT=0;board4.visible=false;hud();cineWhistle(true,()=>cineOutro(finish))}
+  else if(!TR&&half>1&&timeUp()){boardT=0;board4.visible=false;hud();const tie=score[0]===score[1];if(half===3)etBreak(4);else if(tie&&half===2&&drawMode==='et')etBreak(3);else if(tie&&drawMode!=='end')soStart();else cineWhistle(true,()=>cineOutro(finish))}
   else{pickChasers();handleUser(dt,false);
    if(state==='play'){for(const p of players)if(!p.out&&p!==user)ai(p,dt);for(const p of players)if(!p.out){move(p,dt);tire(p,dt)}}
    if(state==='play'){for(const p of players)if(p!==user&&p!==ball.owner)restless(p,dt);separate();updBall(dt)}
    if(state==='play')checkOut();
    if(ball.owner)poss[ball.owner.team]+=dt;record();hud();crowd(0.07+0.22*Math.pow(Math.abs(ball.pos.x)/HW,3)+(ball.shot?0.15:0))}}
  else if(state==='set'){const tk=setTaker;if(tk&&ball.owner===tk&&hyp(tk.pos.x-setBall.x,tk.pos.z-setBall.z)>2){tk.dir.set(setDir0.x,0,setDir0.z);tk.pos.set(setBall.x-setDir0.x*0.7,0,setBall.z-setDir0.z*0.7);tk.vel.set(0,0,0)} // lecserélt rúgó helyére beálló is a labdához megy
-  if(minute()>=60&&aiSubStage===0){aiSubs(2);aiSubStage=1}else if(minute()>=75&&aiSubStage===1){aiSubs(2);aiSubStage=2}
+  if(SO.on);else if(minute()>=60&&aiSubStage===0){aiSubs(2);aiSubStage=1}else if(minute()>=75&&aiSubStage===1){aiSubs(2);aiSubStage=2}
   if(tk===user){handleUser(dt,true);swTick(dt)}else{tk.hold+=dt;if(tk.hold>(penDef()?2.8:1.3)&&!(TR&&TR.d.tut&&penSel===null))aiSet(tk)}
-  for(const p of players)if(!p.out){if(p!==tk&&!(ball.pen&&p.role==='GK')){p.want.set(0,0,0);if(!TR||!TR.d.tut)shuffle(p,dt)}if(p.role==='GK'&&ball.pen&&!ball.owner)gkAI(p);move(p,dt)}
+  for(const p of players)if(!p.out){if(p!==tk&&!(ball.pen&&p.role==='GK')){p.want.set(0,0,0);if(SO.on)soIdle(p,dt);else if(!TR||!TR.d.tut)shuffle(p,dt)}if(p.role==='GK'&&ball.pen&&!ball.owner)gkAI(p);move(p,dt)}
   if(state==='set'){if(!ball.owner){state='play';updBall(dt)}else if(setType==='thr'&&setTaker)ball.pos.set(setTaker.pos.x-setTaker.dir.x*0.08,(setTaker.h||1.8)+0.22,setTaker.pos.z-setTaker.dir.z*0.08);else ball.pos.set(setBall.x,R,setBall.z)}
   record();hud()}
  else if(state==='pause'){pauseT-=dt;if(pauseT<=0)kickoff(nextKick)}
@@ -58,17 +59,17 @@ function update(dt){recDt=dt;if(state==='menu'){sceneTick(dt);for(const k in edg
  tapQ.length=0;if(press2T>0&&(press2T-=dt)<=0)press2=null;if(rushT>0)rushT-=dt;for(const k in edge)edge[k]=0}
 
 const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
-function updCam(dt){penTick();const live=state==='play'||state==='set';markU.set(live&&!(state==='set'&&setCam==='behind')?user:null,Math.sin(performance.now()/220)*0.07);{const o=ball.owner;markO.set(live&&o&&o.team===1&&state==='play'?o:null,0,!!(user&&o&&Math.abs(o.pos.x-user.pos.x)<5&&Math.abs(o.pos.z-user.pos.z)<3));if(live&&user&&o===user){if(!(++mateF%5))mateP=pickMate(user,'g')}else mateP=null;markT.set(live&&state==='play'?mateP:null);helperMarks(live)}
+function updCam(dt){penTick();const live=state==='play'||state==='set';markU.set(live&&!SO.on&&!(state==='set'&&setCam==='behind')?user:null,Math.sin(performance.now()/220)*0.07);{const o=ball.owner;markO.set(live&&o&&o.team===1&&state==='play'?o:null,0,!!(user&&o&&Math.abs(o.pos.x-user.pos.x)<5&&Math.abs(o.pos.z-user.pos.z)<3));if(live&&user&&o===user){if(!(++mateF%5))mateP=pickMate(user,'g')}else mateP=null;markT.set(live&&state==='play'?mateP:null);helperMarks(live)}
  if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
  {const hv=state==='menu'||state==='edit'?'hidden':'';if($('hud').style.visibility!==hv){$('hud').style.visibility=hv;$('pl').style.visibility=hv;$('tb').style.visibility=hv}}
- if(updCam.l!==live){updCam.l=live;document.body.classList.toggle('noctl',!live)} // menüben és átvezetőben nincsenek játékgombok
+ {const ct=live&&!(SO.on&&(SO.t===1||state==='play'));if(updCam.l!==ct){updCam.l=ct;document.body.classList.toggle('noctl',!ct)}} // menüben és átvezetőben nincsenek játékgombok
  if(state==='menu'){sceneCam();return}
  if(state==='cine')return;
  if(state==='rview'){rvCam(dt);return}
  if(state==='edit'){const p=edP();if(p){p.g.rotation.y+=dt*0.5;cam.position.set(-0.6,1.45,2.5);cam.lookAt(-0.6,1.2,0)}return}
  if(state==='replay'){const b=ball.pos;if(rpAng==='goal')camP.set(goalSide*(HW+3.5),2.9,b.z*0.4+8.5);else if(rpAng==='side')camP.set(b.x-goalSide*4,2.5,b.z+13);else if(rpAng==='net')camP.set(goalSide*(HW+3.1),1.5,-1.6*(Math.sign(b.z)||1));else if(rpAng==='wide')camP.set(goalSide*(HW-13),5.5,b.z*0.3+19);else if(rpAng==='high')camP.set(b.x-goalSide*10,7.5,b.z+7);else camP.set(b.x-goalSide*7,3,b.z+5);if(rpCut){cam.position.copy(camP);rpCut=false}else cam.position.lerp(camP,Math.min(1,dt*3));{const k=clamp((rpI-rpG+70)/60,0,1)*0.35;cam.lookAt(ball.pos.x+(goalSide*HW-ball.pos.x)*k,1,ball.pos.z*(1-k))}return}
  if(swCam(dt))return;
- if(setCam==='behind'&&setTaker&&(state==='set'||(state==='play'&&setType==='pen'&&ball.pen&&ball.shot&&!ball.owner&&ball.sT<1.2))){const tk=setTaker;camP.set(tk.pos.x-tk.dir.x*5.5,2.6,tk.pos.z-tk.dir.z*5.5);cam.position.lerp(camP,Math.min(1,dt*4));camLook.lerp(V3(setBall.x+tk.dir.x*18,0.5,setBall.z+tk.dir.z*18),Math.min(1,dt*4));cam.lookAt(camLook);ring.visible=true;ring.position.set(tk.pos.x,0.045,tk.pos.z);ring.rotation.y=Math.atan2(-tk.dir.z,tk.dir.x);return}
+ if(setCam==='behind'&&setTaker&&(state==='set'||(state==='play'&&setType==='pen'&&(SO.on||(ball.pen&&ball.shot&&!ball.owner&&ball.sT<1.2))))){const tk=setTaker;camP.set(tk.pos.x-tk.dir.x*5.5,2.6,tk.pos.z-tk.dir.z*5.5);cam.position.lerp(camP,Math.min(1,dt*4));camLook.lerp(V3(setBall.x+tk.dir.x*18,0.5,setBall.z+tk.dir.z*18),Math.min(1,dt*4));cam.lookAt(camLook);ring.visible=true;ring.position.set(tk.pos.x,0.045,tk.pos.z);ring.rotation.y=Math.atan2(-tk.dir.z,tk.dir.x);return}
  const f=Math.min(1,dt*3);camT.x+=(clamp(ball.pos.x,-HW+20,HW-20)-camT.x)*f;camT.z+=(ball.pos.z*0.35-camT.z)*Math.min(1,dt*2);
  const Z=TR?ZOOM[zoomI].map(v=>v*0.76):ZOOM[zoomI];cam.position.set(camT.x,Z[0],camT.z+Z[1]);cam.lookAt(camT.x,0,camT.z-Z[2]);
 }

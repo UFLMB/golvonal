@@ -6,7 +6,7 @@ const keys={},btn={},edge={},joy={x:0,y:0};
 const act=a=>a.filter(p=>!p.out);
 const spd=(p,s)=>(s?5.55+p.st.pac*0.045:4.8+p.st.pac*0.025)*(0.8+0.002*p.sta);
 const tackleWin=(t,o)=>{const dx=t.pos.x-o.pos.x,dz=t.pos.z-o.pos.z,l=hyp(dx,dz)||1,behind=(o.dir.x*dx+o.dir.z*dz)/l<-0.3;return clamp(0.5+(t.st.def-(o.st.dri??(o.st.pac+o.st.pas)/2))*0.012+Math.max(0,(hyp(o.vel.x,o.vel.z)-5)*0.04)-(behind&&!t.jock?0.2:0),0.1,0.9)};
-const minute=()=>Math.min(half===1?45:90,Math.floor(clock));
+const minute=()=>Math.min(HL[half],Math.floor(clock));
 function banner(t,s,col){const e=$('ban');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>e.style.opacity=0,(s||1.4)*1000)}
 function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;lastSay=now;const e=$('com');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,3200)}
 function setUser(p){user=p}

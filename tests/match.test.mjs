@@ -587,7 +587,7 @@ test('felvezetés és levezetés: 45-45 mp, minden él, átugorható', { timeout
         if (cine !== c) { lens.push(+(t - ct).toFixed(1)); ct = t; c = cine; } } lifeOff(); out.t[name] = [+t.toFixed(1), lens, state]; };
     for (let i = 0; i < 3; i++) play('eleje' + i, () => start());
     out.clean = [SHB.every(b => !b.m.visible), !coin.visible, !cup.visible, bm.visible, kids.length === 0, players.every(p => !p.eye), crowdFar.count];
-    for (const [n, a, b] of [['győzelem', 2, 1], ['vereség', 0, 3], ['döntetlen', 1, 1]]) play(n, () => { start(); endCine(); cine = null; cineQ.length = 0; showOff(); state = 'play'; score[0] = a; score[1] = b; half = 2; aiSubStage = 2; clock = 90; TAC.add = 0; ball.lastTouch = 0; ball.owner = null; ball.pos.set(0, R, 0); update(1 / 60); });
+    for (const [n, a, b] of [['győzelem', 2, 1], ['vereség', 0, 3], ['döntetlen', 1, 1]]) play(n, () => { start(); endCine(); cine = null; cineQ.length = 0; showOff(); state = 'play'; drawMode = 'end'; score[0] = a; score[1] = b; half = 2; aiSubStage = 2; clock = 90; TAC.add = 0; ball.lastTouch = 0; ball.owner = null; ball.pos.set(0, R, 0); update(1 / 60); });
     out.clean2 = [SHB.every(b => !b.m.visible), !cup.visible, bm.visible];
     start(); let n = 0; const c0 = crowdFar.count; while (state === 'cine' && n < 9) { for (let i = 0; i < 30; i++) update(1 / 30); endCine(); n++; } out.skip = [n, state, SHB.every(b => !b.m.visible), bm.visible, crowdFar.count >= c0, players.every(p => p.g.visible || p.out)]; setUser = su; state = 'menu'; return out;
   });
@@ -660,4 +660,19 @@ test('meccsmenet: hosszabbítás, bedobások, előnyszabály, pontos passzok, á
   for (const [c, L, a] of r.end) { assert.ok(a >= (L === 90 ? 1 : 0) && a <= 7); assert.ok(c >= L + a - 0.05 && c <= L + a + 1.3, `${L}+${a}: ${c}`); }
   assert.match(r.hud, /^90\+\d+:\d\d$/); assert.ok(r.thr / 6 >= 2, `bedobás ${r.thr}`); assert.ok(r.gk / 6 <= 7.5, `kirúgás ${r.gk}`); assert.ok(r.ok / r.pass > 0.7, `passz ${r.ok / r.pass}`);
   assert.ok(r.m[0] > 0.6 && r.m[1] < -0.3); assert.deepEqual(r.adv, [true, true, 1, null]);
+});
+
+test('döntetlen után: hosszabbítás és tizenegyespárbaj végigmegy, helyes győztest hirdet', { timeout: 200000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { g: [], rule: [] }, su = setUser, mr = Math.random, dm = drawMode; let s = 99; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    // szabályok: korai befejezés, hirtelen halál
+    start(); cine = null; cineQ.length = 0; showOff(); for (const [a, b, w] of [['111', '000', 0], ['11', '00', -1], ['1110', '1000', 0], ['1101', '1001', -1], ['1111', '100', 0], ['11111', '11110', 0], ['11111', '11111', -1], ['111111', '11111', -1], ['111110', '111111', 1], ['0001', '1111', 1]]) { SO.h = [a, b].map(q => [...q].map(Number)); o.rule.push([a, b, soDone(), w]); }
+    for (const m of ['pen', 'pen', 'pen', 'pen', 'et', 'end']) { drawMode = m; setUser = m === 'pen' ? su : () => { user = null; }; start(); setAuto(true); cine = null; cineQ.length = 0; showOff(); state = 'play'; half = 2; clock = 89.9; aiSubStage = 2; TAC.add = 0; score = [2, 2]; const sh = [...shots]; let f = 0, maxC = 0, near = 0, live = 0, same = true, sb = null;
+      while (state !== 'end' && f++ < 40000) { const on = SO.on; update(1 / 30); maxC = Math.max(maxC, clock); if (SO.on && !on) sb = [...shots]; if (SO.on && state === 'set') { same &&= setBall.x === HW - 11; near = Math.max(near, players.filter(p => !p.out && p !== SO.tk && p.role !== 'GK' && p.pos.x > 5).length); live = Math.max(live, players.filter(p => p.poseT > 0).length); } }
+      const h = SO.h.map(q => q.reduce((a, b) => a + b, 0)); o.g.push({ m, state, w: SO.w, h, n: SO.h.map(q => q.length), maxC: Math.round(maxC), near, live, same, ad: [...AD], txt: $('endt').textContent, line: $('ends').innerHTML.split('<br>')[0], sc: [...score], shots: !sb || sb.every((v, i) => v === shots[i]) }); }
+    setUser = su; Math.random = mr; drawMode = dm; setAuto(false); start(); o.clean = [SO.on, SO.w, $('soh').style.display]; cine = null; cineQ.length = 0; showOff(); state = 'menu'; $('end').style.display = 'none'; return o; });
+  console.log('Tizenegyespárbaj:', JSON.stringify(r)); for (const [a, b, g, w] of r.rule) assert.equal(g, w, `${a}/${b}`);
+  for (const q of r.g) { assert.equal(q.state, 'end'); assert.deepEqual(q.ad, [1, -1]); if (q.m === 'end') { assert.equal(q.w, -1); assert.equal(q.txt, 'DRAW'); continue; } if (q.sc[0] !== q.sc[1]) continue;
+    assert.ok(q.w >= 0 && q.h[q.w] > q.h[1 - q.w]); assert.ok(q.same && q.near === 0 && q.live >= 6 && q.shots, JSON.stringify(q)); assert.equal(q.txt, q.w ? 'DEFEAT' : 'VICTORY!'); assert.match(q.line, /on penalties/); if (q.m === 'et') assert.ok(q.maxC >= 120); }
+  assert.deepEqual(r.clean, [false, -1, 'none']);
 });

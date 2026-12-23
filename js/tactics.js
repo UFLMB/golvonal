@@ -4,8 +4,8 @@ function tacReset(){TAC.half=half;TAC.stop=0;TAC.add=null;TAC.wait=0;TAC.tr=TAC.
 // Elvesztegetett idő (percben): gól, lap, csere, szabálytalanság
 const lost=m=>{if(TR)return;TAC.stop+=m;if(m>0.2&&boardT>0){boardT=0;board4.visible=false}};
 // Lejárt-e a félidő? A hosszabbítást a tábla jelzi; ígéretes támadás közben a bíró kivárja a végét
-function timeUp(){const L=half===1?45:90;if(clock<L)return false;
- if(TAC.add===null){TAC.add=clamp(Math.round((half===1?0.4:1.3)+TAC.stop+rnd(0,0.9)),half===1?0:1,7);if(TAC.add){banner('+'+TAC.add+(TAC.add>1?' MINUTES':' MINUTE'),1.8,'#ffd400');say(`${TAC.add} minute${TAC.add>1?'s':''} of added time.`);boardShow('+'+TAC.add)}}
+function timeUp(){const L=HL[half];if(clock<L)return false;
+ if(TAC.add===null){TAC.add=clamp(Math.round((half===2?1.3:half===1?0.4:0)+TAC.stop+rnd(0,0.9)),half===2?1:0,7);if(TAC.add){banner('+'+TAC.add+(TAC.add>1?' MINUTES':' MINUTE'),1.8,'#ffd400');say(`${TAC.add} minute${TAC.add>1?'s':''} of added time.`);boardShow('+'+TAC.add)}}
  if(clock<L+TAC.add)return false;const o=ball.owner,t=o?o.team:ball.lastTouch,go=ball.shot||ball.pos.x*AD[t]>HW-30||ball.pos.y>1.5;return!go||clock>L+TAC.add+0.9}
 let boardT=0;
 function boardShow(txt){if(!b4C||!board4||!fo4)return;const g=b4C.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,72);g.font='bold 50px system-ui';g.textAlign='center';g.fillStyle='#ffb02a';g.fillText(txt,64,54);board4.material.map.needsUpdate=true;fo4.pos.set(3.4,0,-(HH+1.6));fo4.g.rotation.y=0;board4.position.set(3.4,2.16,-(HH+1.32));board4.visible=true;boardT=5}
