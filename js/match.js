@@ -6,7 +6,7 @@ function radar(){const on=state==='play'||state==='set';if(rdC.hidden===on)rdC.h
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;if(!og)scorer.goals=(scorer.goals||0)+1;
  scorers.push(`${og?ball.last.name+' (OG)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GOOOAL!',2);
  say(og?`Own goal! ${ball.last.name} puts it into his own net.`:pick([`GOOOAL! ${scorer.name} scores in minute ${minute()}!`,`${scorer.name} buries it! ${kits[0].s} ${score[0]}–${score[1]} ${kits[1].s}.`,`What a finish from ${scorer.name}!`]));
- cheer(1,3.5);crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;ball.owner=null;ball.shot=false;rpG=rec.length;const sc=scorer;aft={t:0,team:t,sc,og,go:()=>{rpBuf=rec.slice();rec=[];(t===0&&!og&&!(sc.look&&sc.look.cel>=0)?cineGoalUser:cineGoal)(t,sc,startReplay)}};state='after'}
+ crowdGoal(t);whistle(1,0.5);goalSide=Math.sign(ball.pos.x);nextKick=1-t;ball.owner=null;ball.shot=false;rpG=rec.length;const sc=scorer;aft={t:0,team:t,sc,og,go:()=>{rpBuf=rec.slice();rec=[];(t===0&&!og&&!(sc.look&&sc.look.cel>=0)?cineGoalUser:cineGoal)(t,sc,startReplay)}};state='after'}
 let aft=null,rpG=0,rpCut=false,rpPass=0,recT=0,recDt=1/60;
 function afterGoal(dt){const a=aft,sd=goalSide||1,b=ball.pos;a.t+=dt;physics(dt);if(Math.abs(b.x)>HW)ball.vel.multiplyScalar(Math.max(0,1-dt*1.6));
  for(const p of players){if(p.out)continue;if(p===a.sc){if(a.t<0.35)p.want.set(p.vel.x,0,p.vel.z);else{const cz=Math.sign(p.pos.z)||1;steer(p,sd*(HW-6),clamp(p.pos.z+cz*14,-HH+3,HH-3),spd(p,true)*0.9);setPose(p,'up',0.3)}}
@@ -16,7 +16,7 @@ function afterGoal(dt){const a=aft,sd=goalSide||1,b=ball.pos;a.t+=dt;physics(dt)
 function checkOut(){if(TR){trOut();return}const b=ball.pos;
  if(Math.abs(b.x)>HW+R){const sd=Math.sign(b.x),def=sd>0?1:0;
   if(Math.abs(b.z)<GW&&b.y<GH){goal(1-def);return}
-  if(ball.shot){say(pick(['Wide!','Over! That was off target.','Just wide.']));cheer(0.35,1);emo('miss',1-def,b.x*0.9,b.z);if(ball.shooter)setPose(ball.shooter,'head',1.6)}
+  if(ball.shot){say(pick(['Wide!','Over! That was off target.','Just wide.']));emo('miss',1-def,b.x*0.9,b.z);if(ball.shooter)setPose(ball.shooter,'head',1.6)}
   if((ball.dfl??ball.lastTouch)===def){if(ST.cor)ST.cor[1-def]++}if((ball.dfl??ball.lastTouch)===def)setPiece(1-def,sd*(HW-0.6),Math.sign(b.z)*(HH-0.6),'corner');else setPiece(def,sd*(HW-5.5),0,'gk')}
  else if(Math.abs(b.z)>HH+R)setPiece(1-ball.lastTouch,clamp(b.x,-HW+1,HW-1),Math.sign(b.z)*(HH-0.4),'thr')}
 const FS=18;function record(){recT+=recDt;if(recT<1/60-0.001)return;const n=players.length,f=new Float32Array(n*FS+3);players.forEach((p,i)=>f.set([p.pos.x,p.pos.z,p.g.rotation.y,p.legs[0].rotation.x,p.b.rotation.x,p.b.rotation.z,p.b.position.y,p.legs[1].rotation.x,p.knees[0].rotation.x,p.knees[1].rotation.x,p.arms[0].rotation.x,p.arms[1].rotation.x,p.elbows[0].rotation.x,p.elbows[1].rotation.x,p.arms[0].rotation.z,p.arms[1].rotation.z,p.legs[0].rotation.z,p.legs[1].rotation.z],i*FS));f.set([ball.pos.x,ball.pos.y,ball.pos.z],n*FS);let q=0;do{rec.push(f);recT-=1/60}while(recT>=1/60-0.001&&++q<4);if(recT>0.05||recT<0)recT=0;while(rec.length>1200){rec.shift();if(aft)rpG=Math.max(0,rpG-1)}}

@@ -43,7 +43,7 @@ function playMatch(seed) {
 }
 
 before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const open = async phone => {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: phone, isMobile: phone });
     page.on('pageerror', e => pageErrors.push(String(e)));
@@ -493,4 +493,31 @@ test('offline mód: első megnyitás után net nélkül is elindul, külső kér
   await p.goto(url); await ready(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { polling: 100, timeout: 20000 });
   await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); await ctx.setOffline(true); await p.reload(); await ready();
   assert.ok(await p.evaluate(async () => { await document.fonts.load("800 20px 'Barlow Condensed'"); return document.fonts.check("800 20px 'Barlow Condensed'") && THREE.REVISION === '128'; })); assert.deepEqual([ext, errs], [[], []]); await ctx.close();
+});
+
+// Hangok: minden hang elkészül, nem néma, nem torz; a hurkok varrat nélküliek; az események hibátlanul szólnak
+test('hangok', { timeout: 120000 }, async () => {
+  const SYN = new Function(await readFile(new URL('js/synth.js', ROOT), 'utf8') + ';return SYN')(), names = [];
+  SYN(24000, (n, o) => {
+    names.push(n); let e = 0, pk = 0, dc = 0, st = 0;
+    for (let i = 0; i < o.length; i++) { e += o[i] * o[i]; dc += o[i]; pk = Math.max(pk, Math.abs(o[i])); if (i) st = Math.max(st, Math.abs(o[i] - o[i - 1])); }
+    assert.ok(Math.sqrt(e / o.length) > 0.02 && pk < 0.96 && Math.abs(dc / o.length) < 0.02, `${n}: szint ${Math.sqrt(e / o.length)}, csúcs ${pk}, dc ${dc / o.length}`);
+    if (/^(mur|clap|ch\d|birds)$/.test(n)) assert.ok(Math.abs(o[0] - o[o.length - 1]) <= st, n + ': kattan a hurok');
+  });
+  const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
+  const r = await page.evaluate(async () => {
+    const W = ms => new Promise(f => setTimeout(f, ms)); initAudio(); await AC.resume(); for (let i = 0; i < 600 && !SB.birds; i++) await W(50);
+    start(); cine = null; cineQ.length = 0; state = 'play'; const an = AC.createAnalyser(), D = new Float32Array(2048); MX.out.connect(an);
+    const lvl = async ms => { let e = 0, n = 0; for (let t = 0; t < ms; t += 50) { soundTick(0.05); an.getFloatTimeDomainData(D); for (const x of D) { e += x * x; n++; } await W(50); } return Math.sqrt(e / n); };
+    const om = Math.random; let used = 0; Math.random = () => { used++; return om(); };
+    for (const ev of ['miss', 'save', 'post', 'foul', 'win']) for (const t of [0, 1]) sndEv(ev, t); thud(1); thud(0.2); sndPost(1); whistle(3, 0.4); shout(0); shout(1);
+    SS.live = true; chGo(0); const chant = !!SS.ch; sndEv('goal', 0); await lvl(400); const goal = await lvl(1000);
+    state = 'paused'; const down = async (max) => { let v = 1; for (let i = 0; i < 25 && v > max; i++) v = await lvl(200); return v; }; const pause = await down(0.005); state = 'play'; await lvl(500); sndMute(true); const mute = await down(0.0005);
+    Math.random = om; return { n: Object.keys(SB).length, chant, goal, pause, mute, used };
+  });
+  await page.close();
+  assert.deepEqual(errs, []); assert.equal(r.n, names.length); assert.ok(r.chant && r.goal > 0.08 && r.pause < 0.01 && r.mute < 0.001, JSON.stringify(r)); assert.equal(r.used, 0, 'a hang beleszól a meccs véletlenjébe');
 });
