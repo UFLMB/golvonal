@@ -36,8 +36,9 @@ function bodyDrop(d){for(const k of['hi','lo'])if(d[k]){scene.remove(d[k]);d[k].
 function bodyShow(d,on){d.on=on;for(const o of d.det)o.visible=on;const k=on?'hi':'lo',m=d[k]||(d[k]=bodyMesh(d,on));if(d.m!==m){if(d.m)scene.remove(d.m);scene.add(m);d.m=m}m.visible=shown(d.b)}
 const inScene=o=>{while(o.parent)o=o.parent;return o===scene},shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
 STADX.push(...scene.children.slice(SC0));
-let DETS=[],lodF=0;function lodTick(){for(const d of DETS)if(d.m)d.m.visible=shown(d.b);if(++lodF%6)return;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let gone=false;
- for(const d of DETS){if(!inScene(d.b)){if(d.seen||d.m){bodyDrop(d);d.dead=gone=true}continue}d.seen=true;const e=d.b.matrixWorld.elements,dx=e[12]-cx,dy=e[13]-cy,dz=e[14]-cz,on=dx*dx+dy*dy+dz*dz<(DR.q==='low'?81:DR.q==='med'?169:256);if(d.m&&on===d.on)continue;bodyShow(d,on)}
+let DETS=[],lodF=0;function lodTick(){for(const d of DETS)if(d.m)d.m.visible=shown(d.b);if(++lodF%6)return;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let gone=false,lim=DR.q==='low'?81:DR.q==='med'?169:256;
+ {const M=DR.q==='low'?8:DR.q==='med'?12:16,Q=[];for(const d of DETS)if(d.q<lim&&d.m)Q.push(d.q);if(Q.length>M)lim=Q.sort((a,b)=>a-b)[M]} // tömegben csak a legközelebbiek kapnak részletes testet
+ for(const d of DETS){if(!inScene(d.b)){if(d.seen||d.m){bodyDrop(d);d.dead=gone=true}continue}d.seen=true;const e=d.b.matrixWorld.elements,dx=e[12]-cx,dy=e[13]-cy,dz=e[14]-cz,on=(d.q=dx*dx+dy*dy+dz*dz)<lim;if(d.m&&on===d.on)continue;bodyShow(d,on)}
  if(gone)DETS=DETS.filter(d=>!d.dead)}
 function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:k.c,num:gk?0x111111:k.num},gk,num,name,L.cap);
  g.add(R.b);scene.add(g);g.position.set(base.x,0,base.z);

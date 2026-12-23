@@ -69,7 +69,7 @@ function buildDecor(){roomDecor.forEach(o=>o.parent&&o.parent.remove(o));roomDec
  [0,1].forEach(k=>{const sx=k?1:-1,K=kits[k];roomFloors[k].color.setHex(K.c).multiplyScalar(0.45);
   slots(k).forEach(([x,z,ry],i)=>{const p=teams[k][i];if(!p)return;const c=document.createElement('canvas');c.width=96;c.height=112;const g=c.getContext('2d');g.fillStyle=hex(i===0?(k?0xff8a1c:0x2bd46b):K.c);g.beginPath();[[20,8],[76,8],[96,30],[80,42],[78,110],[18,110],[16,42],[0,30]].forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();
    g.fillStyle=hex(i===0?0x111111:K.num);g.textAlign='center';g.font='bold 11px system-ui';g.fillText(p.name.toUpperCase(),48,36);g.font='bold 44px system-ui';g.fillText(p.num,48,86);add(plq(0.62,0.72,new THREE.CanvasTexture(c),x,1.65,z,ry))});
-  add(plq(1.4,1.4,crestTex(k),sx*2.58,2.2,-(HH+13.5),-sx*Math.PI/2));add(plq(1,1,crestTex(k),sx*3.27,1.9,-DZ-2.4,sx*Math.PI/2));
+  add(plq(1.4,1.4,crestTex(k),sx*2.53,2.2,-(HH+13.5),-sx*Math.PI/2));add(plq(1,1,crestTex(k),sx*3.27,1.9,-DZ-2.4,sx*Math.PI/2));
   add(plq(1.6,0.32,txtTex(`${k?'AWAY':'HOME'} DRESSING ROOM · ${K.s}`,512,100,'#0b1a10','#fff',46),sx*2.58,2.62,-DZ+1.3,-sx*Math.PI/2));
   const tb=document.createElement('canvas');tb.width=256;tb.height=160;const g=tb.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,160);g.strokeStyle='#2a8a3a';g.lineWidth=3;g.strokeRect(10,10,236,140);g.beginPath();g.moveTo(128,10);g.lineTo(128,150);g.stroke();
   g.fillStyle=hex(K.c);[['GK',-50,0],...FORMS[K.form||'433']].forEach(([r,x,z])=>{g.beginPath();g.arc(128+x*2.2,80+z*1.9,6,0,7);g.fill()});g.font='bold 14px system-ui';g.fillText(FN[K.form||'433'],40,28);add(plq(2,1.25,new THREE.CanvasTexture(tb),sx*3.27,1.8,-DZ+2.4,sx*Math.PI/2))})}
