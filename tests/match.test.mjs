@@ -255,7 +255,7 @@ test('teljesítmény: kevés rajzolás távolról, részletes modell közelről,
     ren.info.autoReset = false; ren.info.reset(); ren.render(scene, cam); out.calls = ren.info.render.calls; out.tri = ren.info.render.triangles; ren.info.autoReset = true;
     const p = teams[0][5], q = d(p); out.far = !!q.m && q.m === q.lo && q.m.visible && q.m.parent === scene && q.det.every(o => !o.visible);
     p.g.visible = false; lodTick(); out.hide = !q.m.visible; p.g.visible = true;
-    cam.position.set(p.pos.x + 2, 1.5, p.pos.z + 2); lod(); out.near = q.on && q.m === q.hi && q.m.parent === scene && q.lo.parent !== scene && q.det.every(o => o.visible); out.skin = [q.hi, q.lo].every(m => { const w = m.geometry.attributes.skinWeight; for (let i = 0; i < w.count; i++) if (Math.abs(w.getX(i) + w.getY(i) - 1) > 1e-3) return false; const a = m.geometry.attributes.position.array; return a.every(Number.isFinite); }); ren.info.reset; shadowTick(); grassTick(1); const gl = ren.getContext(); ren.render(scene, cam); out.sh = ren.info.programs.every(p => gl.getProgramParameter(p.program, gl.LINK_STATUS));
+    cam.position.set(p.pos.x + 2, 1.5, p.pos.z + 2); lod(); out.near = q.on && q.m === q.hi && q.m.parent === scene && q.lo.parent !== scene && q.det.every(o => o.visible); out.skin = [q.hi, q.lo].every(m => { const w = m.geometry.attributes.skinWeight; for (let i = 0; i < w.count; i++) if (Math.abs(w.getX(i) + w.getY(i) + w.getZ(i) - 1) > 1e-3) return false; const a = m.geometry.attributes.position.array; return a.every(Number.isFinite); }); ren.info.reset; shadowTick(); grassTick(1); const gl = ren.getContext(); ren.render(scene, cam); out.sh = ren.info.programs.every(p => gl.getProgramParameter(p.program, gl.LINK_STATUS));
     const n = () => scene.children.filter(o => o.isSkinnedMesh).length; cam.position.set(0, 60, 90); lod(); const a = n(); for (let i = 0; i < 4; i++) { start(); cine = null; cineQ.length = 0; state = 'play'; cam.position.set(0, 60, 90); lod(); } out.leak = n() - a;
     let fr = 0; const u = update; update = () => { fr++; }; fpsCap = 60; fpsNext = 0; state = 'pause'; for (let t = 0; t < 1000; t += 1000 / 120) loop(1e6 + t); out.f60 = fr; fr = 0; fpsCap = 120; fpsNext = 0; for (let t = 0; t < 1000; t += 1000 / 120) loop(2e6 + t); out.f120 = fr; fpsCap = 60; update = u; state = 'menu'; return out;
   });
@@ -565,7 +565,7 @@ test('érintések', { timeout: 240000 }, async () => {
     const v = new THREE.Vector3(), D = { head: [], foot: [], hold: [] }, pend = [], kk = kick, hh = header; let far = 0, hd = false;
     setUser = () => { user = null; }; header = (...a) => { hd = true; hh(...a); hd = false; };
     kick = (p, ...a) => { const b = ball.pos.clone(); if (hyp(p.pos.x - b.x, p.pos.z - b.z) > 2.2) far++; const set = state === 'set', own = ball.owner === p; kk(p, ...a); if (hd || (own && p.role !== 'GK' && b.y < 0.3 && !set)) pend.push({ p, b, hd, n: 0, m: 9 }); };
-    for (let m = 0; m < 2; m++) { start(); user = null; for (let f = 0; f < 40000 && clock < 90; f++) { update(state === 'cine' ? 0.3 : 1 / 60);
+    for (let m = 0; m < 5; m++) { start(); user = null; for (let f = 0; f < 40000 && clock < 90; f++) { update(state === 'cine' ? 0.3 : 1 / 60);
       for (const e of pend) { e.n++; e.p.g.position.copy(e.p.pos); e.p.g.updateMatrixWorld(true); if (e.hd) e.m = Math.min(e.m, e.p.head.localToWorld(v.set(0, 0.03, 0.02)).distanceTo(e.b) - R - 0.1); else for (const i of [0, 1]) for (const z of [0, 0.15]) e.m = Math.min(e.m, e.p.knees[i].localToWorld(v.set(0, -0.45, z)).distanceTo(e.b) - R); }
       while (pend.length && pend[0].n >= 10) { const e = pend.shift(); D[e.hd ? 'head' : 'foot'].push(e.m); }
       const o = ball.owner; if (o && state === 'play' && f % 6 === 0 && inHands(o) && !ball.sn) { o.g.updateMatrixWorld(true); D.hold.push(Math.min(...[0, 1].map(i => o.elbows[i].localToWorld(v.set(0, -0.33, 0)).distanceTo(ball.pos) - R))); } }
@@ -573,7 +573,7 @@ test('érintések', { timeout: 240000 }, async () => {
     const q = (a, k) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * k)]; return { far, n: Object.values(D).map(a => a.length), head: q(D.head, 0.9), foot: q(D.foot, 0.5), foot9: q(D.foot, 0.9), hold: q(D.hold, 0.9) };
   });
   await page.close(); console.log('Érintések:', JSON.stringify(r)); assert.deepEqual(errs, []);
-  assert.ok(r.n[0] > 10 && r.n[1] > 60 && r.head < 0.12 && r.foot < 0.15 && r.foot9 < 0.42 && r.hold < 0.2 && r.far === 0, JSON.stringify(r));
+  assert.ok(r.n[0] > 10 && r.n[1] > 60 && r.head < 0.12 && r.foot < 0.15 && r.foot9 < 0.42 && r.n[2] > 0 && r.hold < 0.2 && r.far === 0, JSON.stringify(r));
 });
 
 // Felvezetés 45 mp (10 bemelegítés + 35 műsor), levezetés 45 mp; győzelem, vereség, döntetlen; átugrás után tiszta pálya
@@ -609,4 +609,13 @@ test('arcok: mindenkié ép és egyedi, a részletes test nem túl nehéz', asyn
   const r = await touchPage.evaluate(() => { start(); cine = null; cineQ.length = 0; showOff(); state = 'menu'; const sig = new Set(); let bad = 0, tri = 0; for (const p of players) { const V = faceVar(p.look.fv); sig.add(JSON.stringify(V)); for (let i = 0; i < 400; i++) { const a = i * 2.4, y = 1 - i / 200, q = Math.sqrt(Math.max(0, 1 - y * y)), h = headPt(Math.cos(a) * q, y, Math.sin(a) * q, V); if (!h.every(Number.isFinite) || Math.hypot(...h) > 0.16 || Math.hypot(...h) < 0.05) bad++; } }
     for (const bp of [0, 1, 2]) for (let hs = 0; hs < HAIRF.length; hs++) { const g = bodyGeo({ h: 1.8, bd: 1, sk: 0, hs, hc: 1, bp, bt: 0, fv: 'a' + hs }, { c: 1, sh: 2, so: 3, num: 4 }, false, false, true); if (!g.attributes.position.array.every(Number.isFinite) || !g.attributes.normal.array.every(Number.isFinite)) bad++; tri = Math.max(tri, g.index.count / 3); g.dispose(); } return { n: sig.size, bad, tri }; });
   console.log('Arcok:', JSON.stringify(r)); assert.equal(r.bad, 0); assert.ok(r.n >= 21); assert.ok(r.tri < 20000);
+});
+
+test('arcjáték: pislogás, beszéd, öröm, bánat, düh; játékos, edző, bíró', async () => {
+  const r = await touchPage.evaluate(() => { start(); cine = null; cineQ.length = 0; showOff(); state = 'play'; const o = {}, all = [teams[0][5], coaches[0], refs[0]]; o.ok = [];
+    for (const p of all) { const d = p.b.userData.det, F = p.mouth.userData.face; bodyShow(d, true); const run = (f, n = 60, t = 5) => { for (let i = 0; i < n; i++) { p.blinkT = 2; f && f(); faceTick(p, 1 / 60, t + i / 60); } return { j: F[0].rotation.x, s: F[1].position.y - F[1].userData.r[1], l: F[3].rotation.x, b: p.mouth.userData.brows[0].rotation.z }; };
+      p.pose = null; p.acT = 0; p.sta = 100; p.talkT = 0; const n = run(); let jm = 0, jn = 9; for (let i = 0; i < 120; i++) { p.blinkT = 2; p.talkT = 1; faceTick(p, 1 / 60, 5 + i / 60); jm = Math.max(jm, F[0].rotation.x); jn = Math.min(jn, F[0].rotation.x); } p.talkT = 0; const y = run(() => { p.pose = 'up'; }), s = run(() => { p.pose = 'head'; }), m = run(() => { p.pose = 'armsout'; }); p.pose = null; run(); let lid = 0; p.blinkT = 0.01; for (let i = 0; i < 12; i++) { faceTick(p, 1 / 60, 9); lid = Math.max(lid, F[3].rotation.x); }
+      o.ok.push([n.j < 0.01, jm > 0.08 && jm - jn > 0.05, y.j > 0.14 && y.s > 0, s.s < -0.003 && s.b > 0.3, m.b < -0.3, lid > 0.9, [n, y, s, m].every(e => Object.values(e).every(Number.isFinite)), d.m.skeleton.bones.length === 15]); }
+    state = 'menu'; return o; });
+  console.log('Arcjáték:', JSON.stringify(r)); assert.ok(r.ok.every(a => a.every(Boolean)), JSON.stringify(r));
 });
