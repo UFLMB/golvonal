@@ -18,8 +18,12 @@ function headPt(x,y,z,o){let X=x*0.081,Y=y*0.119,Z=z*0.1;if(y<0){const t=-y;X*=1
  X+=Math.sign(X)*0.005*gs(ax,Y,Z,0.062,-0.012,0.06,0.028);Z+=0.007*gs(ax,Y,Z,0,-0.098,0.078,0.024); // arccsont, áll
  Z+=0.0045*gs(ax,Y,Z,0,-0.055,0.09,0.02);return[X,Y,Z]}
 // Haj: hol nő (hajvonal), és mennyire áll el a fejtől
-const HAIRF=[(x,y,z,n)=>0.013+0.006*n,(x,y,z)=>0.0045,(x,y,z,n)=>0.016+0.008*n,(x,y,z,n)=>Math.abs(x)<0.3?0.045*(1-(x/0.3)**2)+0.012*n:-0.01,null,(x,y,z,n)=>0.048+0.014*n,(x,y,z,n)=>0.011+0.003*n];
-const hairline=(x,y,z,st)=>{const front=0.42+0.1*Math.cos(x*9)*0.3,side=-0.02,back=st===2?-0.9:-0.42;const f=z>0.35?front:z>-0.15?side+(front-side)*clamp((z+0.15)/0.5,0,1)**2:back+(side-back)*clamp((z+1)/0.85,0,1)**1.5;return clamp((y-f)*9,0,1)};
+const HAIRF=[(x,y,z,n)=>0.013+0.006*n,(x,y,z)=>0.0045,(x,y,z,n)=>0.016+0.008*n,(x,y,z,n)=>Math.abs(x)<0.3?0.045*(1-(x/0.3)**2)+0.012*n:-0.01,null,(x,y,z,n)=>0.048+0.014*n,(x,y,z,n)=>0.011+0.003*n,
+ (x,y,z,n)=>Math.abs(x)>0.72||y<0.3?0.007+0.003*n:0.017+0.026*clamp(z+0.45,0,1)*clamp((y-0.3)*2.2,0,1)+0.009*n, // felfelé fésült
+ (x,y,z,n)=>y>0.25?0.014+0.013*clamp(0.75-z,0,1)*clamp(y,0,1):0.01, // hátrafésült, sima
+ (x,y,z,n)=>y>0.5?0.013+0.006*n:y>0.28?0.009:0.0035, // oldalt felnyírt
+ (x,y,z,n)=>0.023+0.02*n]; // hullámos, félhosszú
+const hairline=(x,y,z,st)=>{const front=0.42+0.1*Math.cos(x*9)*0.3,side=st===10?-0.22:-0.02,back=st===2?-0.9:st===10?-0.62:-0.42;const f=z>0.35?front:z>-0.15?side+(front-side)*clamp((z+0.15)/0.5,0,1)**2:back+(side-back)*clamp((z+1)/0.85,0,1)**1.5;return clamp((y-f)*9,0,1)};
 function bodyGeo(L,kit,gk,cap,hi){const k=L.h/1.8,bd=L.bd,q=hi?1:0,P=[],C=[],MA=[],SI=[],SW=[],I=[],col=c=>{const r=new THREE.Color(c);return[r.r,r.g,r.b]},mul=(c,a)=>c.map(v=>v*a),mx=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  const skin=col(SKINS[L.sk]),shirt=col(kit.c),shorts=col(kit.sh),sock=col(kit.so),trim=col(kit.full?kit.c:(kit.num===kit.c?kit.sh:kit.num)),boot=col(BOOTS[L.bt]),hair=col(HAIRC[L.hc]),glove=[0.93,0.93,0.93],dark=[0.05,0.05,0.06],full=!!kit.full;
  // csontok: 0 törzs, 1-2 comb, 3-4 lábszár, 5-6 felkar, 7-8 alkar, 9 fej

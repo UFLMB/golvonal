@@ -87,7 +87,7 @@ function playCine(shots,end,min=5){const T=shots.reduce((a,q)=>a+q.dur,0),k=min/
 function shotStart(q){if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
 function cineTick(dt){const c=cine,sh=c.shots[c.i];c.t+=dt;c.T+=dt;sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
  if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<60){restless(p,dt);animate(p,dt)}
- const[P,L]=sh.cam(c.t);if(c.cut){cam.position.copy(P);camLook.copy(L);c.cut=false}else{const k=Math.min(1,dt*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
+ const[P,L]=sh.cam(c.t);if(c.cut){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
  cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else shotStart(c.shots[c.i])}}
 function endCine(){if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}

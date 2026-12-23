@@ -81,6 +81,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  if(free&&s<0.35&&p.role!=='GK'&&!p.jock){
   const thrower=state==='set'&&setType==='thr'&&setTaker===p,wall=state==='set'&&setType==='fk'&&setTaker&&p.team!==setTaker.team&&near<11.5;
   if(thrower){a0=a1=-2.75;e0=e1=-0.75;w0=0.14;w1=-0.14;lean=-0.1;h0=-0.18;h1=0.2} // bedobás előtt
+  else if(state==='set'&&(setType==='fk'||setType==='pen')&&setTaker===p&&p.look&&p.look.fk==='power'){const c=Math.sin(T*1.6)*0.02;z0=-0.36;z1=0.36;a0=a1=0.12+c;w0=-0.42;w1=0.42;e0=e1=-0.18;by-=0.055;lean=-0.05-c;k0=k1=0.05} // jellegzetes, széles terpeszes állás szabadrúgás előtt
   else if(wall){a0=a1=-0.32;e0=e1=-0.45;w0=0.24;w1=-0.24;k0+=0.12;k1+=0.12;lean+=0.05} // sorfal
   else if(p.sta<45&&p.idT>0.8){lean=0.82+Math.sin(T*3.2)*0.03;h0=h1=-1.22;k0=k1=0.72;by+=0.24;bz=-0.62;a0=a1=-0.72;e0=e1=-0.06;w0=0.1;w1=-0.1;hx=-0.25} // kifulladt: térdre támaszkodik
   else if(near<16&&!set){h0-=0.2;h1-=0.2;k0+=0.34;k1+=0.34;by-=0.03+Math.abs(Math.sin(T*4))*0.012;lean+=0.08;a0-=0.3;a1-=0.3;e0=e1=-0.6;w0-=0.12;w1+=0.12} // éber alapállás
