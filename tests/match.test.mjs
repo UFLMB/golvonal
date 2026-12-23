@@ -381,6 +381,23 @@ test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a s
   assert.ok(r.best >= 6); assert.equal(r.clock, 0); assert.deepEqual(r.pause, ['paused', 'flex']); assert.deepEqual(r.exit, ['menu', null, true]); assert.ok(r.back && r.v0 > 20 && !r.cls && r.match); assert.deepEqual(pageErrors, []);
 });
 
+test('ujjhúzásos szabadrúgás és tizenegyes: oda megy, ahová húzod, az ív csavar, gombos mód is marad', async () => {
+  const r = await touchPage.evaluate(() => {
+    const ev = (k, x, y, t) => { const e = new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 5 }); Object.defineProperty(e, 'timeStamp', { value: t }); document.body.dispatchEvent(e); };
+    const scr = (x, y, z) => { cam.updateMatrixWorld(); const v = new THREE.Vector3(x, y, z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
+    const swp = (z, y, bul, ms) => { const a = scr(setBall.x, 0.11, setBall.z), b = scr(AD[0] * HW, y, z), L = Math.hypot(b[0] - a[0], b[1] - a[1]); ev('pointerdown', a[0], a[1], 1000); for (let i = 1; i <= 12; i++) { const q = i / 12, o = Math.sin(q * Math.PI) * bul * L; ev('pointermove', a[0] + (b[0] - a[0]) * q - (b[1] - a[1]) / L * o, a[1] + (b[1] - a[1]) * q + (b[0] - a[0]) / L * o, 1000 + ms * q); } ev('pointerup', b[0], b[1], 1000 + ms); };
+    const out = { err: 0, curl: 0, fast: [0, 0], n: 0 }; start();
+    const go = type => { cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; setUser(teams[0][9]); setPiece(0, AD[0] * (HW - (type === 'pen' ? 11 : 24)), type === 'pen' ? 0 : 5, type); for (const q of teams[1]) q.pos.set(0, 0, 30); setCam = 'behind'; for (let i = 0; i < 20; i++) { update(1 / 60); updCam(1 / 60); } };
+    for (const type of ['pen', 'fk']) for (const z of [-2.6, 2.6]) for (const bul of [-0.14, 0, 0.14]) for (const ms of [130, 420]) { go(type); out.on = swOn(); out.fov = cam.fov; swp(z, 1.2, bul, ms); let i = 0; while (state === 'set' && i++ < 80) { update(1 / 60); updCam(1 / 60); } const v0 = ball.vel.clone(); out.fast[ms > 200 ? 1 : 0] += v0.length() / 12;
+      const b0 = ball.pos.clone(), chord = (z - b0.z) / (AD[0] * HW - b0.x), side = (v0.z - chord * v0.x) * AD[0] * AD[0]; if (bul && Math.sign(side) !== Math.sign(bul) * AD[0]) out.curl++;
+      let pz = 0; for (i = 0; i < 200 && Math.abs(ball.pos.x) < HW; i++) { physics(1 / 120); pz = ball.pos.z; } out.err = Math.max(out.err, Math.abs(pz - z)); out.n++; }
+    out.fast = out.fast.map(x => +x.toFixed(1)); state = 'play'; ball.shot = false; updCam(1 / 60); out.fov2 = cam.fov; out.cls = document.body.classList.contains('swk');
+    go('pen'); ev('pointerdown', 400, 300, 1000); ev('pointermove', 405, 296, 1050); ev('pointerup', 405, 296, 1100); out.tiny = SW === null && state === 'set';
+    swipeOn = false; go('pen'); out.off = swOn(); swp(2, 1, 0, 200); for (let i = 0; i < 60; i++) update(1 / 60); out.offState = state; swipeOn = true; state = 'menu'; updCam(1 / 60); return out;
+  });
+  console.log('Ujjhúzás:', JSON.stringify(r)); assert.ok(r.on && r.err < 1.3, 'nem oda megy'); assert.equal(r.curl, 0); assert.ok(r.fast[0] > r.fast[1] + 1); assert.ok(r.fov < 40); assert.equal(r.fov2, 45); assert.equal(r.cls, false); assert.ok(r.tiny); assert.deepEqual([r.off, r.offState], [false, 'set']);
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
