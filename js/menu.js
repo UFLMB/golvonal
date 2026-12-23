@@ -6,14 +6,24 @@ function sceneSet(n){if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];for(const p 
  const show=(p,x,z,ry)=>{p.g.visible=true;p.pos.set(x,0,z);p.g.rotation.y=ry;p.dir.set(Math.sin(ry),0,Math.cos(ry));scP.push(p);return p};
  if(n==='home'){show(bestOf(0),0,8,0);ball.pos.set(0.35,0.6,8.45)}
  else if(n==='play'){const L=[act(teams[0]),act(teams[1])];L.forEach((tm,t)=>tm.forEach((p,i)=>show(p,t?0.9:-0.9,-(HH+11)-i*1.3,0)));ball.pos.set(0,-5,0)}
- else if(n==='train'){const p=show(bestOf(0),HW-15,5,0.5);setPose(p,'crossed',1e9);ball.pos.set(HW-14.4,R,5.6);conesPut([...Array(5)].map((_,i)=>[HW-22+i*2.4,1]))}
- else if(n==='squad'){const p=show(bestOf(0),-7.4,-DZ,Math.PI/2);setPose(p,'crossed',1e9);ball.pos.set(0,-5,0)}
+ else if(n==='train'){show(bestOf(0),HW-24,1,Math.PI/2);ball.pos.set(HW-23.5,R,1);drillScene.p=null;const M=act(teams[0]).filter(p=>p.role!=='GK'&&p!==scP[0]);[[-24,-5],[-20.6,-5.6],[-16,-6],[-12.6,-5.2],[-28,-6],[-29.2,-7.5]].forEach(([x,z],i)=>M[i]&&show(M[i],HW+x,z,0));conesPut([...Array(5)].map((_,i)=>[HW-22+i*2.4,1]))}
+ else if(n==='squad'){const b=bestOf(0);seatTeam(0);show(b,-7.4,-DZ,Math.PI/2);b.pose=null;act(teams[0]).forEach(p=>{if(p!==b){p.g.visible=true;scP.push(p)}});coaches[0].pos.set(-8.9,0,-DZ-2);ball.pos.set(0,-5,0)}
  else{show(bestOf(0),HW-24,6,Math.PI/2);const g=teams[1][0];show(g,HW-0.6,0,-Math.PI/2);ball.pos.set(HW-23.3,R,6)}}
 // A háttér szereplői ugyanazzal a mozgásrendszerrel élnek, mint a meccsen
-function sceneTick(dt){scT+=dt;const T=scT,P=scP[0];if(!P)return;
- if(scn==='home'){juggle(P,dt);return}
- if(scn==='settings'){fkScene(dt,P,scP[1]);return}
- scP.forEach((p,i)=>{p.want.set(0,0,0);p.vel.set(0,0,0);if(scn==='play'){p.eye=null;chat(p,dt,['jog','stretch','nod','talk','clap'],2.2)}animate(p,dt)})}
+function sceneTick(dt){scT+=dt;const P=scP[0];if(!P)return;
+ if(scn==='home')juggle(P,dt);else if(scn==='settings')fkScene(dt,P,scP[1]);else if(scn==='play')tunScene(dt);else if(scn==='train')drillScene(dt);else if(scn==='squad')roomScene(dt)}
+// Kezdés előtt az alagútban: beszélgetnek, melegítenek, a kapitányok kezet fognak, aztán mindenki kivonul
+function tunScene(dt){const F=tunScene,L=16,t0=F.t||0;F.t=scT%L;const t=F.t,q=[capOf(0),capOf(1)],r=refs;if(t<t0||F.p!==scP[0]){F.p=scP[0];teams.forEach((tm,k)=>act(tm).forEach((p,i)=>{vWipe(p);p.pos.set(k?0.9:-0.9,0,-(HH+11)-i*1.3);p.dir.set(0,0,1)}));r.forEach((x,i)=>{x.pos.set((i-1)*0.95,0,-(HH+8.4));x.vel.set(0,0,0);x.g.rotation.y=0})}
+ const go=t>9.5;act(teams[0]).concat(act(teams[1])).forEach(p=>{const i=p.i;p.want.set(0,0,0);p.eye=null;if(go){const w=t-9.5-(i*0.22);if(w>0){steer(p,p.team?0.9:-0.9,-(HH-14),2.1);chat(p,dt,['clap','nod'],2.4)}else p.dir.set(0,0,1)}else if(q.includes(p)){const o=q[p.team?0:1];faceTo(p,o.pos.x,o.pos.z);if(t>1&&t<2.6)setPose(p,'shake',0.3);else chat(p,dt,['talk','nod','talk'],0.7)}else{const o=teams[1-p.team][i],m=teams[p.team][i+(i%2?1:-1)];if((i+Math.floor(t/3.2))%3===0&&m&&!m.out)faceTo(p,m.pos.x,m.pos.z);else if((i+Math.floor(t/2.6))%4===1&&o)faceTo(p,o.pos.x,o.pos.z);else p.dir.set(0,0,1);chat(p,dt,i%3===0?['jog','stretch','clap']:i%3===1?['talk','nod','hi5']:['stretch','clap','nod','jog'],1)}move(p,dt)});
+ r.forEach((x,i)=>{npcWalk(x,(i-1)*0.95,go?-(HH-16):-(HH+8.4),dt,(i-1)*2,go?20:t%5<2.4?-60:0);if(!go&&!(x.poseT>0)&&t%4<0.05)setPose(x,i?'hips':'watch',1.5)})}
+// Edzőpálya: szlalom a bóják közt labdával, mögötte a társak passzolnak és melegítenek
+function drillScene(dt){const F=drillScene,p=scP[0];if(F.p!==p){F.p=p;F.u=0;F.b=0;F.bt=0}
+ const x0=HW-24,x1=HW-10.6,v=3.5;F.u+=dt*v;const Lg=x1-x0,tot=Lg*2+13;let u=F.u%tot,X,Z;const w=x=>1+1.05*Math.sin((x-(HW-22)+1.2)/2.4*Math.PI);if(u<Lg){X=x0+u;Z=w(X)}else if(u<Lg+6.5){const a=(u-Lg)/6.5*Math.PI;X=x1+Math.sin(a)*2;Z=w(x1)+(1-Math.cos(a))*2.4}else if(u<Lg*2+6.5){X=x1-(u-Lg-6.5);Z=w(x1)+4.8}else{const a=(u-Lg*2-6.5)/6.5*Math.PI;X=x0-Math.sin(a)*2;Z=w(x1)+4.8-(1-Math.cos(a))/2*(w(x1)+4.8-w(x0))}
+ p.eye=ball.pos;ball.owner=p;const d=hyp(X-p.pos.x,Z-p.pos.z);if(d>4)p.pos.set(X,0,Z);p.want.set((X-p.pos.x)*4.5,0,(Z-p.pos.z)*4.5);{const l=hyp(p.want.x,p.want.z);if(l>5)p.want.multiplyScalar(5/l)}move(p,dt);const s=hyp(p.vel.x,p.vel.z),of=0.46+s*0.05*(1+Math.sin(p.ph*0.55));ball.pos.set(p.pos.x+p.dir.x*of,R,p.pos.z+p.dir.z*of);bm.rotateOnWorldAxis(tmpV.set(p.dir.z,0,-p.dir.x),s*dt/R);
+ const M=scP.slice(1);M.forEach((q,i)=>{q.want.set(0,0,0);if(i<4){const o=M[i^1];q.eye=o.pos;faceTo(q,o.pos.x,o.pos.z);chat(q,dt,['clap','stretch','jog','talk'],1.3)}else{q.eye=null;q.want.set(0,0,(q.j=q.pos.z>-3?-1:q.pos.z<-13?1:q.j||1)*2.9)}move(q,dt)})}
+// Öltöző: a csapat ül, az edző magyaráz, a sztár készülődik
+function roomScene(dt){const p=scP[0],c=coaches[0],t=scT%15;scP.slice(1).forEach((q,i)=>{setPose(q,'sit',0.4);if((i+Math.floor(scT/2.3))%4===0)q.talkT=0.3});npcWalk(c,-8.9+Math.sin(scT*0.45)*0.9,-DZ-2,dt,-7.6+Math.sin(scT*0.7)*3,-DZ+3);c.talkT=0.4;if(!(c.poseT>0))setPose(c,pick(['talk','aim','talk','claps','hips']),rnd(1.3,2.2));
+ p.want.set(0,0,0);p.vel.set(0,0,0);p.eye=null;p.dir.set(Math.cos(0.12*Math.sin(scT*0.5)),0,Math.sin(0.3*Math.sin(scT*0.5)));if(t<5)setPose(p,'crossed',0.3);else if(t<7.2)act1(p,'stretch',0.3);else if(t<9.4)setPose(p,'hips',0.3);else if(t<11)setPose(p,'fist',0.3);else if(t<12.4)setPose(p,'chest',0.3);else chat(p,dt,['clap','nod','jog'],0.5);p.g.rotation.y=Math.atan2(p.dir.x,p.dir.z);animate(p,dt)}
 // Szabadrúgás-gyakorlás: nekifutás ívben, csavart lövés, a kapus vetődik, utána mindketten reagálnak
 function fkScene(dt,p,g){const F=fkScene,bx=HW-23.3,bz=6;if(F.p!==p||(F.t+=dt)>7){F.p=p;F.t=0;F.k=0;F.r='';ball.owner=null;ball.pos.set(bx,R,bz);ball.vel.set(0,0,0);ball.w.set(0,0,0);for(const q of[p,g]){q.pose=null;q.poseT=q.acT=q.kickT=q.dvA=0;q.b.position.set(0,0,0);q.b.rotation.set(0,0,0);q.vel.set(0,0,0);q.want.set(0,0,0)}p.pos.set(bx-2.9,0,bz+(p.foot?-1.5:1.5));p.dir.set(1,0,0);g.pos.set(HW-0.7,0,0);g.dir.set(-1,0,0)}
  const t=F.t,s=p.foot?-1:1;p.eye=t<2.6?null:ball.pos;g.eye=ball.pos;g.want.set(0,0,0);
@@ -23,10 +33,12 @@ function fkScene(dt,p,g){const F=fkScene,bx=HW-23.3,bz=6;if(F.p!==p||(F.t+=dt)>7
   if(F.k===1&&g.dvA>0.1&&g.dvA<1&&ball.pos.x>HW-1.5&&ball.pos.x<HW&&F.sv){F.k=2;ball.vel.set(-rnd(3,6),rnd(1,3),g.diveDir*rnd(3,7));thud(0.3)}}
  if(!(g.dvA>0)&&t<2.4)chat(g,dt,['jog','clap'],0.7);for(const q of[p,g])move(q,dt);physics(dt)}
 function sceneCam(){const T=scT,P=scP[0];if(!P)return;
- if(scn==='home'){const a=0.5+Math.sin(T*0.25)*0.5,c=V3(P.pos.x+Math.sin(a)*3.4,1.45+Math.sin(T*0.3)*0.15,P.pos.z+Math.cos(a)*3.4);cam.position.copy(c);const r=V3(Math.cos(a),0,-Math.sin(a));cam.lookAt(P.pos.x-r.x*1.5,1.15,P.pos.z-r.z*1.5)}
- else if(scn==='play'){cam.position.set(0.3+Math.sin(T*0.2)*0.3,1.6,-(HH+7.4)-T*0.15%3);cam.lookAt(-1.6,1.4,-(HH+13))}
- else if(scn==='train'){const a=T*0.12;cam.position.set(HW-11.5+Math.sin(a)*0.8,1.7,11.2);cam.lookAt(HW-18.5,1.9,-4)}
- else if(scn==='squad'){cam.position.set(-3.7,1.55,-DZ+0.9+Math.sin(T*0.25)*0.4);cam.lookAt(-7.4,1.25,-DZ+1.5)}
+ if(scn==='home'){ // a játékos mindig a csempék melletti szabad sáv közepén áll, bármekkora a kijelző
+  if(!sceneCam.t||T-sceneCam.t>0.5||T<sceneCam.t){sceneCam.t=T;const e=$('t-'+($('menu').dataset.t||'home')),g=e&&e.querySelector('.tiles'),b=g&&g.lastElementChild&&[...g.children].reduce((m,q)=>Math.max(m,q.getBoundingClientRect().right),0),f=b?innerWidth-b:0;sceneCam.x=f>innerWidth*0.14?(b+innerWidth-8)/innerWidth-1:0.62;sceneCam.w=f}
+  const a=0.32+Math.sin(T*0.25)*0.42,hw=Math.tan(cam.fov*Math.PI/360)*cam.aspect,D=clamp(sceneCam.w>0?1.62*innerWidth/(2*hw*Math.max(60,sceneCam.w-26)):3.9,3.9,6.2),sh=sceneCam.x*hw*D,ca=Math.cos(a),sa=Math.sin(a);cam.position.set(P.pos.x+sa*D-ca*sh,1.4+Math.sin(T*0.3)*0.1,P.pos.z+ca*D+sa*sh);cam.lookAt(P.pos.x-ca*sh,1.17,P.pos.z+sa*sh)}
+ else if(scn==='play'){const t=tunScene.t||0;if(t<5){cam.position.set(0.3-t*0.07,1.62,-(HH+9.3)-t*0.1);cam.lookAt(-0.25,1.42,-(HH+15))}else if(t<9.5){cam.position.set(-0.1+(t-5)*0.04,1.55,-(HH+22.2)+(t-5)*0.25);cam.lookAt(0.2,1.4,-(HH+13))}else{const z=-(HH+24)+Math.max(0,t-10.5)*1.75;cam.position.set(0.05,1.8,z);cam.lookAt(0,1.35,z+8)}}
+ else if(scn==='train'){const a=Math.sin(T*0.16)*0.25;cam.position.set(HW-12.4+a*3,1.75,10.4);cam.lookAt(HW-17.6+a,1.05,-1)}
+ else if(scn==='squad'){cam.position.set(-3.9,1.55,-DZ+1.1+Math.sin(T*0.25)*0.45);cam.lookAt(-7.7,1.2,-DZ+0.75)}
  else{cam.position.set(HW-29+Math.sin(T*0.2),2.2,6+4+Math.cos(T*0.2));cam.lookAt(HW-16,1.2,1)}}
 // Főmenü (FC-stílusú, saját dizájn)
 function crestURL(c){const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),a=hex(c.c),b2=hex(c.sh===c.c?c.num:c.sh),h=[...c.n].reduce((x,y)=>x+y.charCodeAt(0),0)%4;g.scale(0.5,0.5);

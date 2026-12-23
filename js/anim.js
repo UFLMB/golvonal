@@ -151,7 +151,7 @@ function move(p,dt){slipTick(p,dt);if(p.stT>0||p.stCd>0)stumble(p,dt);if(p.spA>0
  {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
  if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt,pa=clamp(dx*ux+dz*uz,-gr,acc*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
  else{const l=hyp(dx,dz),m=acc*1.5*dt;if(l>m){dx*=m/l;dz*=m/l}p.vel.x+=dx;p.vel.z+=dz}}
- const lz=state==='cine'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
+ const lz=state==='cine'||state==='menu'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
  const ws=hyp(p.want.x,p.want.z);
  if(p.slideT>0){p.dir.set(p.sdx,0,p.sdz)}
  else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){const f=Math.min(1,dt*10);p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
