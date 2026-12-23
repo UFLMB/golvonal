@@ -362,6 +362,25 @@ test('tizenegyes ellenünk: a játékos választja a vetődés irányát, a kép
   assert.ok(r.save['jó oldal'] > r.save['rossz oldal'] + 0.2, 'nem számít a választás');
 });
 
+test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a stadion visszaáll', { timeout: 240000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    localStorage.removeItem('pitch11_train'); const out = { d: {} }, iv = inputVec, vis = () => STADX.filter(o => o.visible).length; cine = null; TR = null; state = 'menu'; tab('home'); const v0 = vis(); tab('train'); out.hidden = vis(); out.cards = $('trG').children.length;
+    const step = () => { update(1 / 60); updCam(1 / 60); };
+    for (const d of DRILLS) { trStart(d.id); let n = 0, w = 0, bad = 0; const L = d.free ? 1800 : 60 * 150; let seen = -1;
+      while (state !== 'trend' && n < L) { n++; const t = TR, u = user; inputVec = iv;
+        if (d.id === 'pass') { if (ball.owner && ball.owner === u && u === t.own && ++w > 25) { w = 0; faceTo(u, t.tg.pos.x, t.tg.pos.z); passTo(u, t.tg, 'g'); } }
+        else if (d.id === 'drib') { const g = t.g[t.i], gx = g ? g.x + 0.9 : 46, gz = g ? g.z : 0, dx = gx - u.pos.x, dz = gz - u.pos.z, l = Math.hypot(dx, dz) || 1; inputVec = () => ({ x: dx / l, z: dz / l }); keys.ShiftLeft = 1; if (!g && ball.owner === u && u.pos.x > 38) shoot(u, 0.6, true, false, false, ''); }
+        else if (d.id === 'keep') { if (state === 'set' && penSel === null) penPick(Math.random() < 0.5 ? -1 : 1); }
+        else if (ball.owner === u && u && t.ph === 'go' && !(t.re > 0)) { const far = state === 'play' && Math.hypot(HW - u.pos.x, u.pos.z) > 15; if (far && d.id !== 'shoot') { const l = Math.hypot(HW - u.pos.x, u.pos.z); inputVec = () => ({ x: (HW - u.pos.x) / l, z: -u.pos.z / l }); } else if (++w > 25) { w = 0; if (d.id === 'fk') { faceTo(u, HW, (n % 2 ? 1 : -1) * 2.7); const F = u.dir.clone(); inputVec = () => F; } shoot(u, 0.6, true, d.id === 'fk', false, ''); } }
+        step(); keys.ShiftLeft = 0; for (const p of players) if (!p.out && !isFinite(p.pos.x + p.pos.z)) bad++; if (!isFinite(ball.pos.x + cam.position.x)) bad++; }
+      out.d[d.id] = [state, +(n / 60).toFixed(0), d.low ? +TR.T.toFixed(1) : TR.score, TR.ok, d.free ? 0 : trStars(d, d.low ? TR.T : TR.score), bad]; }
+    inputVec = iv; out.best = Object.keys(trBest()).length; out.clock = clock; state = 'play'; pauseGame(); out.pause = [state, $('trE').style.display]; resume(); out.resume = state; trExit(); out.exit = [state, TR, players.every(p => !p.out)]; tab('home'); out.back = vis() === v0; out.v0 = v0; out.cls = document.body.classList.contains('train');
+    start(); cine = null; cineQ.length = 0; state = 'play'; for (let i = 0; i < 600; i++) { update(1 / 60); if (state !== 'play' && state !== 'set') { cine = null; cineQ.length = 0; state = 'play'; } } out.match = clock > 0; state = 'menu'; localStorage.removeItem('pitch11_train'); return out;
+  });
+  console.log('Edzés:', JSON.stringify(r)); assert.equal(r.cards, 8); assert.equal(r.hidden, 0); for (const [k, v] of Object.entries(r.d)) { if (k !== 'free') assert.equal(v[0], 'trend', k); assert.ok(v[2] > 0 || v[3] > 0, k + ': semmi nem sikerült'); assert.equal(v[5], 0, k); }
+  assert.ok(r.best >= 6); assert.equal(r.clock, 0); assert.deepEqual(r.pause, ['paused', 'flex']); assert.deepEqual(r.exit, ['menu', null, true]); assert.ok(r.back && r.v0 > 20 && !r.cls && r.match); assert.deepEqual(pageErrors, []);
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
