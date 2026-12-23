@@ -102,7 +102,7 @@ Oszlopok (`;` vagy `,` elválasztó, fejléc kötelező; minta: `pitch11_csapato
 - `borszin`, `frizura`, `hajszin`, `szakall`, `cipo`, `golorom`: a játékban látható nevek (pl. „Afro”, „Szív”) vagy sorszám. `kapitany`: igen/üres.
 
 ## Beépített játékoskeret
-247 licencelt játékos (köztük 11 legenda) a valódi klubjuk szerint csoportosítva, leíró, angol (város + szín) csapatnévvel és saját, általános pajzsos címerrel (a mezszín a klub hagyományos színeit követi). Az 5-nél kevesebb játékossal szereplő klubok játékosai 4 „World XI” csapatba kerültek, a legendák a „Legends XI”-be. A „Danube Teal” csapatot (magyar játékosok, saját tervezésű mezzel és címerrel) és Ronaldo megjelenését kézzel a js/stars.js adja. A hiányzó posztokat kitalált játékosok töltik ki. A valódi klub a Játékosszerkesztőben adatként látszik.
+247 licencelt játékos (köztük 11 legenda) a valódi klubjuk szerint csoportosítva, leíró, angol (város + szín) csapatnévvel és saját, általános pajzsos címerrel (a mezszín a klub hagyományos színeit követi). Az 5-nél kevesebb játékossal szereplő klubok játékosai 4 „World XI” csapatba kerültek, a legendák a „Legends XI”-be. A „Danube Red” csapatot (aktív magyar játékosok, saját tervezésű mezzel és címerrel) és Ronaldo megjelenését kézzel a js/stars.js adja. A hiányzó posztokat kitalált játékosok töltik ki. A valódi klub a Játékosszerkesztőben adatként látszik.
 Frissítés: `pdftotext -raw players.pdf players.txt && python3 tools/roster.py players.txt tools/roster.json`, majd a JSON az `index.html` `rosterData` blokkjába kerül.
 
 ## Külső grafikai elemek
