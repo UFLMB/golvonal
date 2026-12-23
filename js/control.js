@@ -6,12 +6,15 @@ function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;
  if(p.holdT>0){p.holdT-=dt;if(o.p&&o.d<3){shield(p,o.p,dt);p.want.set(0,0,0);if(p.holdT<=0)aiPass(p);return}p.holdT=0}
  if(p.think<=0&&ball.protect<=0){p.think=D.think;
   const clear=D.smart<2||!laneBlocked(p.pos,{x:gx,z:0},p.team)||dG<12;
-  if(dG<24&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:dG<18?0.5:0.13)){const K=teams[1-p.team][0],kd=hyp(K.pos.x-p.pos.x,K.pos.z-p.pos.z);if(dG>8&&kd<dG*0.72&&kd>2.5&&Math.random()<0.25){shoot(p,0.5,false,false,false,'u');return}shoot(p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35);return}
+  if(dG<(TR?24:27)&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:(dG<18?0.8:dG<23?0.42:0.18)*(1+0.35*ment(p.team)))){const K=teams[1-p.team][0],kd=hyp(K.pos.x-p.pos.x,K.pos.z-p.pos.z);if(dG>8&&kd<dG*0.72&&kd>2.5&&Math.random()<0.25){shoot(p,0.5,false,false,false,'u');return}shoot(p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35);return}
+  const X=p.pos.x*ad,M=ment(p.team);
+  if(X>HW-25&&Math.abs(p.pos.z)>11&&Math.random()<(X>HW-13?0.8:0.38)&&crossBall(p))return;
+  if(X<-HW+27&&o.d<2.4&&p.role!=='F'&&Math.random()<0.3-0.1*M){clearBall(p);return}
   if(o.d<2.6&&Math.random()<D.skill*3){skill(p);return}
-  if(o.d<3.2&&Math.random()<0.55&&aiPass(p))return;
+  if(o.d<3.2&&Math.random()<(dG<20?0.35:0.55)&&aiPass(p))return;
   if(o.d<2&&dG>18&&Math.random()<0.2*phy(p)/75){p.holdT=rnd(0.5,1.1);return}
-  if(Math.random()<0.05&&aiPass(p))return}
- let dx=gx-p.pos.x,dz=clamp(p.pos.z*0.5,-10,10)-p.pos.z;const d=hyp(dx,dz)||1;dx/=d;dz/=d;
+  if(Math.random()<(counter(p.team)?0.16:0.1)&&aiPass(p))return}
+ let dx=gx-p.pos.x,wing=Math.abs(p.base.z)>9&&Math.abs(p.pos.z)>10&&p.pos.x*ad>-8&&p.pos.x*ad<HW-(p.role==='F'?24:13),dz=wing?Math.sign(p.pos.z)*(HH-4.5)-p.pos.z:clamp(p.pos.z*0.5,-10,10)-p.pos.z;if(wing)dx=ad*Math.max(8,Math.abs(dx));const d=hyp(dx,dz)||1;dx/=d;dz/=d;
  if(o.d<5){const w=(5-o.d)/5*1.2;dx+=(p.pos.x-o.p.pos.x)/o.d*w;dz+=(p.pos.z-o.p.pos.z)/o.d*w}
  const l=hyp(dx,dz)||1,s=spd(p,o.d>6)*0.9;p.want.set(dx/l*s,0,dz/l*s)}
 function ai(p,dt){if(TR&&TR.d.ai&&TR.d.ai(p,dt))return;if(ball.owner===p){ownerAI(p,dt);return}if(p.role==='GK'){gkAI(p);return}
@@ -21,7 +24,7 @@ function ai(p,dt){if(TR&&TR.d.ai&&TR.d.ai(p,dt))return;if(ball.owner===p){ownerA
  if(p===press2&&press2T>0&&ball.owner&&ball.owner.team!==p.team){steer(p,ball.owner.pos.x+ball.owner.vel.x*0.25,ball.owner.pos.z+ball.owner.vel.z*0.25,spd(p,true));return}
  if(chase.has(p)){const it=intercept();steer(p,it[0],it[1],spd(p,true)*0.95);return}
  if(p.runT>0)p.runT-=dt;const ow=ball.owner;
- if(p.role==='F'&&ow&&ow.team===p.team&&ow!==p&&ow.dir.x*AD[p.team]>0.5&&p.runT<=0&&Math.random()<dt*0.35)p.runT=1.8;
+ if(p.role==='F'&&ow&&ow.team===p.team&&ow!==p&&ow.dir.x*AD[p.team]>0.5&&p.runT<=0&&Math.random()<dt*(TR?0.35:0.6))p.runT=1.8;
  const sp=support.get(p);if(sp&&!(p.role==='F'&&p.runT>0)){steer(p,sp[0],sp[1],spd(p,hyp(sp[0]-p.pos.x,sp[1]-p.pos.z)>8));return}
  const[tx,tz]=formTarget(p);const d=hyp(tx-p.pos.x,tz-p.pos.z),def=ow&&ow.team!==p.team;steer(p,tx,tz,p.runT>0?spd(p,true):d>8||(def&&d>3)?spd(p,d>10):3.8)}
 

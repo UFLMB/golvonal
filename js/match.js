@@ -6,7 +6,7 @@ function radar(){const on=state==='play'||state==='set';if(rdC.hidden===on)rdC.h
 function goal(t){score[t]++;scorer=ball.last&&ball.last.team===t?ball.last:act(teams[t])[9]||act(teams[t])[1];const og=ball.last&&ball.last.team!==t;if(!og)scorer.goals=(scorer.goals||0)+1;
  scorers.push(`${og?ball.last.name+' (OG)':scorer.name} ${minute()}' – ${kits[t].s}`);hud();banner('GOOOAL!',2);
  say(og?`Own goal! ${ball.last.name} puts it into his own net.`:pick([`GOOOAL! ${scorer.name} scores in minute ${minute()}!`,`${scorer.name} buries it! ${kits[0].s} ${score[0]}–${score[1]} ${kits[1].s}.`,`What a finish from ${scorer.name}!`]));
- crowdGoal(t);whistle(1,0.5);offEv('goal',t);goalSide=Math.sign(ball.pos.x);nextKick=1-t;ball.owner=null;ball.shot=false;rpG=rec.length;const sc=scorer;aft={t:0,team:t,sc,og,go:()=>{rpBuf=rec.slice();(t===0&&!og&&!(sc.look&&sc.look.cel>=0)?cineGoalUser:cineGoal)(t,sc,startReplay)}};state='after'}
+ crowdGoal(t);whistle(1,0.5);offEv('goal',t);lost(0.7);TAC.adv=null;goalSide=Math.sign(ball.pos.x);nextKick=1-t;ball.owner=null;ball.shot=false;rpG=rec.length;const sc=scorer;aft={t:0,team:t,sc,og,go:()=>{rpBuf=rec.slice();(t===0&&!og&&!(sc.look&&sc.look.cel>=0)?cineGoalUser:cineGoal)(t,sc,startReplay)}};state='after'}
 let aft=null,rpG=0,rpCut=false,rpPass=0,recT=0,recDt=1/60;
 function afterGoal(dt){const a=aft,sd=goalSide||1,b=ball.pos;a.t+=dt;physics(dt);if(Math.abs(b.x)>HW)ball.vel.multiplyScalar(Math.max(0,1-dt*1.6));
  for(const p of players){if(p.out)continue;if(p===a.sc){if(a.t<0.35)p.want.set(p.vel.x,0,p.vel.z);else{const cz=Math.sign(p.pos.z)||1;steer(p,sd*(HW-6),clamp(p.pos.z+cz*14,-HH+3,HH-3),spd(p,true)*0.9);setPose(p,'up',0.3)}}
@@ -29,11 +29,11 @@ function endReplay(){$('rpl').style.display='none';state='set';cineKick(nextKick
 function finish(){crowd(0.05);state='end';const[a,b]=score;$('endt').textContent=a>b?'VICTORY!':a<b?'DEFEAT':'DRAW';
  const pt=poss[0]+poss[1]||1;const mm=motmPick();$('ends').innerHTML=`${kits[0].n} ${a} – ${b} ${kits[1].n}<br>Player of the Match: #${mm.num} ${mm.name} (${kits[mm.team].s})<br>Possession: ${Math.round(poss[0]/pt*100)}% – ${Math.round(poss[1]/pt*100)}% · Shots: ${shots[0]} – ${shots[1]}<br>${scorers.join('<br>')}`;$('end').style.display='flex'}
 // fő ciklus
-function update(dt){recDt=dt;if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]=0;return}if(state==='set'&&!cine&&cineQ.length){cineQ.shift()();return}if(state==='cine'){if(cine)cineTick(dt);for(const k in edge)edge[k]=0;return}if(state==='play'||state==='set'||state==='after')updOfficials(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
+function update(dt){recDt=dt;if(state==='menu'){sceneTick(dt);for(const k in edge)edge[k]=0;return}if(state==='set'&&!cine&&cineQ.length){cineQ.shift()();return}if(state==='cine'){if(cine)cineTick(dt);for(const k in edge)edge[k]=0;return}if(state==='play'||state==='set'||state==='after')updOfficials(dt);if(state==='play'||state==='set')tacTick(dt);if(state==='intro'){introT+=dt;if(introT>6)state='set'}
  if(TR&&(state==='play'||state==='set')){trTick(dt);if(state!=='play'&&state!=='set'){for(const k in edge)edge[k]=0;return}}
  if(state==='play'){if(!TR)clock+=dt*90/MATCH;
-  if(half===1&&clock>=45){half=2;clock=45;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('HALF-TIME',2);whistle(2);say('Half-time whistle.');cineWhistle(false,()=>cineRoom(()=>cineKick(1,()=>kickoff(1))))}
-  else if(clock>=90){clock=90;hud();cineWhistle(true,()=>cineOutro(finish))}
+  if(!TR&&half===1&&timeUp()){half=2;clock=45;TAC.stop=0;TAC.add=null;TAC.adv=null;boardT=0;board4.visible=false;players.forEach(p=>p.sta=Math.min(100,p.sta+12));hud();banner('HALF-TIME',2);whistle(2);say('Half-time whistle.');cineWhistle(false,()=>cineRoom(()=>cineKick(1,()=>kickoff(1))))}
+  else if(!TR&&half===2&&timeUp()){boardT=0;board4.visible=false;hud();cineWhistle(true,()=>cineOutro(finish))}
   else{pickChasers();handleUser(dt,false);
    if(state==='play'){for(const p of players)if(!p.out&&p!==user)ai(p,dt);for(const p of players)if(!p.out){move(p,dt);tire(p,dt)}}
    if(state==='play'){for(const p of players)if(p!==user&&p!==ball.owner)restless(p,dt);separate();updBall(dt)}

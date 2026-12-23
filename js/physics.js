@@ -58,6 +58,8 @@ function aimShot(f,gx,tz,th,sp,w,vy0){const dx=gx-f.x,dz=tz-f.z,d=hyp(dx,dz)||1;
  for(let i=0;i<6;i++){const r=simTo(f,vx,vy,vz,w,gx);if(!r)break;vz+=(tz-r.z)/r.t;vy+=(th-r.y)/r.t}return[vx,clamp(vy,-2,25),vz]}
 function intercept(){const b=ball.pos,v=ball.vel;if(!ball.owner&&b.y>R+0.3){const t=(v.y+Math.sqrt(Math.max(0,v.y*v.y+2*G*(b.y-R))))/G*0.9;return[b.x+v.x*t*0.85,b.z+v.z*t*0.85]}return[b.x+v.x*0.35,b.z+v.z*0.35]}
 function receive(p,sp){if(ball.offside===p){offsideCall(p);return}
+ // belenyúl az ellenfél passzába: a labda megpattan a lábán, és bárhová mehet
+ if(!TR&&p!==user&&p.role!=='GK'&&p.team!==ball.lastTouch&&sp>8.5&&ball.pos.y<0.8&&Math.random()<0.3){const a=Math.atan2(ball.vel.z,ball.vel.x)+(Math.random()<0.5?-1:1)*rnd(0.5,1.9),s=sp*rnd(0.4,0.75),zs=Math.sin(a)*s;kick(p,Math.cos(a)*s,Math.abs(p.pos.z)>HH-11?Math.sign(p.pos.z)*Math.max(5,Math.abs(zs)):zs,rnd(0.2,2.6));p.kickT=0;act1(p,'block',0.4);ball.target=null;ball.noOff=false;say(`${p.name} gets a foot in!`,true);return}
  if(p.role!=='GK'){const ctl=8+p.st.pas*0.12-(ball.pos.y>0.6?3:0)+(p===user&&!autoNow?5:0),heavy=clamp((sp-ctl)/12,0,0.7);
   if(Math.random()<heavy){const vx=ball.vel.x/sp*0.6+p.dir.x*0.4,vz=ball.vel.z/sp*0.6+p.dir.z*0.4,l=hyp(vx,vz)||1,s=sp*rnd(0.25,0.45);
    const Y0=ball.pos.y;kick(p,vx/l*s,vz/l*s,0.8);p.kickT=0;act1(p,Y0>0.95?'chest':Y0>0.5?'thigh':'trap',0.35);ball.target=p.team===0&&p!==user?null:p;ball.tgT=0;say(`${p.name}'s touch gets away from him.`,true);return}}
@@ -65,8 +67,10 @@ function receive(p,sp){if(ball.offside===p){offsideCall(p);return}
 function wantsVolley(p){if(p===user)return!!(btn.b2||keys.Space);return hyp(AD[p.team]*HW-p.pos.x,p.pos.z)<20&&Math.random()<0.5}
 function volley(p){const pw=p===user?Math.max(0.45,charge):rnd(0.5,0.8);charge=0;shoot(p,pw,p===user,false,true)}
 function header(p,sp){const ad=AD[p.team],gx=ad*HW,dG=hyp(gx-p.pos.x,p.pos.z);p.jumpT=0.45;p.hdQ=0.3;p.hdP=[ball.pos.x-p.pos.x,ball.pos.y,ball.pos.z-p.pos.z];
- if(dG<18&&p.pos.x*ad>0){let tz=rnd(-GW+0.4,GW-0.4);if(p===user){const v=inputVec();if(v.x*ad>0.1)tz=clamp(p.pos.z+v.z/v.x*(gx-p.pos.x),-GW-1,GW+1)}
+ if(dG<(p===user?18:15)&&p.pos.x*ad>0){let tz=rnd(-GW+0.4,GW-0.4);if(p===user){const v=inputVec();if(v.x*ad>0.1)tz=clamp(p.pos.z+v.z/v.x*(gx-p.pos.x),-GW-1,GW+1)}
   const tight=nearestOpp(p).d<1.6?1.7:1;tz+=gauss()*(1.3+(100-p.st.sho)*0.03)*tight;const w=[0,0,0],v=aimShot({x:ball.pos.x,y:ball.pos.y,z:ball.pos.z},gx,tz,Math.max(R,rnd(0.3,1.8)+gauss()*0.8*tight),clamp(12+sp*0.32,13,20),w);kick(p,v[0],v[2],v[1],w);ball.hd=true;ball.sD=dG;ball.sT=0;teams[1-p.team][0].rt=rnd(0.18,0.3);teams[1-p.team][0].rerr=gauss()*0.4;ball.shot=true;shots[p.team]++;say(`${p.name} heads at goal!`)}
  else if((p.pos.x+gx)*ad<8&&Math.abs(p.pos.z)>GW+1.5&&p!==user&&nearestOpp(p).d<3&&Math.random()<0.4){kick(p,-ad*rnd(8,10),Math.sign(p.pos.z)*rnd(1,4),rnd(2,4));say(`${p.name} heads it behind.`,true)}
- else{let tx=p.pos.x+ad*20,tz=p.pos.z*0.6;for(const m of teams[p.team]){if(m===p||m.out||m.role==='GK')continue;const dx=m.pos.x-p.pos.x,d=hyp(dx,m.pos.z-p.pos.z);if(dx*ad>3&&d<22&&nearestOpp(m).d>3){tx=m.pos.x;tz=m.pos.z;break}}
-  const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,s=clamp(7+d*0.45,9,17);kick(p,dx/d*s*0.85,dz/d*s*0.85,s*0.45);ball.hd=true;say(`${p.name} heads it on.`,true)}}
+ else if(p!==user&&p.pos.x*ad<8&&Math.abs(p.pos.z)>HH-15&&nearestOpp(p).d<4&&Math.random()<0.6){kick(p,ad*rnd(1,6),Math.sign(p.pos.z)*rnd(8,11),rnd(2.5,4.5));say(`${p.name} heads it into touch.`,true)}
+ else{ // a legjobb helyzetben lévő társhoz fejel; az alapvonal közelében vissza, nem ki a pályáról
+  let tx=clamp(p.pos.x*ad+16,-HW,HW-13)*ad,tz=p.pos.z*0.6,bs=-3;for(const m of teams[p.team]){if(m===p||m.out||m.role==='GK')continue;const dx=(m.pos.x-p.pos.x)*ad,d=hyp(dx,m.pos.z-p.pos.z);if(d<3||d>20)continue;const s=Math.min(6,nearestOpp(m).d)*1.3+dx*(p.pos.x*ad<-HW+25?0.35:0.15)-d*0.2-(p.pos.x*ad<-HW+25&&dx<0?9:0)-(isOff(p,m)?9:0);if(s>bs){bs=s;tx=m.pos.x+m.vel.x*0.4;tz=m.pos.z+m.vel.z*0.4}}
+  const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,s=clamp(5+d*0.5,6.5,15);kick(p,dx/d*s*0.85,dz/d*s*0.85,s*0.45);ball.hd=true;say(`${p.name} heads it on.`,true)}}

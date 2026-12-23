@@ -587,7 +587,7 @@ test('felvezetés és levezetés: 45-45 mp, minden él, átugorható', { timeout
         if (cine !== c) { lens.push(+(t - ct).toFixed(1)); ct = t; c = cine; } } lifeOff(); out.t[name] = [+t.toFixed(1), lens, state]; };
     for (let i = 0; i < 3; i++) play('eleje' + i, () => start());
     out.clean = [SHB.every(b => !b.m.visible), !coin.visible, !cup.visible, bm.visible, kids.length === 0, players.every(p => !p.eye), crowdFar.count];
-    for (const [n, a, b] of [['győzelem', 2, 1], ['vereség', 0, 3], ['döntetlen', 1, 1]]) play(n, () => { start(); endCine(); cine = null; cineQ.length = 0; showOff(); state = 'play'; score[0] = a; score[1] = b; half = 2; aiSubStage = 2; clock = 90; ball.owner = null; ball.pos.set(0, R, 0); update(1 / 60); });
+    for (const [n, a, b] of [['győzelem', 2, 1], ['vereség', 0, 3], ['döntetlen', 1, 1]]) play(n, () => { start(); endCine(); cine = null; cineQ.length = 0; showOff(); state = 'play'; score[0] = a; score[1] = b; half = 2; aiSubStage = 2; clock = 90; TAC.add = 0; ball.lastTouch = 0; ball.owner = null; ball.pos.set(0, R, 0); update(1 / 60); });
     out.clean2 = [SHB.every(b => !b.m.visible), !cup.visible, bm.visible];
     start(); let n = 0; const c0 = crowdFar.count; while (state === 'cine' && n < 9) { for (let i = 0; i < 30; i++) update(1 / 30); endCine(); n++; } out.skip = [n, state, SHB.every(b => !b.m.visible), bm.visible, crowdFar.count >= c0, players.every(p => p.g.visible || p.out)]; setUser = su; state = 'menu'; return out;
   });
@@ -643,4 +643,21 @@ test('visszajátszás: 1 perc visszatekerhető, a bírók jelzései is benne van
     prevState = 'play'; state = 'paused'; openRV(); o.view = [state, +((rv.buf.length - 1) / 60).toFixed(0)]; const k = rv.buf.length - 1 - 90; applyFrame(rv.buf, k); o.flag = +A.arms[A.fh].quaternion.angleTo(q).toFixed(2); $('rvs').value = 0; $('rvs').dispatchEvent(new Event('input')); rvCam(1 / 60); o.label = $('rvt2').textContent; const t = performance.now(); for (let i = 0; i < 3000; i++) applyFrame(rv.buf, i + 0.5); o.ms = +((performance.now() - t) / 3000).toFixed(4); closeRV(); o.back = state;
     $('pm').style.display = 'none'; setUser = su; state = 'menu'; return o; });
   console.log('Visszajátszás:', JSON.stringify(r)); assert.equal(r.len, 3600); assert.equal(r.uniq, 3600); assert.ok(r.fresh <= 2, 'nem hasznosítja újra a memóriát'); assert.ok(r.mb < 12); assert.ok(r.down && r.flag < 0.15, 'zászlójelzés'); assert.deepEqual(r.view, ['rview', 60]); assert.equal(r.label, '−1:00'); assert.equal(r.back, 'paused'); assert.ok(r.ms < 0.5);
+});
+
+test('meccsmenet: hosszabbítás, bedobások, előnyszabály, pontos passzok, állás szerinti taktika', { timeout: 200000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { add: [], end: [], thr: 0, gk: 0, pass: 0, ok: 0, hud: '' }, su = setUser, sp = setPiece, pt = passTo, hd = header, mr = Math.random, cw = cineWhistle; let pk = null, fin = false, s = 4242; cineWhistle = (e, n) => { if (e) fin = true; cw(e, n); }; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    setUser = () => { user = null; }; setPiece = (...a) => { if (a[3] === 'thr') o.thr++; if (a[3] === 'gk') o.gk++; sp(...a); }; passTo = (p, m, t) => { pk = p; o.pass++; pt(p, m, t); }; header = (p, v) => { if (pk && p.team === pk.team) o.ok++; pk = null; hd(p, v); };
+    for (let g = 0; g < 6; g++) { start(); user = null; let f = 0, h = 1; fin = false; while (f++ < 40000 && !fin) { const c = clock, a = TAC.add; update(state === 'cine' ? 0.3 : 1 / 30); if (half !== h) { h = half; o.end.push([c, 45, a]); } if (half === 2 && clock > 91 && !o.hud) { hud(); o.hud = $('tm').textContent; } const w = ball.owner; if (pk && w && w !== pk) { if (w.team === pk.team) o.ok++; pk = null; } }
+      o.end.push([clock, 90, TAC.add]); cine = null; cineQ.length = 0; showOff(); state = 'menu'; }
+    // taktika: vesztésre állva feljebb, vezetésnél mélyebben
+    start(); cine = null; cineQ.length = 0; showOff(); user = null; state = 'play'; half = 2; clock = 85; score[0] = 0; score[1] = 1; for (let i = 0; i < 40; i++) { TAC.mT = 0; tacTick(0.03); } o.m = [ment(0), ment(1)];
+    // előnyszabály: a labda a csapattársé marad, elvesztéskor visszafújja
+    const T = teams[0], v = T[9], q = T[10], f = teams[1][3]; for (const p of players) p.pos.set(-40 * AD[0], 0, p.i * 2 - 10); v.pos.set(10 * AD[0], 0, 5); q.pos.set(13 * AD[0], 0, 8); f.pos.set(9 * AD[0], 0, 5); give(v); ball.pos.set(v.pos.x, R, v.pos.z); let back = 0; o.adv = [advantage(f, v, () => back++), !!TAC.adv]; give(f); tacTick(0.03); o.adv.push(back, TAC.adv);
+    setUser = su; setPiece = sp; passTo = pt; header = hd; Math.random = mr; cineWhistle = cw; tacReset(); state = 'menu'; return o; });
+  console.log('Meccsmenet:', JSON.stringify(r));
+  for (const [c, L, a] of r.end) { assert.ok(a >= (L === 90 ? 1 : 0) && a <= 7); assert.ok(c >= L + a - 0.05 && c <= L + a + 1.3, `${L}+${a}: ${c}`); }
+  assert.match(r.hud, /^90\+\d+:\d\d$/); assert.ok(r.thr / 6 >= 2, `bedobás ${r.thr}`); assert.ok(r.gk / 6 <= 7.5, `kirúgás ${r.gk}`); assert.ok(r.ok / r.pass > 0.7, `passz ${r.ok / r.pass}`);
+  assert.ok(r.m[0] > 0.6 && r.m[1] < -0.3); assert.deepEqual(r.adv, [true, true, 1, null]);
 });

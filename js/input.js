@@ -30,7 +30,7 @@ function btnLabels(m){if(btnLabels.m===m)return;btnLabels.m=m;$('btns').classLis
 btnLabels('att');
 
 function start(){groundSet(false);TR=null;document.body.classList.remove('train');if(ballMode==='random')paintBall(rollBall());ST={pass:[0,0],tkl:[0,0],cor:[0,0],foul:[0,0],card:[0,0]};initAudio();if(AC&&AC.resume)AC.resume();formKey=$('sf').value;$('tb').style.display='flex';let h=+$('sh').value,a=+$('sa').value;if(a===h)a=(h+1)%CLUBS.length;D=DIFFS[+$('sd').value];MATCH=+$('sl').value;
- buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];hud();$('menu').style.display='none';$('end').style.display='none';
+ buildTeams(h,a);score=[0,0];shots=[0,0];poss=[0,0];scorers=[];clock=0;half=1;rec=[];tacReset();hud();$('menu').style.display='none';$('end').style.display='none';
  setUser(teams[0][9]);kickoff(0);applyQ($('sq').value);showOff();cineIntro(()=>cineKick(0,()=>kickoff(0)));banner(`${kits[0].s} – ${kits[1].s}`,3);say(`Welcome to the SDG Stadium! ${kits[0].n} vs ${kits[1].n}. (Tap to skip.)`);
  if(touch)goFull()}
 const togSnd=()=>{sndMute(!muted);$('snd').classList.toggle('off',muted)};$('snd').onclick=togSnd;$('pb').onclick=pauseGame;$('sbb').onclick=pauseGame;$('aub').onclick=()=>setAuto(!autoOn);addEventListener('keydown',e=>{if(e.code==='KeyG'&&!e.repeat&&(state==='play'||state==='set'))setAuto(!autoOn)});$('cmb').onclick=()=>{zoomI=(zoomI+1)%ZOOM.length;try{localStorage.setItem('pitch11_cam',zoomI)}catch(e){}say(`Camera: ${['Close','Medium','Wide'][zoomI]}`)};$('res').onclick=resume;$('pmf').onchange=e=>{formKey=e.target.value;kits[0].form=formKey;applyForm(0,formKey);say(`New formation: ${FN[formKey]}.`)};
