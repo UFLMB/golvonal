@@ -35,8 +35,42 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 ## Irányítás (gépen)
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
 
+## A kód felépítése
+Az `index.html` csak a képernyők vázát és a betöltőt tartalmazza, a kinézet a `css/style.css`-ben, a játék a `js` mappában van. A fájlok klasszikus szkriptek közös hatókörrel (nincs build, fájlból megnyitva is működik), és az `index.html` elején felsorolt sorrendben töltődnek be.
+
+| Fájl | Mi van benne |
+|---|---|
+| `js/teams.js` | Csapatok és játékosok alapadatai |
+| `js/core.js` | Alapok: állandók, segédfüggvények, csapatok, jelenet, fények |
+| `js/pitch.js` | Pálya, gyep, kapuk, zászlók |
+| `js/stadium.js` | Stadion: lelátók, tető, reklámtáblák |
+| `js/crowd.js` | Élő közönség (közeli 3D-s és távoli, elmosódó nézők) |
+| `js/venue.js` | Kispad, kijelző, stadionhangulat, alagút, öltözők, sajtóterem, konfetti |
+| `js/players.js` | Játékosok: modell, arc, távoli részletesség, csapatépítés, cserék |
+| `js/markers.js` | Jelölők a játékosok fölött és a képernyő szélén |
+| `js/ball.js` | A PITCH11 labda kinézete |
+| `js/play.js` | Állapot, passz, lövés, ujjhúzásos rúgások, cselek, szerelés |
+| `js/setpieces.js` | Pontrúgások: szöglet, kirúgás, felállás |
+| `js/keeper.js` | Kapus: vetődés, kijövetel, beadás, kidobás, döntések |
+| `js/control.js` | Gépi döntések, játékosváltás, autoplay, a játékos irányítása |
+| `js/anim.js` | Mozgásanimáció, érzelmek, személyzet, haladás a pályán |
+| `js/physics.js` | Testi ütközések és labdafizika, átvétel, fejelés |
+| `js/saves.js` | Védések, blokkok, labdabirtoklás, játékvezetők |
+| `js/cutscenes.js` | Átvezetők, gólöröm, visszajátszás indítása |
+| `js/match.js` | A meccs menete: kijelző, térkép, szabályok, fő ciklus, kamera |
+| `js/system.js` | Felbontás, FPS-korlát, fagyásvédelem, hang |
+| `js/input.js` | Billentyűzet, joystick, gombok, meccsindítás |
+| `js/editor.js` | Játékosszerkesztő és csapatimport |
+| `js/replay.js` | Visszajátszás-néző |
+| `js/menu.js` | Főmenü és élő háttérjelenetei |
+| `js/training.js` | Edzőközpont: edzőpálya és gyakorlatok |
+| `js/help.js` | Tutorial és HOW TO PLAY |
+| `js/main.js` | Indítás: beállítások betöltése, első képkocka |
+
+**Új verzió:** `node tools/version.mjs 0.35` (egyszerre átírja a logót, a verziószámot és a fájlok `?v=` jelölését, így a telefonok biztosan a friss kódot kapják). **Új js fájl:** elég felvenni az `index.html` elején lévő listába. **Teszt:** `cd tests && npm install && npm test`.
+
 ## Offline mód és hibanapló
-Az első megnyitás után net nélkül is elindul (`sw.js`). A 3D motor (Three.js r128, MIT) és a betűk (Barlow Condensed, OFL) a `vendor` mappában vannak. Ha új fájl kerül a játékba, a `sw.js` CORE listájába is fel kell venni, és a `C` verziót növelni. SETTINGS → COPY DIAGNOSTICS: a telefon adatai, az FPS és a hibák a vágólapra.
+Az első megnyitás után net nélkül is elindul (`sw.js`). A 3D motor (Three.js r128, MIT) és a betűk (Barlow Condensed, OFL) a `vendor` mappában vannak. A js és css fájlok listáját magától kiolvassa az `index.html`-ből; ha új kép vagy betűtípus kerül a játékba, azt a `sw.js` CORE listájába kell felvenni, és a `C` verziót növelni. SETTINGS → COPY DIAGNOSTICS: a telefon adatai, az FPS és a hibák a vágólapra.
 
 ## Teljes képernyő
 A töltés végén a TAP TO PLAY érintés kapcsolja be (a böngészők csak érintésre engedik). Telepítve (böngésző menü → Hozzáadás a kezdőképernyőhöz) rögtön teljes képernyőn, fekvő nézetben indul.

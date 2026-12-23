@@ -1,24 +1,17 @@
 // Meccsteszt: böngészőben, gyorsítva végigjátszik néhány teljes gép-gép meccset.
-// Az index.html-t nem módosítja, csak a memóriában nyitja ki a kód külső { } blokkját.
+// A játék js/ fájljai klasszikus szkriptek közös hatókörrel, ezért a tesztek közvetlenül elérik a függvényeket.
 // Futtatás: cd tests && npm install && npx playwright install chromium && npm test
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 const ROOT = new URL('../', import.meta.url);
 const SEEDS = Array.from({ length: Number(process.env.MECCSEK) || 6 }, (_, i) => i + 1);
-const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
+const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg', js: 'text/javascript', css: 'text/css', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 let browser, touchPage, results, pageErrors = [];
 
-async function openedHtml() {
-  const s = (await readFile(new URL('index.html', ROOT), 'utf8')).replace(/\r\n/g, '\n');
-  const tag = '<script type="text/plain" id="game">', open = tag + '\n{\n', close = '\n}\n</script>';
-  const a = s.indexOf(open), b = s.lastIndexOf(close);
-  assert.ok(a > 0 && b > a, 'Megváltozott az index.html kerete, a teszt betöltőjét is igazítani kell');
-  return s.slice(0, a) + tag + '\n' + s.slice(a + open.length, b) + '\n</script>' + s.slice(b + close.length);
-}
 
 // A böngészőben fut. Páratlan seed: 0-1. csapat, páros: felcserélve, hogy a csapaterő ne torzítson.
 function playMatch(seed) {
@@ -50,7 +43,6 @@ function playMatch(seed) {
 }
 
 before(async () => {
-  const html = await openedHtml();
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const open = async phone => {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: phone, isMobile: phone });
@@ -60,8 +52,7 @@ before(async () => {
     await page.route('**/*', async route => {
       const u = new URL(route.request().url());
       if (u.host !== 'pitch11.test') return route.abort();
-      if (u.pathname === '/') return route.fulfill({ body: html, contentType: TYPES.html });
-      try { return await route.fulfill({ body: await readFile(new URL('.' + u.pathname, ROOT)), contentType: TYPES[u.pathname.split('.').pop()] || 'text/plain' }); }
+      try { return await route.fulfill({ body: await readFile(new URL('.' + (u.pathname === '/' ? '/index.html' : u.pathname), ROOT)), contentType: TYPES[(u.pathname === '/' ? 'x.html' : u.pathname).split('.').pop()] || 'text/plain' }); }
       catch { return route.fulfill({ status: 404 }); }
     });
     await page.goto('http://pitch11.test/', { waitUntil: 'load', timeout: 90000 });
@@ -80,6 +71,11 @@ after(() => browser?.close());
 const total = k => results.reduce((n, m) => n + m[k], 0);
 const sum = (k, i) => results.reduce((n, m) => n + (i === undefined ? m[k][0] + m[k][1] : m[k][i]), 0);
 
+test('modulok: minden js fájl be van kötve, egyforma verzióval, és egyik sem nő óriásira', async () => {
+  const h = await readFile(new URL('index.html', ROOT), 'utf8'), L = [...h.matchAll(/(js|css)\/([\w-]+)\.\1\?v=([\d.]+)/g)], files = await readdir(new URL('js/', ROOT));
+  assert.deepEqual(files.map(f => f.replace('.js', '')).sort(), L.filter(m => m[1] === 'js').map(m => m[2]).sort()); assert.equal(new Set([...L.map(m => m[3]), h.match(/v:'([\d.]+)'/)[1], h.match(/opacity:\.5">v([\d.]+)/)[1]]).size, 1, 'eltérő verziók: node tools/version.mjs');
+  assert.ok(L.length > 20 && h.length < 25000); for (const f of files) if (f !== 'teams.js') assert.ok((await readFile(new URL('js/' + f, ROOT))).length < 60000, f + ' túl nagy, érdemes kettévágni');
+});
 test('a játék hiba nélkül betölt', () => assert.deepEqual(pageErrors, []));
 test('minden meccs lemegy a 90. percig', () => { for (const m of results) { assert.equal(m.error, null); assert.ok(m.clock >= 90, `#${m.seed} megállt: ${m.clock}. perc`); } });
 test('nem ragad be átvezetőben vagy pontrúgásnál', () => { for (const m of results) assert.ok(m.maxWait < 1500, `#${m.seed}: ${m.maxWait} lépés állás`); });

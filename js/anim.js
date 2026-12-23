@@ -1,0 +1,143 @@
+// PITCH11 – Mozgásanimáció, érzelmek, személyzet, haladás a pályán
+// ---- Mozgásanimáció (csak látvány) ----
+const mix=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
+// Futólépés: ph = lépésfázis, s = sebesség. Csípő: + hátra, - előre; térd: + hajlít
+const stride=s=>1.1+0.38*s;
+function gait(ph,s){const r=Math.min(1,s/8.5),m=Math.min(1,s/1.2),A=(0.4+0.55*r)*m,K=(0.75+1.35*r)*m,h=q=>A*Math.sin(q)-0.2*r,k=q=>0.1+0.12*r+K*Math.pow(Math.max(0,Math.cos(q-0.85*Math.PI)),1.4);
+ return{h:[h(ph),h(ph+Math.PI)],k:[k(ph),k(ph+Math.PI)],arm:(0.35+0.65*r)*m*Math.sin(ph),el:-(0.2+1.25*Math.min(1,s/4.5)),y:(0.02+0.06*r)*m*(1-Math.cos(2*ph))/2}}
+// ==== Mindenki él: érzelmek, személyzet, folyamatos apró mozgás ====
+// Esemény -> ki mit érez: gól, helyzet, védés, szabálytalanság, lap
+function emo(ev,team,x=ball.pos.x,z=ball.pos.z){const A=act(teams[team]||[]),B=act(teams[1-team]||[]),some=(L,n,k,r=26)=>{let c=0;for(const p of near(L,x,z,L.length)){if(c>=n)break;if(p===ball.owner||(p===user&&state==='play')||p.acT>0||p.poseT>0||hyp(p.pos.x-x,p.pos.z-z)>r)continue;act1(p,pick(k),rnd(0.9,1.6));if(!k.includes('clap'))p.talkT=1;c++}};
+ if(ev==='miss'){some(A,3,['headh','clap','clap','no']);some(B,3,['order','clap','order']);crowdOoh[team]=1;crowdOoh[2]=0.8;coachDo(team,['head','calm','talk']);coachDo(1-team,['claps','aim'])}
+ else if(ev==='save'){some(A,2,['headh','clap']);some(B,3,['clap','clap','order']);crowdOoh[team]=1;crowdOoh[2]=0.7;crowdClap=0.6;coachDo(team,['head','claps']);coachDo(1-team,['claps','fist'])}
+ else if(ev==='foul'){some(A,3,['plead','plead','no'],18);some(B,2,['no','plead'],14);crowdOoh[team]=0.7;coachDo(team,['armsout','talk']);coachDo(1-team,['calm','claps'])}
+ else if(ev==='goal'){crowdSad[1-team]=1;coachDo(team,['up','fist'],3);coachDo(1-team,['head','hips'],3)}
+ else if(ev==='win'){some(A,2,['clap','order'],16);crowdClap=Math.max(crowdClap,0.4)}}
+function coachDo(k,L,t=1.8){const c=coaches[k];if(c&&!(c.busy>0)){setPose(c,pick(L),t);c.gT=t+rnd(0.3,1);if(L.includes('talk')||L.includes('aim')||L.includes('armsout'))c.talkT=t}}
+const CALM=['crossed','hips','talk','aim','claps','watch','hips','calm','crossed'],HOT=['talk','aim','armsout','talk','claps','calm','aim'];
+// Edzők, bírók, kabala, negyedik bíró, fotósok: ha épp semmi sem mozgatja őket, a saját dolgukat csinálják
+function staffTick(dt,T){const calm=state==='play'||state==='set'||state==='after'||state==='replay'||state==='cine';if(!calm)return;
+ coaches.forEach((c,k)=>{if(!c)return;const atPitch=Math.abs(c.pos.z+HH+1.2)<1.1&&Math.abs(c.pos.x)<13,moved=c.lx!==undefined&&hyp(c.pos.x-c.lx,c.pos.z-c.lz)>0.004&&!c.walk;if(moved)c.busy=0.6;else if(c.busy>0)c.busy-=dt;
+  if(!(c.busy>0)){const d=score[k]-score[1-k],hot=clock>70&&d<=0||Math.abs(ball.pos.x)>HW-24;if((c.gT=(c.gT??rnd(0,2))-dt)<0){c.gT=rnd(1.6,3.6);if(!(c.poseT>0)){const g=pick(hot?HOT:CALM);setPose(c,g,rnd(1.4,3));if(g==='talk'||g==='aim'||g==='armsout')c.talkT=1.6}if(Math.random()<0.6)c.tx=(k?7.5:-7.5)+rnd(-2.6,2.6)}
+   if(atPitch&&state!=='replay'){c.walk=true;npcWalk(c,c.tx??c.pos.x,-(HH+1.2),dt,ball.pos.x,ball.pos.z)}}c.walk=false;c.lx=c.pos.x;c.lz=c.pos.z});
+ refs.forEach((r,i)=>{const s=r.vel?hyp(r.vel.x,r.vel.z):0,mv=r.lx!==undefined&&hyp(r.pos.x-r.lx,r.pos.z-r.lz)>0.01;r.lx=r.pos.x;r.lz=r.pos.z;if(!mv&&r.vel&&state==='cine')r.vel.multiplyScalar(0.7);if(state==='cine'&&!mv&&Math.abs(r.pos.z)<HH+4&&cine&&!cine.shots[cine.i].noMove)npcWalk(r,r.pos.x,r.pos.z,dt,ball.pos.x,ball.pos.z);if(mv||(s>0.5&&state!=='cine')||r.poseT>0||r.flagT>0||r.ptT>0)return;if((r.gT=(r.gT??rnd(0,3))-dt)<0){r.gT=rnd(2.5,5.5);setPose(r,pick(i?['hips','watch','talk','calm']:['watch','hips','note','calm','talk']),rnd(1,2.2))}});
+ if(fo4&&!(fo4.poseT>0)&&(fo4.gT=(fo4.gT??1)-dt)<0){fo4.gT=rnd(0.4,2);setPose(fo4,pick(['note','watch','hips','talk','note','crossed']),rnd(1.5,3.5))}
+ if(mascot&&!(mascot.poseT>0)&&(mascot.gT=(mascot.gT??0.5)-dt)<0){mascot.gT=rnd(0.2,1);setPose(mascot,exc[0]>0.2?pick(['up','jumpspin','dance']):pick(['dance','wave','claps','heart','robot','dance','chest']),rnd(2,4))}
+ for(const p of photogs){const g=p.g,dx=ball.pos.x-g.position.x,dz=ball.pos.z-g.position.z;let d=Math.atan2(dx,dz)-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*3);p.h.rotation.x=-0.05+0.1*Math.sin(T*0.9+p.f)+(Math.sin(T*0.31+p.f*3)>0.75?0.5:0);p.h.position.y=0.86+0.02*Math.sin(T*1.7+p.f);g.position.y=0.015*Math.sin(T*1.3+p.f)}}
+// Ha egy játékos áll és épp nincs dolga: beszél, int, igazgatja magát, nyújt, a helyén topog
+function restless(p,dt){if(p.out)return;const s=hyp(p.vel.x,p.vel.z);if(s>0.35||p.acT>0||p.poseT>0||p.stun>0.1||p.dvA>0||p.spA>0||p.thr||p.fallT>0){p.rsT=rnd(0.3,1.6);return}if((p.rsT=(p.rsT??Math.random())-dt)>0)return;p.rsT=rnd(0.9,2.6);
+ const d=score[p.team]-score[1-p.team],late=clock>75,own=(ball.owner?ball.owner.team:ball.lastTouch)===p.team;const L=p.role==='GK'?['order','clap','stretch','order','jog']:state==='cine'?(d<0?['no','talk','order','headh','socks']:['clap','talk','nod','stretch','hi5']):own?['order','call','talk','jog','stretch','clap']:['order','talk','jog','socks','clap',late&&d<0?'plead':'stretch'];const k=pick(L);act1(p,k,k==='socks'?1.5:k==='stretch'?1.8:rnd(0.9,1.5));if(k==='talk'||k==='order'||k==='no')p.talkT=1.2}
+// Pontrúgásnál senki sem áll szoborként: egy-két lépést helyezkedik
+function shuffle(p,dt){if(p.role==='GK'&&(setType==='pen'||setType==='gk'))return;const wall=setType==='fk'&&setTaker&&p.team!==setTaker.team&&hyp(p.pos.x-setBall.x,p.pos.z-setBall.z)<11;if(wall){restless(p,dt);return}
+ if(!p.shX||p.shS!==setBall){p.shS=setBall;p.shX=[p.pos.x,p.pos.z];p.sh=null;p.shW=rnd(0.1,1.5)}if((p.shW-=dt)<0){p.shW=rnd(0.8,2.4);const r=setType==='corner'&&Math.abs(p.pos.x)>HW-18?1:0.8,a=Math.random()*6.28;p.sh=[p.shX[0]+Math.cos(a)*r*Math.random(),p.shX[1]+Math.sin(a)*r*Math.random()]}
+ if(p.sh&&Math.abs(p.sh[0])<HW-0.3){const x=p.sh[0]-p.pos.x,z=p.sh[1]-p.pos.z,l=hyp(x,z);if(l>0.12){const v=setType==='corner'?2.1:1.3;p.want.set(x/l*Math.min(v,l*3),0,z/l*Math.min(v,l*3))}else p.sh=null}restless(p,dt)}
+// Lélegzés, testsúly, tekintet: a kész pózra kerül rá, és a következő képkocka előtt lekerül
+const lifeL=[];
+function lifeOn(dt,T){lifeL.length=0;const f=(h,i,sta)=>{const b=h.b;if(!b)return;const mv=h.vel?hyp(h.vel.x,h.vel.z):0,k=1-clamp(mv/2,0,1),q=i*1.7,br=Math.sin(T*(1.9+(100-sta)*0.045)+q)*(0.012+(100-sta)*0.0004),sw=Math.sin(T*0.83+q)*0.6+Math.sin(T*0.37+q*2)*0.4,o={b,x:br,z:sw*0.028*k,y:br*0.35,h:null,a:0};if(!(k>0)&&!(sta<70))return;
+  b.rotation.x+=o.x;b.rotation.z+=o.z;b.position.y+=o.y;if(h.legs&&k>0.5&&!(h.pose==='sit')){o.l=h.legs;h.legs[0].rotation.z-=o.z;h.legs[1].rotation.z-=o.z}if(h.arms){o.r=h.arms;o.a=br*1.6;h.arms[0].rotation.z-=o.a;h.arms[1].rotation.z+=o.a;o.ax=sw*0.05*k;h.arms[0].rotation.x+=o.ax;h.arms[1].rotation.x-=o.ax}
+  if(h.head&&k>0.3){o.h=h.head;o.hy=(Math.sin(T*0.61+q*3)*0.18+(Math.sin(T*0.23+q*5)>0.6?0.35:0)*Math.sin(q*9))*k;o.hx=0.05*Math.sin(T*0.9+q)*k;h.head.rotation.y+=o.hy;h.head.rotation.x+=o.hx}lifeL.push(o)};
+ let i=0;for(const p of players)if(!p.out&&p.g.visible)f(p,i++,p.sta??90);for(const r of refs)f(r,i++,85);for(const x of extras)f(x,i++,90);for(const k of kids)f({b:k.R.b,legs:null,arms:k.R.arms,head:k.R.head},i++,90)}
+function lifeOff(){for(const o of lifeL){o.b.rotation.x-=o.x;o.b.rotation.z-=o.z;o.b.position.y-=o.y;if(o.l){o.l[0].rotation.z+=o.z;o.l[1].rotation.z+=o.z}if(o.r){o.r[0].rotation.z+=o.a;o.r[1].rotation.z-=o.a;o.r[0].rotation.x-=o.ax;o.r[1].rotation.x+=o.ax}if(o.h){o.h.rotation.y-=o.hy;o.h.rotation.x-=o.hx}}lifeL.length=0}
+function gestures(p,dt){if(p.pleadT>0&&state!=='play'){p.pleadT=0;act1(p,'plead',1.5)}
+ if((p.callT-=dt)>0)return;p.callT=3+Math.random()*5;const o=ball.owner;if(p.acT>0||p.stun>0||p===user&&!autoNow)return;
+ if(p.role==='GK'){if((!o||o!==p)&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)>30&&Math.random()<0.6)act1(p,'order',1.4);return}
+ if(o&&o!==p&&o.team===p.team&&state==='play'){const d=hyp(o.pos.x-p.pos.x,o.pos.z-p.pos.z);if(d>7&&d<28&&nearestOpp(p).d>3.5&&Math.random()<0.55)act1(p,'call',1.1)}}
+function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.knees,A=p.arms,E=p.elbows,b=p.b,dx=p.dir.x,dz=p.dir.z,fw=s>0.3?(p.vel.x*dx+p.vel.z*dz)/s:1,sd=s>0.3?(p.vel.x*dz-p.vel.z*dx)/s:0;
+ p.ph+=(fw<-0.3?-1:1)*Math.PI*2/stride(s)*s*dt;const g=gait(p.ph,s),ca=Math.max(0.35,Math.abs(fw)),T=performance.now()/1000+p.i;
+ // alap: futás vagy álló testtartás
+ let h0=g.h[0]*ca,h1=g.h[1]*ca,k0=g.k[0],k1=g.k[1],z0=0,z1=0,y0=0,y1=0,a0=-g.arm,a1=g.arm,e0=g.el+g.arm*0.3,e1=g.el-g.arm*0.3,w0=-0.15,w1=0.15,by=g.y,lean=0.04+0.17*Math.min(1,s/9),f=1-Math.exp(-dt*30),bf=1-Math.exp(-dt*9);
+ if(Math.abs(sd)>0.4){const q=Math.sin(p.ph)*0.38*Math.abs(sd)*Math.min(1,s/2);z0=-q*Math.sign(sd);z1=q*Math.sign(sd)} // oldalazás
+ if(s<0.4){a0=Math.sin(T*1.7)*0.04;a1=-a0;const q=Math.sin(T*0.6)*0.03;h0-=q;h1+=q}
+ const ax=(p.vel.x-(p.lvx||0))/Math.max(dt,1e-3),az=(p.vel.z-(p.lvz||0))/Math.max(dt,1e-3);p.lvx=p.vel.x;p.lvz=p.vel.z;
+ lean+=clamp((ax*dx+az*dz)*0.022,-0.2,0.2);let roll=-clamp((ax*dz-az*dx)*0.035,-0.32,0.32)+(p.duel||0),rf=1-Math.exp(-dt*7);p.duel=(p.duel||0)*Math.exp(-dt*5);
+ const hands=ball.owner===p&&inHands(p),near=hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z);
+ if(hands){a0=a1=-0.5;e0=e1=-0.85;w0=0.12;w1=-0.12}
+ else if((p.role==='GK'&&near<32&&s<2.5&&!(p.diveT>0))||p.jock){const q=p.role==='GK'?1:0.8;h0-=0.72*q;h1-=0.72*q;k0+=0.95*q;k1+=0.95*q;z0-=0.16;z1+=0.16;by-=0.1*q;lean+=0.08*q;a0=a1=-0.45;e0=e1=-0.8;w0=-0.5;w1=0.5} // készenléti állás
+ // lendítés: SHOOT nyomva tartásánál hátrahúzza a lábát
+ const R1=p.foot!==0,o=R1?1:-1;let leg=null;
+ if(p===user&&btn.b2&&charge>0&&ball.owner===p){const q=Math.min(1,charge*1.6);leg={h:0.65*q,k:1.25*q,sup:-0.15,sk:0.25*q,ln:0.06,y:0};a0=R1?-0.7*q:0.7*q;a1=-a0;w0=-0.15-0.6*q;w1=0.15+0.6*q}
+ if(p.kickT>0){p.kickT-=dt;const D=p.kD||0.3,t=clamp(1-p.kickT/D,0,1),st=p.kK||'pass',P={pass:[-0.75,0.15,0.02,0.7,0.2],shot:[-1.65,0.12,-0.1,0,0.75],lob:[-1.35,0.05,-0.28,0.25,0.7],curl:[-1.25,0.2,-0.12,0.65,0.75]}[st],u=t<0.3?t/0.3:1-Math.pow((t-0.3)/0.7,1.5);
+  leg={h:t<0.3?0.25+(P[0]-0.25)*u:P[0]*u,k:t<0.3?0.9*(1-u)+P[1]*u:P[1]+0.5*(1-u)*(t>0.6?1:0),sup:0.12*u,sk:0.22,ln:P[2]*u,y:P[3]*u,z:st==='curl'?-0.35*u:0};
+  if(st==='shot')by+=0.1*Math.sin(Math.min(1,t*1.4)*Math.PI);const q=P[4]*u;if(R1){a0=-0.9*q;a1=0.7*q}else{a1=-0.9*q;a0=0.7*q}w0=-0.2-0.7*q;w1=0.2+0.7*q;e0=e1=-0.35;f=1-Math.exp(-dt*55);p.kickT<=0&&(p.kK=null)}
+ // cselek és szerelés
+ if(p.trT>0){p.trT-=dt;const D=p.trD,t=clamp(1-p.trT/D,0,1),q=Math.sin(t*Math.PI);w0=-0.7*q-0.15;w1=0.7*q+0.15;
+  if(p.trK==='s')leg={h:-0.55*q,k:0.35*q,sup:0,sk:0.35,ln:0.08,y:0,z:Math.cos(t*Math.PI*2)*0.55*q}; // átlépős
+  else if(p.trK==='u')leg={h:-0.95*q,k:0.95*q,sup:0.1,sk:0.2,ln:0.12,y:0};
+  else if(p.trK==='l')leg={h:0.55*q,k:1.7*q,sup:-0.2,sk:0.25,ln:0.14,y:0,z:-0.25*q};
+  else if(p.trK==='r'){leg={h:0.3*q,k:2.1*q,sup:0.35*q,sk:1.5*q,ln:0.3*q,y:0};by+=0.16*q}
+  else leg={h:-1.05*q,k:0.05,sup:0.3*q,sk:0.7*q,ln:-0.05,y:0.3*q}; // láb bedobása szerelésnél
+  f=1-Math.exp(-dt*45)}
+ // ---- Helyzetfüggő mozdulatok ----
+ let r0=0,r1=0,hx=0,hy=0;p.idT=s<0.35?(p.idT||0)+dt:0;const along=ax*dx+az*dz,set=state==='set'||state==='cine',free=!hands&&!(p.acT>0)&&!(p.trT>0)&&!(p.kickT>0)&&!(p.stun>0.1)&&!(p.diveT>0)&&!(p.jumpT>0)&&!(p.slideT>0)&&!(p.shT>0);
+ if(free&&s>2.5&&along<-5){const q=Math.min(1,(-along-5)/4);lean-=0.24*q;h0-=0.3*q;h1-=0.3*q;k0+=0.45*q;k1+=0.45*q;w0-=0.4*q;w1+=0.4*q;by-=0.05*q} // fékezés
+ if(free&&ball.owner===p&&s>1){y1-=0.28;w0-=0.14;w1+=0.14;lean+=0.03} // labdavezetés
+ if(free&&s<0.35&&p.role!=='GK'&&!p.jock){
+  const thrower=state==='set'&&setType==='thr'&&setTaker===p,wall=state==='set'&&setType==='fk'&&setTaker&&p.team!==setTaker.team&&near<11.5;
+  if(thrower){a0=a1=-2.75;e0=e1=-0.75;w0=0.14;w1=-0.14;lean=-0.1;h0=-0.18;h1=0.2} // bedobás előtt
+  else if(wall){a0=a1=-0.32;e0=e1=-0.45;w0=0.24;w1=-0.24;k0+=0.12;k1+=0.12;lean+=0.05} // sorfal
+  else if(p.sta<45&&p.idT>0.8){lean=0.66+Math.sin(T*3.2)*0.03;h0=h1=-0.8;k0=k1=0.3;by+=0.19;a0=a1=-0.55;e0=e1=-0.1;w0=-0.12;w1=0.12} // kifulladt: térdre támaszkodik
+  else if(near<16&&!set){h0-=0.2;h1-=0.2;k0+=0.34;k1+=0.34;by-=0.03+Math.abs(Math.sin(T*4))*0.012;lean+=0.08;a0-=0.3;a1-=0.3;e0=e1=-0.6;w0-=0.12;w1+=0.12} // éber alapállás
+  else if(p.idT>1.2){const n=Math.floor(T/5.5+p.i*0.37+p.team*0.5),v=((n*7+p.i*5+p.team*3)%5+5)%5,q=Math.min(1,(p.idT-1.2)*3);
+   if(v===0){w0-=0.6*q;w1+=0.6*q;r0=1.15*q;r1=-1.15*q;e0=e1=-1.75*q;a0=a1=0.3*q;z0-=0.06*q;z1+=0.06*q} // csípőre tett kéz
+   else if(v===1){const j=Math.abs(Math.sin(T*6.5));by+=0.05*j*q;k0+=0.16*(1-j)*q;k1+=0.16*(1-j)*q;h0-=0.08*(1-j)*q;h1-=0.08*(1-j)*q;e0=e1=-0.9*q;a0=Math.sin(T*6.5)*0.15;a1=-a0} // helyben szökdel
+   else if(v===2){h1=0.12*q;k1=2.25*q;a1=0.75*q;w1=0.12;e1=-0.1;w0=-0.75*q;lean=0.02} // combnyújtás
+   else if(v===3){const b2=Math.sin(T*0.9);roll+=0.05*b2*q;k0+=0.12*Math.max(0,b2)*q;k1+=0.12*Math.max(0,-b2)*q;e0=e1=-0.22} // testsúlyáthelyezés
+   else{const b2=Math.sin(T*2.2);a0=a1=-1.35*q;e0=e1=-0.5*q;w0=(-0.45+0.4*b2)*q-0.05;w1=(0.45-0.4*b2)*q+0.05}} // karnyújtás
+ }
+ if(p.acT>0){p.acT-=dt;const t=clamp(1-p.acT/p.acD,0,1),q=Math.sin(t*Math.PI),h=t<0.25?t/0.25:t<0.65?1:Math.max(0,1-(t-0.65)/0.35);f=1-Math.exp(-dt*40);
+  switch(p.acK){
+   case'trap':leg={h:-0.42*q,k:0.3*q,sup:0.05,sk:0.3,ln:0.05,y:0.85*q,z:0.16*q};w0=-0.5*q-0.15;w1=0.5*q+0.15;break; // belsővel átvesz
+   case'thigh':leg={h:-1.35*q,k:1.35*q,sup:0.05,sk:0.15,ln:-0.05,y:0};w0=-0.8*q-0.15;w1=0.8*q+0.15;break;
+   case'chest':lean=-0.34*h;w0=-1.15*h-0.15;w1=1.15*h+0.15;a0=a1=0.2*h;e0=e1=-0.5;k0+=0.4*h;k1+=0.4*h;h0-=0.3*h;h1-=0.05;break;
+   case'throw':a0=a1=t<0.3?-2.9:-2.9+(t-0.3)/0.7*2.3;e0=e1=-0.75*(1-Math.min(1,t*2.5));w0=0.1;w1=-0.1;lean=-0.12+0.42*Math.min(1,t*2.2)*(1-Math.max(0,t-0.6)*2);bf=1-Math.exp(-dt*25);break;
+   case'catchH':a0=a1=-2.7*h;e0=e1=-0.35;w0=0.08;w1=-0.08;by+=0.16*q;h1=-0.75*h;k1=1.1*h;break;
+   case'catchL':lean=0.62*h;h0=-0.95*h;h1=-0.75*h;k0=1.15*h;k1=1.25*h;by+=0.02*h;a0=a1=-0.75*h;e0=e1=-0.35;w0=0.1;w1=-0.1;break;
+   case'headh':a0=a1=-2.25*h;e0=e1=-1.95*h;w0=-0.3*h;w1=0.3*h;lean=-0.08*h;hx=0.15*h;break; // fejét fogja
+   case'stretch':{const u=Math.sin(t*Math.PI*2)*h;a0=-2.7*h;a1=-0.2;e0=-0.35;w0=0.15*h;roll+=0.16*h;w1=0.35*h;lean+=0.05*u;break} // nyújt
+   case'socks':lean=1.15*h;h0=-1.25*h;k0=0.75*h;h1=-1.05*h;k1=0.45*h;by+=0.12*h;a0=a1=-0.55*h;e0=e1=-0.15;w0=0.08;w1=-0.08;hx=-0.2*h;break; // sportszárat igazít
+   case'jog':{const u=t*Math.PI*8,A1=Math.sin(u)*h,B1=Math.sin(u+Math.PI)*h;h0=-0.55*Math.max(0,A1);k0=0.95*Math.max(0,A1);h1=-0.55*Math.max(0,B1);k1=0.95*Math.max(0,B1);a0=-0.35+0.35*B1;a1=-0.35+0.35*A1;e0=e1=-1.1;by+=0.035*Math.abs(A1);break} // helyben kocog
+   case'fists':a0=-2.2*h-0.45*q;a1=-2.2*h-0.45*q;e0=e1=-0.9*(1-q)-0.1;w0=0.2;w1=-0.2;h0=-1*q;k0=1.35*q;h1=0.12*q;lean=0.12*q;break; // két ököl
+   case'sling':{const u=ez(t/0.42),r=ez((t-0.42)/0.26),z=1-ez((t-0.75)/0.25);a1=(-3.75*u+2.95*r)*z;e1=-0.7*u*(1-r);w1=0.12;a0=(-1.45*u*(1-r)+0.5*r)*z;e0=-0.1;lean=(-0.2*u*(1-r)+0.42*r)*z;h0=-0.62*u*z;k0=0.35*u*z;h1=0.38*u*z;k1=0.3*r*z;f=bf=1-Math.exp(-dt*32);break} // felső dobás
+   case'bowl':{const u=ez(t/0.36),r=ez((t-0.36)/0.24),z=1-ez((t-0.72)/0.28);a1=(1.05*u-2.3*r)*z;e1=-0.05;w1=0.06;a0=-0.5*u*z;e0=-0.5*u*z;lean=(0.55*u+0.3*r)*z;h0=(-1.05*u)*z;k0=1.2*u*z;h1=0.35*u*z;k1=0.85*u*z;by-=0.2*u*z;f=bf=1-Math.exp(-dt*32);break} // gurítás
+   case'fumble':a0=a1=-0.9*h;e0=e1=-0.5;w0=0.25*Math.sin(t*30)*h;w1=-0.25*Math.sin(t*30)*h;lean=0.45*h;h0=-0.5*h;k0=0.7*h;h1=-0.3*h;k1=0.6*h;hx=0.35*h;break;
+   case'punch':a0=-2.35*h;a1=-2.5*h;e0=e1=-0.2;w0=0.05;w1=-0.05;by+=0.2*q;h0=-0.6*q;k0=0.9*q;break;
+   case'block':leg={h:-0.7*h,k:0.15,sup:0.1,sk:0.45,ln:-0.1,y:0.5*h,z:0.45*h};a0=a1=0.45*h;w0=0.05;w1=-0.05;e0=e1=-0.3;roll+=0.12*h;break; // karok a háta mögött
+   case'call':{const R2=p.i%2;if(R2){a1=-2.75*h;w1=0.2;e1=-0.15-0.25*Math.abs(Math.sin(T*7))}else{a0=-2.75*h;w0=-0.2;e0=-0.15-0.25*Math.abs(Math.sin(T*7))}break} // kéri a labdát
+   case'order':a1=-1.5*h;w1=(0.35+0.3*Math.sin(T*3))*h;e1=-0.05;break; // kapus irányít
+   case'talk':a0=(-0.6-0.4*Math.sin(T*5.2))*h;a1=(-0.6-0.4*Math.sin(T*4.1+1.3))*h;e0=-1.15*h;e1=-1.05*h;w0=-0.22;w1=0.22;hx=0.06*Math.sin(T*6);break;
+  case'clap':{const c=Math.abs(Math.sin(T*8.5));a0=a1=-1.15*h;e0=e1=-0.75;w0=(0.42-0.36*c)*h-0.05;w1=-w0;break}
+  case'hug':a0=a1=-1.3*h;w0=0.3*h;w1=-0.3*h;e0=e1=-0.55;lean+=0.13*h;by+=0.03*Math.abs(Math.sin(T*7));break;
+  case'hi5':a1=-2.55*h;w1=0.12;e1=-0.35;by+=0.05*q;break;
+  case'nod':hx=0.22*Math.abs(Math.sin(T*5.5))*h;break;
+  case'no':hy=0.45*Math.sin(T*8)*h;a0=a1=-0.35*h;w0=-0.45*h;w1=0.45*h;e0=e1=-0.7;break;
+  case'plead':a0=a1=-0.75*h;w0=-0.85*h-0.1;w1=0.85*h+0.1;e0=e1=-0.55;lean=-0.05;break; // „nem is értem hozzá”
+  }}
+ if(leg){if(R1){h1=leg.h;k1=leg.k;h0=leg.sup+h0*0.25;k0=leg.sk;y1=-leg.y;z1=leg.z||0}else{h0=leg.h;k0=leg.k;h1=leg.sup+h1*0.25;k1=leg.sk;y0=leg.y;z0=-(leg.z||0)}lean+=leg.ln}
+ if(p.slideT>0){lean=-1.12;by=-0.02;h1=-0.42;k1=0.05;h0=-0.95;k0=1.75;a0=0.7;a1=-0.5;w0=-0.9;w1=1.1;e0=e1=-0.3;f=1-Math.exp(-dt*25);bf=1-Math.exp(-dt*20)}
+ else if(p.stun>0.15&&!(p.diveT>0)){const q=Math.min(1,p.stun*2);lean+=0.3*q;w0=-0.8*q-0.15;w1=0.8*q+0.15;k0+=0.35*q;k1+=0.35*q;by-=0.05*q} // megbillen
+ if(p.shT>0){h0-=0.4;h1-=0.25;k0+=0.6;k1+=0.5;by-=0.07;lean-=0.12;w0=-1;w1=1;a0=a1=-0.1;e0=e1=-0.55;z0-=0.14;z1+=0.14} // fedezés
+ if(p.fallT>0){const t=1.15-p.fallT,q=t<0.28?t/0.28:t<0.7?1:Math.max(0,1-(t-0.7)/0.45);lean=(p.fF||0)*1.35*q;roll=-(p.fS||0)*1.35*q;by=0.08*q;h0=-0.5*q;h1=-0.15*q;k0=0.9*q;k1=0.5*q;a0=a1=-0.7*q;w0=-0.9*q-0.15;w1=0.9*q+0.15;e0=e1=-0.5;rf=bf=1-Math.exp(-dt*22)} // elesik
+ if(p.jumpT>0){const t=1-p.jumpT/0.45,q=Math.sin(t*Math.PI);h0=0.25*q;h1=0.05*q;k0=1.1*q;k1=0.7*q;if(!(p.acT>0&&(p.acK==='catchH'||p.acK==='fists'))){w0=-0.9*q-0.15;w1=0.9*q+0.15;e0=e1=-0.9}lean=t<0.45?-0.22:0.3;bf=1-Math.exp(-dt*22)}
+ mix(L[0].rotation,'x',h0,f);mix(L[1].rotation,'x',h1,f);mix(L[0].rotation,'z',z0,f);mix(L[1].rotation,'z',z1,f);mix(L[0].rotation,'y',y0,f);mix(L[1].rotation,'y',y1,f);
+ if(K){mix(K[0].rotation,'x',k0,f);mix(K[1].rotation,'x',k1,f);mix(E[0].rotation,'x',e0,f);mix(E[1].rotation,'x',e1,f)}
+ if(p.head&&(hx||hy||p.hdA)){mix(p.head.rotation,'x',hx,f);mix(p.head.rotation,'y',hy,f);p.hdA=hx||hy||Math.abs(p.head.rotation.y)+Math.abs(p.head.rotation.x)>0.01}
+ mix(A[0].rotation,'y',r0,f);mix(A[1].rotation,'y',r1,f);mix(A[0].rotation,'x',a0,f);mix(A[1].rotation,'x',a1,f);mix(A[0].rotation,'z',w0,f);mix(A[1].rotation,'z',w1,f);
+ mix(b.rotation,'x',lean,bf);mix(b.rotation,'z',roll,rf);mix(b.rotation,'y',s>1?Math.sin(p.ph)*0.07:0,f);mix(b.position,'y',by,f)}
+function act1(p,k,d){p.acK=k;p.acD=p.acT=d}
+function trick(p,k,d){p.trK=k;p.trD=p.trT=d}
+function move(p,dt){if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
+ if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
+ {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
+ if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,pa=clamp(dx*ux+dz*uz,-9*dt,acc*dt),pp=clamp(-dx*uz+dz*ux,-9*dt,9*dt);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
+ else{const l=hyp(dx,dz),m=acc*1.5*dt;if(l>m){dx*=m/l;dz*=m/l}p.vel.x+=dx;p.vel.z+=dz}}
+ const lz=state==='cine'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
+ const ws=hyp(p.want.x,p.want.z);
+ if(p.slideT>0){p.dir.set(p.sdx,0,p.sdz)}
+ else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){const f=Math.min(1,dt*10);p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
+ else if(ws<=0.3&&ball.owner!==p){const dx=ball.pos.x-p.pos.x,dz=ball.pos.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*4);p.dir.x+=(dx/l-p.dir.x)*f;p.dir.z+=(dz/l-p.dir.z)*f;const m=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=m;p.dir.z/=m}
+ if(p.role==='GK'&&state!=='cine'&&ball.owner!==p&&(p.dvA>0||(rushT<=0||p.team)&&Math.abs(p.pos.x+AD[p.team]*HW)<9)){const ad=AD[p.team],dv=p.dvA>0,dx=dv?ad:ball.pos.x-p.pos.x,dz=dv?0:ball.pos.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*(dv?22:9));let x=p.dir.x+(dx/l-p.dir.x)*f,z=p.dir.z+(dz/l-p.dir.z)*f;const m=hyp(x,z)||1;p.dir.set(x/m,0,z/m)} // a kapus oldalazva, a labdával szemben mozog
+ if(p.spA>0)p.dir.set(p.spX,0,p.spZ);
+ p.g.rotation.y=Math.atan2(p.dir.x,p.dir.z);animate(p,dt);
+ if(p.diveT>0){p.diveT-=dt;if(p.diveT>0.54)p.pos.z+=p.diveDir*dt*4}if(p.dvA>0)divePose(p,dt);if(p.spA>0)spreadPose(p,dt);
+ if(p.head&&!p.pose){let d=Math.atan2(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)-p.g.rotation.y;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;p.head.rotation.y+=(clamp(d,-1.1,1.1)*0.8-p.head.rotation.y)*Math.min(1,dt*6)}if(p.jumpT>0){p.jumpT-=dt;p.b.position.y=p.jumpT>0?Math.sin((1-p.jumpT/0.45)*Math.PI)*0.5:0}
+ if(p.stun>0)p.stun-=dt;if(p.hitCd>0)p.hitCd-=dt;if(p.shT>0)p.shT-=dt;if(p.fallT>0)p.fallT-=dt;if(p.immune>0)p.immune-=dt;if(p.skillCd>0)p.skillCd-=dt}

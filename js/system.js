@@ -1,0 +1,32 @@
+// PITCH11 – Felbontás, FPS-korlát, fagyásvédelem, hang
+// Dinamikus felbontás: ha akad, lejjebb veszi a renderfelbontást, ha bírja, visszaemeli
+function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;if(state==='play'){fpsLog.push(fps);if(fpsLog.length>600)fpsLog.shift()}if(fpsShow)$('fps').textContent=Math.round(fps)+' FPS · '+Math.round(DR.pr/devicePixelRatio*100)+'%'+(DR.lite?' · no shadows':'');DR.acc=0;DR.n=0;if(DR.cool>0)return;
+ // Akadásnál előbb az árnyék megy le, csak utána a felbontás, de HD alá nem
+ if(fps<40){if(!DR.lite&&DR.q!=='low'){DR.lite=true;const pr=DR.pr;applyQ(DR.q);DR.pr=pr;ren.setPixelRatio(pr);DR.cool=2}else if(DR.pr>DR.min){DR.pr=Math.max(DR.min,DR.pr-0.2);ren.setPixelRatio(DR.pr);DR.cool=2}}
+ else if(fps>57&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}
+let fpsCap=60,fpsShow=false,fpsNext=0;try{if(localStorage.getItem('pitch11_fps')==='120')fpsCap=120;fpsShow=localStorage.getItem('pitch11_fpsshow')==='on'}catch(e){}
+// ---- Fagyásvédelem: egy hiba nem állíthatja meg a játékot, és naplóba kerül ----
+const VER=BOOT.v,LOGK='pitch11_log';let errRow=0,fpsLog=[];
+function logErr(e,where){try{const m=String(e&&e.message||e),L=JSON.parse(localStorage.getItem(LOGK)||'[]'),old=L.find(x=>x.m===m&&x.w===where&&x.v===VER);if(old){old.n++;old.t=new Date().toISOString()}else L.push({v:VER,t:new Date().toISOString(),w:where,m,n:1,s:String(e&&e.stack||'').split('\n').slice(1,4).map(x=>x.trim().slice(0,110)).join(' < '),st:`${state} ${setType} ${Math.round(clock)}' ${score.join('-')}${cine?' cine':''}`});localStorage.setItem(LOGK,JSON.stringify(L.slice(-20)))}catch(x){}}
+function recover(){ // előbb kilép az átvezetőből, utána újrakezdi a játékot középről, végül a menübe tér vissza
+ if(errRow===8){cine=null;cineQ.length=0;tapQ.length=0;state='play';ball.owner=null}
+ else if(errRow===30){cine=null;cineQ.length=0;kickoff(0);say('Something went wrong. Restarting from the centre circle.')}
+ else if(errRow===90){state='menu';$('menu').style.display='flex';$('end').style.display='none';errRow=0}}
+addEventListener('error',e=>{if(e.message)logErr(e.error||e.message,'window')});addEventListener('unhandledrejection',e=>logErr(e.reason,'promise'));
+ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();logErr('WebGL context lost','gpu')});
+function diag(){const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),a=[...fpsLog].sort((p,q)=>p-q),L=JSON.parse(localStorage.getItem(LOGK)||'[]');return['PITCH11 v'+VER+' – '+new Date().toISOString(),navigator.userAgent,'GPU: '+(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'?'),`Screen: ${innerWidth}x${innerHeight} @${devicePixelRatio}, graphics ${DR.q}, res ${Math.round(DR.pr/devicePixelRatio*100)}%${DR.lite?', no shadows':''}, cap ${fpsCap}`,a.length?`FPS: median ${Math.round(a[a.length>>1])}, worst 5% ${Math.round(a[Math.floor(a.length*0.05)])}, samples ${a.length}`:'FPS: no match played yet','Errors: '+(L.length||'none'),...L.map(q=>`- v${q.v} x${q.n} [${q.w}] ${q.m} | ${q.st} | ${q.s}`)].join('\n')}
+async function copyDiag(){const t=diag(),b=$('dgb');try{await navigator.clipboard.writeText(t);b.textContent='COPIED'}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();b.textContent=ok?'COPIED':'COPY FAILED'}setTimeout(()=>b.textContent='COPY DIAGNOSTICS',1800)}
+function loop(now){requestAnimationFrame(loop);if(now<fpsNext-1.5)return;fpsNext=Math.max(fpsNext+1000/fpsCap,now);
+ try{frame(now);errRow=0}catch(e){logErr(e,'frame');errRow++;try{recover()}catch(x){logErr(x,'recover')}try{ren.render(scene,cam)}catch(x){}}}
+function frame(now){lifeOff();lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T);staffTick(dt,T);lifeOn(dt,T)}else if(state==='replay')staffTick(dt,now/1000);if(state!=='menu'&&state!=='edit')bm.scale.setScalar(clamp(cam.position.distanceTo(bm.position)/24,1,1.45));radar();edgeTick();ren.render(scene,cam)}
+
+// Hang (Web Audio, generált)
+let AC=null,crowdG=null,muted=false,noiseB=null;
+function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const n=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=n.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=0.97*b+0.03*(Math.random()*2-1);d[i]=b*5}noiseB=n;
+ const src=AC.createBufferSource();src.buffer=n;src.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=650;f.Q.value=0.5;crowdG=AC.createGain();crowdG.gain.value=0;src.connect(f).connect(crowdG).connect(AC.destination);src.start()}catch(e){AC=null}}
+function crowd(l){if(TR)l=0;if(AC&&crowdG)crowdG.gain.setTargetAtTime(muted?0:l,AC.currentTime,0.5)}
+function env(node,peak,a,dcy){const g=AC.createGain(),t=AC.currentTime;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy);node.connect(g).connect(AC.destination);return t}
+function cheer(v=0.9,dur=3){if(!AC||muted||TR)return;const s=AC.createBufferSource();s.buffer=noiseB;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;f.Q.value=0.4;s.connect(f);const t=env(f,v,0.25,dur);s.start(t);s.stop(t+dur+0.5)}
+function whistle(n=1,len=0.35){if(!AC||muted)return;for(let i=0;i<n;i++){const o=AC.createOscillator(),l=AC.createOscillator(),lg=AC.createGain(),t0=AC.currentTime+i*(len+0.15);o.frequency.value=2900;l.frequency.value=38;lg.gain.value=120;l.connect(lg).connect(o.frequency);
+ const g=AC.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.exponentialRampToValueAtTime(0.12,t0+0.02);g.gain.setValueAtTime(0.12,t0+len);g.gain.exponentialRampToValueAtTime(0.0001,t0+len+0.05);o.connect(g).connect(AC.destination);o.start(t0);l.start(t0);o.stop(t0+len+0.1);l.stop(t0+len+0.1)}}
+function thud(v){if(!AC||muted||v<0.05)return;const o=AC.createOscillator(),t=AC.currentTime;o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);env(o,0.5*v,0.005,0.12);o.start(t);o.stop(t+0.2)}
