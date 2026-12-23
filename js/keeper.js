@@ -10,15 +10,16 @@ function divePose(p,dt){const T=p.dvA+=dt,b=p.b,L=p.legs,K=p.knees,A=p.arms,E=p.
  b.rotation.z=-side*a;b.rotation.y=0;m(b.rotation,'x',0.12*go*(1-up)+0.25*load+0.55*mid);b.position.y=by*(1-ez((T-1.6)/0.15));
  m(L[bot].rotation,'x',0.12*go*(1-up)-0.5*load-1.05*mid);m(K[bot].rotation,'x',0.12+0.9*load+1.5*mid);           // elrugaszkodó láb
  m(L[top].rotation,'x',(-0.8*go+0.35*land)*(1-up)-0.4*load-0.7*mid);m(K[top].rotation,'x',(1.25*go-0.45*land)*(1-up)+0.6*load+1.3*mid); // felhúzott térd
- const rel=has?ez((T-0.4)/0.2):land*0.5+up*0.5,x=(-2.88+0.3*lo)*go*(1-(has?rel:up))-(has?1.15*rel:0.5*mid)-0.5*load,sp=0.1+0.12*land*(1-up); // két kéz előre-fel, párhuzamosan a labda felé
- m(A[0].rotation,'z',-sp);m(A[1].rotation,'z',sp);m(A[top].rotation,'x',x);m(A[bot].rotation,'x',x+0.18*go*(1-up)*(has?1-rel:1));m(E[0].rotation,'x',has?-0.08-1.45*rel:-0.08-0.5*rel);m(E[1].rotation,'x',has?-0.08-1.45*rel:-0.08-0.5*rel)}
+ const rel=has?ez((T-0.4)/0.2):land*0.5+up*0.5,x=(-2.88+0.3*lo)*go*(1-(has?rel:up))-(has?1.15*rel:0.5*mid)-0.5*load,sp=has?-0.17:0.1+0.12*land*(1-up); // két kéz előre-fel, párhuzamosan a labda felé
+ if(has){m(A[0].rotation,'y',0.42*rel);m(A[1].rotation,'y',-0.42*rel)}m(A[0].rotation,'z',-sp);m(A[1].rotation,'z',sp);m(A[top].rotation,'x',x);m(A[bot].rotation,'x',x+0.18*go*(1-up)*(has?1-rel:1));m(E[0].rotation,'x',has?-0.08-1.45*rel:-0.08-0.5*rel);m(E[1].rotation,'x',has?-0.08-1.45*rel:-0.08-0.5*rel)}
 // Szétdobott kéz-láb közeli lövésnél: 'star' = felugrik csillag alakban, 'block' = fél térdre ereszkedik, a másik lábát kinyújtja
 function gkSpread(p,z,y){p.spX=p.dir.x;p.spZ=p.dir.z;p.spA=0.001;p.spK=y>0.85?'star':'block';p.diveDir=Math.sign(z-p.pos.z)||1}
 function spreadPose(p,dt){const T=p.spA+=dt;if(T>1||p.dvA>0){p.spA=0;return}const w=ez(T/0.11)*(1-ez((T-0.6)/0.4)),b=p.b,L=p.legs,K=p.knees,A=p.arms,E=p.elbows,m=(o,k,v)=>{o[k]+=(v-o[k])*w},side=-Math.sin(p.g.rotation.y)*p.diveDir>0?1:0,ot=1-side,sg=side?1:-1;
  if(p.spK==='star'){b.position.y=Math.sin(clamp(T/0.55,0,1)*Math.PI)*0.3;m(b.rotation,'x',-0.06);b.rotation.z=-sg*0.12*w;for(const i of[0,1]){const q=i?1:-1;m(L[i].rotation,'z',q*0.78);m(L[i].rotation,'x',-0.25);m(K[i].rotation,'x',0.3);m(A[i].rotation,'z',q*(i===side?1.95:1.6));m(A[i].rotation,'x',-0.25);m(E[i].rotation,'x',-0.12)}}
  else{b.position.y=-0.43*(p.h||1.8)/1.8*w;m(b.rotation,'x',0.22);b.rotation.z=-sg*0.2*w;m(L[side].rotation,'z',sg*1.22);m(L[side].rotation,'x',-0.3);m(K[side].rotation,'x',0.08);m(L[ot].rotation,'z',-sg*0.32);m(L[ot].rotation,'x',-0.25);m(K[ot].rotation,'x',1.75);for(const i of[0,1]){const q=i?1:-1;m(A[i].rotation,'z',q*(i===side?0.95:1.25));m(A[i].rotation,'x',-0.4);m(E[i].rotation,'x',-0.1)}}}
 // Hol van a fogott labda a fekvő, felálló kapusnál
-function heldBall(o){const a=Math.abs(o.b.rotation.z),l=o.dvA<0.5?1.75:1.2;return[o.pos.x+AD[o.team]*0.32,clamp(Math.cos(a)*l*0.9+o.b.position.y,0.16,2.3),o.pos.z+o.diveDir*Math.sin(a)*l]}
+const hbA=new THREE.Vector3(),hbB=new THREE.Vector3();
+function heldBall(o){const k=-o.elbows[0].position.y/0.29;o.g.position.copy(o.pos);o.g.updateMatrixWorld(true);o.elbows[0].localToWorld(hbA.set(0,-0.33*k,0.05));o.elbows[1].localToWorld(hbB.set(0,-0.33*k,0.05));return[(hbA.x+hbB.x)/2,clamp((hbA.y+hbB.y)/2,R+0.02,2.7),(hbA.z+hbB.z)/2]}
 // Tizenegyes ellened: te választod, merre vetődjön a kapusod (húzás, botkormány vagy nyilak; képernyő szerinti irány)
 let penSel=null,penUI='';
 const penDef=()=>ball.pen&&setType==='pen'&&!!setTaker&&setTaker.team===1&&!autoOn&&(state==='set'||(state==='play'&&ball.shot&&!ball.owner));

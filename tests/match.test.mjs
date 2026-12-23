@@ -554,3 +554,24 @@ test('mozdulatok', { timeout: 180000 }, async () => {
   const at = (l, i, x, y, z) => { const h = r.hands[l][i], d = Math.hypot(h[0] - x * r.k, h[1] - y * r.k, h[2] - z * r.k); assert.ok(d < 0.09, `${l}: a kéz ${d.toFixed(2)} m-re van a célponttól`); };
   at('hips', 0, -0.185, 1, 0.05); at('crossed', 0, 0.14, 1.25, 0.16); at('phone', 1, 0.12, 1.7, 0.05); at('shush', 1, 0.02, 1.6, 0.18); at('ear', 1, 0.135, 1.72, 0);
 });
+
+// Testrész és labda: fejesnél a homlok, rúgásnál a láb, fogásnál a tenyér tényleg a labdánál van
+test('érintések', { timeout: 240000 }, async () => {
+  const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
+  await page.addInitScript(() => { let r = 7; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
+  await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
+  const r = await page.evaluate(() => {
+    const v = new THREE.Vector3(), D = { head: [], foot: [], hold: [] }, pend = [], kk = kick, hh = header; let far = 0, hd = false;
+    setUser = () => { user = null; }; header = (...a) => { hd = true; hh(...a); hd = false; };
+    kick = (p, ...a) => { const b = ball.pos.clone(); if (hyp(p.pos.x - b.x, p.pos.z - b.z) > 2.2) far++; const set = state === 'set', own = ball.owner === p; kk(p, ...a); if (hd || (own && p.role !== 'GK' && b.y < 0.3 && !set)) pend.push({ p, b, hd, n: 0, m: 9 }); };
+    for (let m = 0; m < 2; m++) { start(); user = null; for (let f = 0; f < 40000 && clock < 90; f++) { update(state === 'cine' ? 0.3 : 1 / 60);
+      for (const e of pend) { e.n++; e.p.g.position.copy(e.p.pos); e.p.g.updateMatrixWorld(true); if (e.hd) e.m = Math.min(e.m, e.p.head.localToWorld(v.set(0, 0.03, 0.02)).distanceTo(e.b) - R - 0.1); else for (const i of [0, 1]) for (const z of [0, 0.15]) e.m = Math.min(e.m, e.p.knees[i].localToWorld(v.set(0, -0.45, z)).distanceTo(e.b) - R); }
+      while (pend.length && pend[0].n >= 10) { const e = pend.shift(); D[e.hd ? 'head' : 'foot'].push(e.m); }
+      const o = ball.owner; if (o && state === 'play' && f % 6 === 0 && inHands(o) && !ball.sn) { o.g.updateMatrixWorld(true); D.hold.push(Math.min(...[0, 1].map(i => o.elbows[i].localToWorld(v.set(0, -0.33, 0)).distanceTo(ball.pos) - R))); } }
+      cine = null; cineQ.length = 0; pend.length = 0; state = 'menu'; }
+    const q = (a, k) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * k)]; return { far, n: Object.values(D).map(a => a.length), head: q(D.head, 0.9), foot: q(D.foot, 0.5), foot9: q(D.foot, 0.9), hold: q(D.hold, 0.9) };
+  });
+  await page.close(); console.log('Érintések:', JSON.stringify(r)); assert.deepEqual(errs, []);
+  assert.ok(r.n[0] > 10 && r.n[1] > 60 && r.head < 0.12 && r.foot < 0.15 && r.foot9 < 0.42 && r.hold < 0.2 && r.far === 0, JSON.stringify(r));
+});

@@ -32,13 +32,16 @@ function blockShot(p,sp){const v=ball.vel,on=Math.random()<0.6,a=Math.atan2(v.z,
 // Távolság a játékostól; vetődő kapusnál az egész kinyújtott test számít
 function bodyD(p,b){const dx=b.x-p.pos.x;let dz=b.z-p.pos.z;if(p.dvA>0.1&&p.dvA<1.1){const s=dz*p.diveDir;dz=s>0?Math.max(0,s-1.7):s}return hyp(dx,dz)}
 const calm=p=>p===user&&!(btn.b2||keys.Space)&&nearestOpp(p).d>1.8&&hyp(AD[0]*HW-p.pos.x,p.pos.z)>11;
+// Fejes: megvárja, amíg a labda a homlokához ér (vagy tovább már csak távolodna)
+function headWait(p,d,dt){const b=ball.pos,v=ball.vel,k=(p.h||1.8);if(d<0.3)return false;const nx=b.x+v.x*dt-p.pos.x-p.vel.x*dt,nz=b.z+v.z*dt-p.pos.z-p.vel.z*dt,ny=b.y+v.y*dt;return hyp(nx,nz)<d-0.004&&ny>k-0.2&&ny<k+0.6}
 function updBall(dt){if(ball.shot)ball.sT+=dt;ball.tgT=ball.owner?0:(ball.tgT||0)+dt;
  if(boxG){const ad=AD[boxG.t],o=ball.owner;boxG.T-=dt;if(boxG.T<=0||(ball.pos.x*ad+HW)>16.5||Math.abs(ball.pos.z)>20.16||(o&&o.team!==boxG.t))boxG=null}
 const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.protect-=dt;
  if(ball.owner){const o=ball.owner,s=hyp(o.vel.x,o.vel.z),off=0.5+s*0.075*(0.5+0.5*Math.abs(Math.sin(o.ph*0.55)));b.set(o.pos.x+o.dir.x*off,R,o.pos.z+o.dir.z*off);v.copy(o.vel);ball.w.set(v.z/R,0,-v.x/R);spinVis(dt);
   if(inHands(o)&&o.dvA>0){const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2]);o.handT=0}
   else if(inHands(o)&&o.thr){gkThrowTick(o,dt);return}
-  else if(inHands(o)){b.set(clamp(o.pos.x+AD[o.team]*0.4,-HW+0.3,HW-0.3),1.05,o.pos.z);o.handT=(o.handT||0)+dt;if(o===user&&o.handT>8){gkPunt(o);say(`${o.name} has to release the ball.`);return}} // 8 másodperces szabály
+  else if(inHands(o)){{const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2])}o.handT=(o.handT||0)+dt;if(o===user&&o.handT>8){gkPunt(o);say(`${o.name} has to release the ball.`);return}} // 8 másodperces szabály
+  if(ball.sn){const k=Math.exp(-dt*14);ball.sn.multiplyScalar(k);if(ball.sn.lengthSq()<1e-4)ball.sn=null;else b.add(ball.sn)} // átvételkor a labda odagördül a lábhoz (kézhez), nem ugrik oda
   if(ball.protect<=0&&o.immune<=0&&!inHands(o))for(const p of teams[1-o.team]){if(p.out||p.stun>0||p.slideT>0||(p===user&&!p.jock&&!autoNow))continue;
    if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk)){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
     if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else p.stun=0.35;break}}
@@ -46,13 +49,13 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
  physics(dt);
  let best=null,bd=1e9,mode='';for(const p of players){if(p.out||p.stun>0||p.slideT>0||(p===ball.kicker&&ball.cool>0))continue;
   const gx=-AD[p.team]*HW,gk=p.role==='GK'&&Math.abs(p.pos.x-gx)<16.5&&Math.abs(p.pos.z)<20.16,d=hyp(p.pos.x-b.x,p.pos.z-b.z);
-  let m='';if(gk&&Math.abs(b.x)<HW&&!(ball.shot&&ball.lastTouch!==p.team&&goesWide())&&d<gkReach(p,b.y)&&b.y<(p.jumpT>0?3.1:2.7))m='gk';else if(d<(ball.shot&&ball.lastTouch!==p.team?1.2:0.95)&&b.y<1.25)m='feet';else if(d<0.8&&b.y>=1.25&&b.y<(p.h||1.8)+0.6)m=calm(p)?(b.y<1.6||v.y>0&&b.y<1.9?'chest':''):'head';
+  let m='';if(gk&&Math.abs(b.x)<HW&&!(ball.shot&&ball.lastTouch!==p.team&&goesWide())&&d<gkReach(p,b.y)&&b.y<(p.jumpT>0?3.1:2.7))m='gk';else if(d<(ball.shot&&ball.lastTouch!==p.team?1.2:0.95)&&b.y<1.25)m='feet';else if(d<0.8&&b.y>=1.25&&b.y<(p.h||1.8)+0.6)m=calm(p)?(b.y<1.6||v.y>0&&b.y<1.9?'chest':''):b.y<(p.h||1.8)-0.36?'chest':headWait(p,d,dt)?'':'head';
   const dd=m==='gk'&&b.y>1.6?d-0.8:d;if(m&&dd<bd){best=p;bd=dd;mode=m}} // magas labdánál a kapus keze följebb ér
  if(best){const sp=v.length();
   if(mode==='gk')gkSave(best,sp);
   else if(mode==='feet'&&ball.shot&&ball.lastTouch!==best.team&&sp>11)blockShot(best,sp);
   else if(mode==='head')header(best,sp);
-  else if(b.y>R+0.15&&sp>5&&wantsVolley(best))volley(best);
+  else if(b.y>R+0.15&&b.y<1.15&&sp>5&&wantsVolley(best))volley(best);
   else receive(best,sp)}}
 let refs=[];
 function makeOfficial(col){const g=new THREE.Group(),R=buildRig({h:1.8,bd:1,sk:1,hs:1,hc:0,bp:0,bt:0},{c:col,sh:0x111111,so:0x111111,num:0x333333},false,'','',false);g.add(R.b);scene.add(g);

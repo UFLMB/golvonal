@@ -64,7 +64,7 @@ function receive(p,sp){if(ball.offside===p){offsideCall(p);return}
  if(p.role!=='GK'&&sp>3)act1(p,ball.pos.y>0.95?'chest':ball.pos.y>0.5?'thigh':'trap',ball.pos.y>0.5?0.42:0.28);give(p)}
 function wantsVolley(p){if(p===user)return!!(btn.b2||keys.Space);return hyp(AD[p.team]*HW-p.pos.x,p.pos.z)<20&&Math.random()<0.5}
 function volley(p){const pw=p===user?Math.max(0.45,charge):rnd(0.5,0.8);charge=0;shoot(p,pw,p===user,false,true)}
-function header(p,sp){const ad=AD[p.team],gx=ad*HW,dG=hyp(gx-p.pos.x,p.pos.z);p.jumpT=0.45;
+function header(p,sp){const ad=AD[p.team],gx=ad*HW,dG=hyp(gx-p.pos.x,p.pos.z);p.jumpT=0.45;p.hdQ=0.3;p.hdP=[ball.pos.x-p.pos.x,ball.pos.y,ball.pos.z-p.pos.z];
  if(dG<18&&p.pos.x*ad>0){let tz=rnd(-GW+0.4,GW-0.4);if(p===user){const v=inputVec();if(v.x*ad>0.1)tz=clamp(p.pos.z+v.z/v.x*(gx-p.pos.x),-GW-1,GW+1)}
   const tight=nearestOpp(p).d<1.6?1.7:1;tz+=gauss()*(1.3+(100-p.st.sho)*0.03)*tight;const w=[0,0,0],v=aimShot({x:ball.pos.x,y:ball.pos.y,z:ball.pos.z},gx,tz,Math.max(R,rnd(0.3,1.8)+gauss()*0.8*tight),clamp(12+sp*0.32,13,20),w);kick(p,v[0],v[2],v[1],w);ball.hd=true;ball.sD=dG;ball.sT=0;teams[1-p.team][0].rt=rnd(0.18,0.3);teams[1-p.team][0].rerr=gauss()*0.4;ball.shot=true;shots[p.team]++;say(`${p.name} heads at goal!`)}
  else if((p.pos.x+gx)*ad<8&&Math.abs(p.pos.z)>GW+1.5&&p!==user&&nearestOpp(p).d<3&&Math.random()<0.4){kick(p,-ad*rnd(8,10),Math.sign(p.pos.z)*rnd(1,4),rnd(2,4));say(`${p.name} heads it behind.`,true)}
