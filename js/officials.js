@@ -69,6 +69,9 @@ function offEv(ev,t,x=ball.pos.x,z=ball.pos.z){if(!refs.length||TR)return;const 
  else if(ev==='adv'){if(!sigOn(R0))sig(R0,['adv',1.5])}
  else if(ev==='sub'){sig(refs[1],['sub',2.6]);sig(R0,['whis',0.4],['watch',1.4])}
  else if(ev==='end')sig(R0,['whis',1.3],['spot',2,0,0,0])}
-// Visszajátszás: rögzített hely, irány, lépésfázis → testtartás
-function refRec(f,o){refs.forEach((r,i)=>f.set([r.pos.x,r.pos.z,r.g.rotation.y,r.ph],o+i*4))}
-function refPlay(A,B,t,o){refs.forEach((r,i)=>{const p=o+i*4;if(p+3>=A.length)return;const L=q=>A[p+q]+(B[p+q]-A[p+q])*t;r.vel.set((B[p]-A[p])*60,0,(B[p+1]-A[p+1])*60);r.pos.x=L(0);r.pos.z=L(1);r.g.rotation.y=lerpA(A[p+2],B[p+2],t);r.sg=null;r.sq=[];r.ph=L(3);refAnim(r,1e-4,oT);r.ph=L(3);const g=gait(r.ph,hyp(r.vel.x,r.vel.z));for(const j of[0,1]){r.legs[j].rotation.x=g.h[j];r.knees[j].rotation.x=g.k[j]}})}
+// Visszajátszás: a bírók helye, lépésfázisa, karjai, feje és zászlaja is rögzül, így a jelzéseik is látszanak
+const REFN=17,rqA=new THREE.Quaternion(),rqB=new THREE.Quaternion();
+function refRec(f,o){for(let i=0;i<refs.length;i++){const r=refs[i],a=r.arms[0].quaternion,b=r.arms[1].quaternion,p=o+i*REFN;f[p]=r.pos.x;f[p+1]=r.pos.z;f[p+2]=r.g.rotation.y;f[p+3]=r.ph;f[p+4]=a.x;f[p+5]=a.y;f[p+6]=a.z;f[p+7]=a.w;f[p+8]=b.x;f[p+9]=b.y;f[p+10]=b.z;f[p+11]=b.w;f[p+12]=r.elbows[0].rotation.x;f[p+13]=r.elbows[1].rotation.x;f[p+14]=r.head.rotation.y;f[p+15]=r.head.rotation.x;f[p+16]=(r.fh||0)+(r.sg?r.sg.k==='sub'?4:r.sg.k==='fwave'?2:0:0)}}
+function refPlay(A,B,t,o){for(let i=0;i<refs.length;i++){const r=refs[i],p=o+i*REFN;if(p+REFN>A.length)return;const L=q=>A[p+q]+(B[p+q]-A[p+q])*t,s=t||A===B?Math.min(9,hyp(B[p]-A[p],B[p+1]-A[p+1])*60):0,q=gait(L(3),r.rs=(r.rs||0)+(s-(r.rs||0))*0.2),m=A[p+16],fh=m&1;r.sg=null;r.sq=[];r.pose=null;r.poseT=0;r.pos.x=L(0);r.pos.z=L(1);r.g.rotation.y=lerpA(A[p+2],B[p+2],t);r.ph=L(3);r.b.position.y=q.y;r.b.rotation.set(0.035+0.016*r.rs,0,0);
+ for(const j of[0,1]){const c=p+4+j*4;r.legs[j].rotation.x=q.h[j];r.knees[j].rotation.x=q.k[j];rqA.set(A[c],A[c+1],A[c+2],A[c+3]);rqB.set(B[c],B[c+1],B[c+2],B[c+3]);r.arms[j].quaternion.copy(rqA.slerp(rqB,t));if(r.qa)r.qa[j].copy(rqA);r.elbows[j].rotation.x=L(12+j);if(r.fl){const z=r.fl[j];z.visible=j===fh;z.rotation.set(0,m&2?Math.sin(performance.now()*0.017)*0.8:0,m&4?(j?1.57:-1.57):0)}}
+ if(r.fl)r.fh=fh;r.head.rotation.y=L(14);r.head.rotation.x=L(15)}}
