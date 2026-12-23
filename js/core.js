@@ -34,5 +34,5 @@ function resize(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/inne
 addEventListener('resize',resize);resize();
 scene.add(new THREE.HemisphereLight(0xdfe6ff,0x22331c,0.6));
 const sun=new THREE.DirectionalLight(0xfff6e0,0.62);sun.position.set(30,70,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
-Object.assign(sun.shadow.camera,{left:-70,right:70,top:50,bottom:-50,far:200});scene.add(sun);const fill=new THREE.DirectionalLight(0xe8eeff,0.25);fill.position.set(-40,60,-30);scene.add(fill);
+Object.assign(sun.shadow.camera,{left:-34,right:34,top:27,bottom:-27,near:20,far:170});sun.shadow.bias=-0.0006;sun.shadow.normalBias=0.02;sun.shadow.radius=1.6;scene.add(sun);scene.add(sun.target);const fill=new THREE.DirectionalLight(0xe8eeff,0.25);fill.position.set(-40,60,-30);scene.add(fill);
 const Mt=c=>new THREE.MeshLambertMaterial({color:c}),Ms=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0}),Mb=c=>new THREE.MeshBasicMaterial({color:c});

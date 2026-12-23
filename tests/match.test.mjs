@@ -253,14 +253,14 @@ test('teljesítmény: kevés rajzolás távolról, részletes modell közelről,
     const out = {}; start(); cine = null; cineQ.length = 0; state = 'play'; for (let i = 0; i < 30; i++) { update(1 / 30); updCam(0.1); }
     const lod = () => { scene.updateMatrixWorld(); for (let i = 0; i < 12; i++) lodTick(); }, d = p => p.b.userData.det; lod();
     ren.info.autoReset = false; ren.info.reset(); ren.render(scene, cam); out.calls = ren.info.render.calls; out.tri = ren.info.render.triangles; ren.info.autoReset = true;
-    const p = teams[0][5], q = d(p); out.far = !!q.m && q.m.visible && q.m.parent === scene && q.src.every(o => o.layers.mask === 2);
+    const p = teams[0][5], q = d(p); out.far = !!q.m && q.m === q.lo && q.m.visible && q.m.parent === scene && q.det.every(o => !o.visible);
     p.g.visible = false; lodTick(); out.hide = !q.m.visible; p.g.visible = true;
-    cam.position.set(p.pos.x + 2, 1.5, p.pos.z + 2); lod(); out.near = q.on && (!q.m || q.m.parent !== scene) && p.b.children.some(o => o.isMesh && o.layers.mask === 1);
+    cam.position.set(p.pos.x + 2, 1.5, p.pos.z + 2); lod(); out.near = q.on && q.m === q.hi && q.m.parent === scene && q.lo.parent !== scene && q.det.every(o => o.visible); out.skin = [q.hi, q.lo].every(m => { const w = m.geometry.attributes.skinWeight; for (let i = 0; i < w.count; i++) if (Math.abs(w.getX(i) + w.getY(i) - 1) > 1e-3) return false; const a = m.geometry.attributes.position.array; return a.every(Number.isFinite); }); ren.info.reset; shadowTick(); grassTick(1); const gl = ren.getContext(); ren.render(scene, cam); out.sh = ren.info.programs.every(p => gl.getProgramParameter(p.program, gl.LINK_STATUS));
     const n = () => scene.children.filter(o => o.isSkinnedMesh).length; cam.position.set(0, 60, 90); lod(); const a = n(); for (let i = 0; i < 4; i++) { start(); cine = null; cineQ.length = 0; state = 'play'; cam.position.set(0, 60, 90); lod(); } out.leak = n() - a;
     let fr = 0; const u = update; update = () => { fr++; }; fpsCap = 60; fpsNext = 0; state = 'pause'; for (let t = 0; t < 1000; t += 1000 / 120) loop(1e6 + t); out.f60 = fr; fr = 0; fpsCap = 120; fpsNext = 0; for (let t = 0; t < 1000; t += 1000 / 120) loop(2e6 + t); out.f120 = fr; fpsCap = 60; update = u; state = 'menu'; return out;
   });
   console.log('Teljesítmény:', JSON.stringify(r));
-  assert.ok(r.calls < 450 && r.tri < 900000, 'túl sok rajzolás'); assert.ok(r.far && r.near && r.hide, 'LOD'); assert.ok(Math.abs(r.leak) <= 2, 'szivárgás');
+  assert.ok(r.calls < 450 && r.tri < 900000, 'túl sok rajzolás'); assert.ok(r.far && r.near && r.hide && r.skin, 'LOD'); assert.ok(r.sh, 'hibás shader'); assert.ok(Math.abs(r.leak) <= 2, 'szivárgás');
   assert.ok(Math.abs(r.f60 - 60) <= 2 && r.f120 >= 118, 'FPS-korlát'); assert.deepEqual(pageErrors, []);
 });
 

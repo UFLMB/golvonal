@@ -1,7 +1,7 @@
 // PITCH11 – Pálya, gyep, kapuk, zászlók
 // Pálya
 const S=14,MG=6,cv=document.createElement('canvas');cv.width=(W+2*MG)*S;cv.height=(H+2*MG)*S;const c=cv.getContext('2d');
-for(let i=0;i*5.25*S<cv.width;i++){c.fillStyle=i%2?'#2f7a2a':'#38892f';c.fillRect(i*5.25*S,0,5.25*S+1,cv.height)}
+for(let i=0;i*5.25*S<cv.width;i++){c.fillStyle=i%2?'#317c2c':'#36852f';c.fillRect(i*5.25*S,0,5.25*S+1,cv.height)}
 for(let j=1;j*6*S<cv.height;j+=2){c.fillStyle='rgba(255,255,255,0.035)';c.fillRect(0,j*6*S,cv.width,6*S)}
 for(let i=0;i<90000;i++){c.fillStyle=Math.random()<0.5?'rgba(0,40,0,0.18)':'rgba(170,220,120,0.12)';c.fillRect(Math.random()*cv.width,Math.random()*cv.height,2,2+Math.random()*3)}
 const px=x=>(x+HW+MG)*S,pz=z=>(z+HH+MG)*S;
@@ -24,6 +24,29 @@ if(TL){TL.load('assets/grass_nor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t
  if(typeof Image!=='undefined'){const gi=new Image();gi.onload=()=>{const T=Math.round(3*S);c.save();c.globalAlpha=0.28;c.globalCompositeOperation='overlay';for(let x=0;x<cv.width;x+=T)for(let y=0;y<cv.height;y+=T)c.drawImage(gi,x,y,T,T);c.restore();tex.needsUpdate=true};gi.src='assets/grass_diff.jpg'}
  TL.load('assets/jersey_nor.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);JN.t=t;for(const m of JN.ms){m.normalMap=t;m.normalScale.set(0.6,0.6);m.needsUpdate=true}},undefined,()=>{})}
 pitch.rotation.x=-Math.PI/2;pitch.receiveShadow=true;scene.add(pitch);
+// Fű-shader: a nyírás iránya szerint a csíkok a nézőszögtől függően világosabbak vagy sötétebbek; közelről fűszálmintázat, távolról foltosság
+const GU={uG:{value:null},uT:{value:0},uC:{value:new THREE.Vector3()},uAv:{value:0.3}};if(TL)TL.load('assets/grass_diff.jpg',t=>{try{const q=document.createElement('canvas');q.width=q.height=8;const x=q.getContext('2d');x.drawImage(t.image,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let a=0;for(let i=0;i<256;i+=4)a+=d[i]+d[i+1]+d[i+2];GU.uAv.value=a/(64*3*255)}catch(e){}t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=tex.anisotropy;GU.uG.value=t;pitch.material.defines={...pitch.material.defines,GRASS:1};pitch.material.needsUpdate=true},undefined,()=>{});
+pitch.material.onBeforeCompile=s=>{Object.assign(s.uniforms,GU);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+  varying vec3 vW;uniform sampler2D uG;uniform vec3 uC;uniform float uAv;float gh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float gn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}`)
+ .replace('#include <map_fragment>',`#include <map_fragment>
+  {vec3 V=normalize(uC-vW);float D=distance(uC,vW),line=smoothstep(.42,.62,min(diffuseColor.r,diffuseColor.b)*1.25),dir=mod(floor((vW.x+${(HW+MG).toFixed(1)})/5.25),2.)*2.-1.;
+   float st=dir*(V.z*.1+V.x*.03)+.03*dir,mac=gn(vW.xz*.11)*.6+gn(vW.xz*.43)*.4-.5;vec3 g=diffuseColor.rgb;g*=1.+(st+mac*.2)*(1.-line);g=mix(g,g*vec3(1.08,1.03,.8),clamp(mac*.9,0.,.4)*(1.-line));
+   #ifdef GRASS
+   float nr=1.-smoothstep(7.,34.,D);if(nr>0.){vec3 t=texture2D(uG,vW.xz*.62).rgb,t2=texture2D(uG,vW.zx*.171+.3).rgb;float l=(dot(t,vec3(.333))*1.3+dot(t2,vec3(.333))*.7)/(2.*uAv);g*=mix(1.,clamp(1.+(l-1.)*1.15,.5,1.6),nr*(1.-line*.7));}
+   #endif
+   diffuseColor.rgb=g;}`)};
+// Valódi fűszálak a kamera körül közeli képeknél: egy végtelenül ismétlődő mező, a pálya színét (vonalakat is) veszi át
+const TUFT=(()=>{const n=17000,A=4.2,P=[],N0=[],I=[],q=new THREE.InstancedBufferGeometry();for(let b=0;b<4;b++){const a=b*1.7+0.4,x=Math.cos(a)*(0.012+0.016*b),z=Math.sin(a)*(0.012+0.016*b),w=0.0036,h=0.75+0.35*((b*7)%4)/3,dx=Math.cos(a)*w,dz=Math.sin(a)*w,bx=Math.sin(a*2.1)*0.35,bz=Math.cos(a*2.1)*0.35,i=P.length/3;P.push(x-dx,0,z-dz,x+dx,0,z+dz,x-dx*0.7+bx*0.012,h*0.55,z-dz*0.7+bz*0.012,x+dx*0.7+bx*0.012,h*0.55,z+dz*0.7+bz*0.012,x+bx*0.045,h,z+bz*0.045);I.push(i,i+1,i+2,i+1,i+3,i+2,i+2,i+3,i+4)}
+ const o=new Float32Array(n*4);for(let i=0;i<n;i++)o.set([Math.random()*A*2,Math.random()*A*2,Math.random()*6.28,Math.random()],i*4);q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);q.setAttribute('aO',new THREE.InstancedBufferAttribute(o,4));q.instanceCount=q._maxInstanceCount=n;
+ const u={...GU,uM:{value:tex},uA:{value:A},uF:{value:new THREE.Vector3()},uL:{value:new THREE.Color(1,1,1)}},m=new THREE.ShaderMaterial({uniforms:u,side:THREE.DoubleSide,vertexShader:`attribute vec4 aO;uniform vec3 uC,uF;uniform float uA,uT;uniform sampler2D uM;varying vec3 vC;
+  void main(){vec2 c=uF.xz,p=mod(aO.xy-c,uA*2.)-uA+c;float d=length(p-c),f=1.-smoothstep(uA*.6,uA,d);float ca=cos(aO.z),sa=sin(aO.z);vec3 b=vec3(position.x*ca-position.z*sa,position.y,position.x*sa+position.z*ca);float h=(.02+.02*aO.w)*f;float w=sin(uT*1.6+p.x*.7+p.y*.5)*.12*b.y;
+   vec3 W=vec3(p.x+b.x*1.15+w*h,b.y*h,p.y+b.z*1.15);if(abs(p.x)>${(HW+MG).toFixed(1)}||abs(p.y)>${(HH+MG).toFixed(1)})W.y=-1.;vec3 t=texture2D(uM,vec2((p.x+${(HW+MG).toFixed(1)})/${(W+2*MG).toFixed(1)},1.-(p.y+${(HH+MG).toFixed(1)})/${(H+2*MG).toFixed(1)})).rgb;
+   float ln=smoothstep(.42,.62,min(t.r,t.b)*1.25);vec3 g=mix(t*vec3(1.05,1.12,.75),t,ln);vC=g*mix(.72,1.24,b.y)*(.86+.28*aO.w);gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`,fragmentShader:`uniform vec3 uL;varying vec3 vC;void main(){gl_FragColor=vec4(vC*uL,1.);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+ }`});const M=new THREE.Mesh(q,m);M.frustumCulled=false;M.visible=false;scene.add(M);return M})();
+function grassTick(t){GU.uT.value=t%1000;GU.uC.value.copy(cam.position);const e=cam.matrixWorld.elements,fx=-e[8],fy=-e[9],fz=-e[10],on=DR.q!=='low'&&cam.position.y<2.9&&cam.fov>14&&Math.abs(cam.position.x)<HW+9&&Math.abs(cam.position.z)<HH+9;TUFT.visible=on;if(!on)return;const l=Math.hypot(fx,fz)||1,k=fy<-0.05?clamp(-cam.position.y/fy*l,2,13):7;TUFT.geometry.instanceCount=DR.q==='med'?9000:17000;TUFT.material.uniforms.uF.value.set(cam.position.x+fx/l*Math.min(k,4.6),0,cam.position.z+fz/l*Math.min(k,4.6));TUFT.material.uniforms.uL.value.setScalar(tgOn?1.02:0.86)}
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400),Mt(0x2c5a2a));ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;scene.add(ground);
 
 // Kapuk, zászlók, lámpák, lelátó
