@@ -426,7 +426,7 @@ test('kapus: közeli lövésre szétdobja kezét-lábát (csillag és térdelő 
     const out = { star: 0, block: 0, saves: 0, goals: 0, wide: 1, low: 9, up: 0 }, iv = inputVec, sv = gkSave; let fired = 0;
     for (let k = 0; k < 90; k++) { if (k % 15 === 0) start(); cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; const s = teams[0][9], K = teams[1][0], away = () => { for (const q of players) if (q !== s && q !== K) q.pos.set(-40, 0, q.i * 4 - 20); }; away(); s.pos.set(HW - 11, 0, (k % 5 - 2) * 1.5); K.pos.set(HW - 5.5, 0, s.pos.z * 0.5); K.dvA = K.spA = K.diveT = K.smT = K.stun = 0; K.smT = 1.5; ball.owner = null; ball.pos.set(s.pos.x + 0.4, R, s.pos.z); give(s); setUser(s); const a = score[0]; fired = 0; s.dir.set(1, 0, 0); inputVec = () => ({ x: 1, z: (k % 3 - 1) * 0.08 }); shoot(s, 0.5, true, false, false, k % 2 ? 'd' : '');
       for (let i = 0; i < 70 && state === 'play'; i++) { away(); update(1 / 60); if (K.spA > 0 && !fired) { fired = 1; out[K.spK]++; } if (K.spA > 0.2 && K.spA < 0.4) { out.wide = Math.min(out.wide, Math.abs(K.legs[0].rotation.z - K.legs[1].rotation.z)); if (K.spK === 'block') out.low = Math.min(out.low, K.b.position.y); } } if (score[0] > a) out.goals++; else if (fired) out.saves++;
-      if (fired && !out.rec) { const f = rec[rec.length - 1]; out.rec = f.length === players.length * 18 + 3; } K.spA = 0; }
+      if (fired && !out.rec) { const f = rec[rec.length - 1]; out.rec = f.length === players.length * FS + 3; } K.spA = 0; }
     { const K = teams[1][0]; state = 'play'; gkSpread(K, 1, 1.4); for (let i = 0; i < 80; i++) { K.want.set(0, 0, 0); move(K, 1 / 60); } K.g.updateMatrixWorld(true); out.up = K.spA === 0 && Math.abs(K.b.position.y) < 0.15 && Math.abs(K.legs[0].rotation.z) < 0.4; }
     gkSave = sv; inputVec = iv; state = 'menu'; return out;
   });
@@ -520,4 +520,37 @@ test('hangok', { timeout: 120000 }, async () => {
   });
   await page.close();
   assert.deepEqual(errs, []); assert.equal(r.n, names.length); assert.ok(r.chant && r.goal > 0.08 && r.pause < 0.01 && r.mute < 0.001, JSON.stringify(r)); assert.equal(r.used, 0, 'a hang beleszól a meccs véletlenjébe');
+});
+
+// Minden mozdulat és póz: nincs hibás érték, nem lóg a földbe, nem ugrik egyik kockáról a másikra, a kéz odaér, ahová kell
+test('mozdulatok', { timeout: 180000 }, async () => {
+  const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
+  const r = await page.evaluate(() => {
+    start(); cine = null; cineQ.length = 0; state = 'play'; user = null; const v = new THREE.Vector3(), bad = [], hands = {}; let T = 10, n = 0;
+    const run = (p, label, set, frames, pose, jump) => {
+      for (const q of players) { q.pos.set(-40, 0, q.i * 2 - 20 + q.team); q.g.position.copy(q.pos); }
+      p.pos.set(8, 0, 4); p.vel.set(0, 0, 0); p.want.set(0, 0, 0); p.dir.set(0, 0, 1); p.pose = p.pk = null; p.poseT = p.pxT = p.acT = p.kickT = p.diveT = p.dvA = p.spA = p.stun = p.fallT = p.slideT = p.jumpT = p.trT = p.shT = 0; p.jock = false; p.sta = 100; ball.owner = null; ball.pos.set(8, R, 40); state = 'play';
+      cam.position.set(8, 1.5, 8); cam.lookAt(8, 1, 4); cam.updateMatrixWorld(); set(p); let last = null; const d = p.b.userData.det;
+      for (let f = 0; f < frames; f++) {
+        lifeOff(); move(p, 1 / 60); p.pos.set(8, 0, 4); p.g.position.copy(p.pos); T += 1 / 60; applyPose(p, 1 / 60, T); lifeOn(1 / 60, T); if (f < 7) lodTick(); groundOn(); n++;
+        const q = p.arms.map(a => a.quaternion.clone()); if (q.some(a => !isFinite(a.x + a.w)) || !isFinite(p.b.position.y)) { bad.push(label + ' NaN'); break; }
+        if (last && pose && !jump) for (const i of [0, 1]) if (2 * Math.acos(Math.min(1, Math.abs(q[i].dot(last[i])))) > 0.75) { bad.push(label + ' ugrik @' + f); f = 1e9; break; } last = q;
+        if (f % 12 === 11) { scene.updateMatrixWorld(true); const m = d.m, a = m.geometry.attributes.position; m.skeleton.update(); let lo = 9; for (let i = 0; i < a.count; i += 9) { v.fromBufferAttribute(a, i); m.boneTransform(i, v); lo = Math.min(lo, v.applyMatrix4(m.matrixWorld).y); } if (lo < -0.13) bad.push(`${label} földben ${lo.toFixed(2)} @${f}`); }
+      }
+      hands[label] = [0, 1].map(i => p.b.worldToLocal(p.elbows[i].localToWorld(new THREE.Vector3(0, -0.32 * p.elbows[i].position.y / -0.29, 0))).toArray());
+    };
+    const P = teams[0][7], G = teams[0][0];
+    for (const k of ['up', 'plane', 'fist', 'head', 'down', 'slide', 'card', 'talk', 'aim', 'claps', 'hips', 'calm', 'watch', 'note', 'armsout', 'shake', 'mask', 'shiver', 'point', 'crossed', 'heart', 'meditate', 'dive', 'rock', 'dance', 'cartwheel', 'backflip', 'phone', 'ear', 'shush', 'chest', 'statue', 'wave', 'archer', 'robot', 'pushup', 'sit', 'jumpspin']) { run(P, k, p => setPose(p, k, 9), 60, 1, k === 'robot' || k === 'jumpspin'); run(P, k + ' vége', p => setPose(p, k, 0.5), 60, 1, k === 'robot' || k === 'jumpspin'); }
+    for (const k of ['trap', 'thigh', 'chest', 'throw', 'stretch', 'socks', 'jog', 'block', 'headh', 'call', 'talk', 'clap', 'hug', 'hi5', 'nod', 'no', 'plead']) run(P, 'mozd ' + k, p => act1(p, k, 1), 70);
+    for (const k of ['catchH', 'catchL', 'fists', 'punch', 'fumble', 'order', 'sling', 'bowl']) run(G, 'kapus ' + k, p => act1(p, k, 0.9), 70);
+    for (const s of [-1, 1]) for (const h of [0.3, 1.1, 2.2]) run(G, 'vetődés ' + h * s, p => { p.dvA = 0.001; p.dvH = h; p.dvS = 1; p.diveDir = s; }, 110);
+    for (const [F, S] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) run(P, 'esés ' + F + S, p => { p.fF = F; p.fS = S; p.fallT = 1.15; }, 80);
+    return { bad, n, hands, k: P.arms[0].position.y / 1.47, bd: Math.abs(P.arms[0].position.x) / 0.24 };
+  });
+  await page.close(); assert.deepEqual(errs, []); assert.deepEqual(r.bad, []);
+  const at = (l, i, x, y, z) => { const h = r.hands[l][i], d = Math.hypot(h[0] - x * r.k, h[1] - y * r.k, h[2] - z * r.k); assert.ok(d < 0.09, `${l}: a kéz ${d.toFixed(2)} m-re van a célponttól`); };
+  at('hips', 0, -0.185, 1, 0.05); at('crossed', 0, 0.14, 1.25, 0.16); at('phone', 1, 0.12, 1.7, 0.05); at('shush', 1, 0.02, 1.6, 0.18); at('ear', 1, 0.135, 1.72, 0);
 });

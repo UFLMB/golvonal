@@ -10,43 +10,60 @@ const celIdx=L=>{if(L&&typeof L.cel==='string')L.cel=CELEBS.findIndex(c=>c.n===L
 const SHOUT={up:1,fist:1,slide:1,spin:1,plane:1,jumpspin:1,point:1,dive:1,dance:1,ear:1,chest:1,wave:1,cartwheel:1,backflip:1};
 function faceTick(p,dt,T){if(!p.eyes)return;if((p.blinkT=(p.blinkT??Math.random()*4)-dt)<0){if(p.blinkT<-0.12)p.blinkT=2+Math.random()*3.5}const cl=p.blinkT<0||p.pose==='meditate';p.eyes[0].scale.y=p.eyes[1].scale.y=cl?0.002:0.0105;
  const m=p.mouth,bw=m.userData.brows;if(bw){const P=p.pose,A2=p.acT>0?p.acK:'',sad=P==='head'||P==='down'||A2==='headh',mad=P==='armsout'||A2==='plead'||A2==='no'||A2==='order',joy=SHOUT[P]||A2==='hug'||A2==='hi5',q=Math.min(1,dt*9);const ang=sad?0.42:mad?-0.42:0,up=joy||sad?0.06:mad?0.042:0.049;bw[0].rotation.z+=(ang-bw[0].rotation.z)*q;bw[1].rotation.z+=(-ang-bw[1].rotation.z)*q;bw[0].position.y+=(up-bw[0].position.y)*q;bw[1].position.y=bw[0].position.y}if(p.talkT>0){p.talkT-=dt;m.scale.y=0.009+Math.abs(Math.sin(T*13+p.num)*Math.sin(T*5.3))*0.026;m.scale.x=0.04}else if(SHOUT[p.pose]){m.scale.y=0.034;m.scale.x=0.05}else if(p.pose==='down'||p.pose==='head'||p.pose==='shush'){m.scale.y=0.006;m.scale.x=0.036}else{m.scale.y=0.009;m.scale.x=0.04}}
-function applyPose(p,dt,T){if(!p.pose)return;const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbows,Lg=p.legs,K=p.knees,e=(i,x)=>{if(E)E[i].rotation.x=x},kx=(i,x)=>{if(K)K[i].rotation.x=x},h0=0.94*(p.h||1.8)/1.8,S=Math.sin(T*7);
- if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.set(0,0,0);A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);if(E)E.forEach(q=>q.rotation.x=0);if(Lg)Lg.forEach(q=>q.rotation.z=0);if(p.head)p.head.rotation.x=0;return}
+// Kéz célpontra: a váll–könyök–tenyér lánc úgy hajlik, hogy a tenyér pontosan (x,y,z)-be érjen; a könyök a (px,py,pz) irányba áll
+const ik_h=new THREE.Vector3(),ik_v=new THREE.Vector3(),ik_x=new THREE.Vector3(),ik_u=new THREE.Vector3(),ik_w=new THREE.Vector3(),ik_n=new THREE.Vector3(),ik_m1=new THREE.Matrix4(),ik_m2=new THREE.Matrix4(),ik_e=new THREE.Euler(),ik_q=new THREE.Quaternion();
+function armIK(p,i,x,y,z,px,py,pz){const s=p.arms[i].position,a=-p.elbows[i].position.y,k=a/0.29,c=0.32*k;ik_h.set(x*k,y*k,z*k).sub(s);const d=clamp(ik_h.length(),Math.abs(c-a)+0.03,a+c-0.004),f=Math.PI-Math.acos(clamp((a*a+c*c-d*d)/(2*a*c),-1,1));ik_h.normalize();
+ ik_u.set(0,-a-c*Math.cos(f),c*Math.sin(f)).normalize();ik_w.set(0,-1,0).addScaledVector(ik_u,ik_u.y);if(ik_w.lengthSq()<1e-6)ik_w.set(0,0,-1).addScaledVector(ik_u,ik_u.z);ik_w.normalize();ik_n.crossVectors(ik_u,ik_w);ik_m1.makeBasis(ik_u,ik_w,ik_n).transpose();
+ ik_w.set(px,py,pz);ik_w.addScaledVector(ik_h,-ik_w.dot(ik_h)).normalize();ik_n.crossVectors(ik_h,ik_w);ik_m2.makeBasis(ik_h,ik_w,ik_n).multiply(ik_m1);ik_e.setFromRotationMatrix(ik_m2);return[ik_e.x,ik_e.y,ik_e.z,-f]}
+function hd(p,i,...t){if(!p.elbows)return;const r=armIK(p,i,...t);p.arms[i].rotation.set(r[0],r[1],r[2]);p.elbows[i].rotation.x=r[3]}
+// Láb irányba: comb (t) és lábszár (s) iránya szerint; a térd csak előre hajlik
+function legDir(p,i,tx,ty,tz,sx,sy,sz){if(!p.knees)return;ik_h.set(tx,ty,tz).normalize();ik_w.set(sx,sy,sz).normalize();const c=clamp(ik_h.dot(ik_w),-0.95,1);ik_w.addScaledVector(ik_h,-c).normalize();ik_n.crossVectors(ik_h,ik_w);ik_m1.makeBasis(ik_u.set(0,-1,0),ik_v.set(0,0,-1),ik_x.set(1,0,0)).transpose();ik_m2.makeBasis(ik_h,ik_w,ik_n).multiply(ik_m1);p.legs[i].rotation.setFromRotationMatrix(ik_m2);p.knees[i].rotation.x=Math.acos(c)}
+// Csípőből hajol: a talpak a helyükön maradnak
+function hunch(p,a){const h=0.94*(p.h||1.8)/1.8,b=p.b;b.rotation.x=a;b.position.y=h*(1-Math.cos(a));b.position.z=-h*Math.sin(a);if(p.legs)for(const l of p.legs)l.rotation.x=-a;if(p.knees)for(const q of p.knees)q.rotation.x=0.06}
+// A pózba és a pózból átúszik (nem ugrik): induláskor és záráskor a látott testhelyzetből folytatja
+const LEGP=new Set(['down','slide','meditate','sit','dance','cartwheel','backflip','jumpspin']),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function poseSnap(p){const s=p.pq||(p.pq={a:[new THREE.Quaternion(),new THREE.Quaternion()],e:[0,0],l:[],k:[],r:[0,0,0],o:[0,0,0],hx:0}),b=p.b;for(const i of[0,1]){s.a[i].copy(p.arms[i].quaternion);if(p.elbows)s.e[i]=p.elbows[i].rotation.x;if(p.legs)s.l[i]=[p.legs[i].rotation.x,p.legs[i].rotation.z];if(p.knees)s.k[i]=p.knees[i].rotation.x}s.r=[wrapA(b.rotation.x),b.rotation.y,wrapA(b.rotation.z)];s.o=[b.position.x,b.position.y,b.position.z];if(p.head)s.hx=p.head.rotation.x}
+function poseMix(p,w,lg){const s=p.pq,b=p.b,L=(o,k,v)=>{o[k]=v+(o[k]-v)*w};for(const i of[0,1]){ik_q.copy(p.arms[i].quaternion);p.arms[i].quaternion.copy(s.a[i]).slerp(ik_q,w);if(p.elbows)L(p.elbows[i].rotation,'x',s.e[i]);if(lg&&p.legs){L(p.legs[i].rotation,'x',s.l[i][0]);L(p.legs[i].rotation,'z',s.l[i][1])}if(lg&&p.knees)L(p.knees[i].rotation,'x',s.k[i])}['x','y','z'].forEach((k,i)=>{L(b.rotation,k,s.r[i]);L(b.position,k,s.o[i])});if(p.head)L(p.head.rotation,'x',s.hx)}
+function applyPose(p,dt,T){if(!p.pose){if(p.pxT>0){p.pxT-=dt;const q=p.pxT>0?Math.exp(-dt*13):0,b=p.b;for(const i of[0,1]){ik_q.setFromEuler(ik_e.set(0,0,i?0.15:-0.15));const a=p.arms[i].quaternion;a.slerp(ik_q,1-Math.max(q,0.4));p.pq.a[i].rotateTowards(a,dt*13);a.copy(p.pq.a[i]);if(p.elbows)p.elbows[i].rotation.x*=q}b.rotation.x*=q;b.rotation.z*=q;b.position.x*=q;b.position.z*=q;if(!p.vel||p.pxT<=0)b.position.y*=q}return}
+ if(!p.age||p.pk!==p.pose){poseSnap(p);p.pk=p.pose}const end=p.poseT-dt<=0;if(end){poseSnap(p);if(p.pl)for(const i of[0,1])p.pq.a[i].copy(p.pl[i])}const k=p.pose;poseRaw(p,dt,T);
+ if(end){p.pk=null;p.pxT=0.45;poseMix(p,0,false)}else if(p.age<0.24)poseMix(p,ez(p.age/0.24),LEGP.has(k));if(!p.pl)p.pl=[new THREE.Quaternion(),new THREE.Quaternion()];for(const i of[0,1])p.pl[i].copy(p.arms[i].quaternion)}
+function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbows,Lg=p.legs,K=p.knees,e=(i,x)=>{if(E)E[i].rotation.x=x},kx=(i,x)=>{if(K)K[i].rotation.x=x},h0=0.94*(p.h||1.8)/1.8,S=Math.sin(T*7);
+ if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.set(0,0,0);A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);if(E)E.forEach(q=>q.rotation.x=0);if(Lg)Lg.forEach(q=>{q.rotation.y=q.rotation.z=0});if(p.head)p.head.rotation.x=0;return}
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
   case'fist':A[0].rotation.set(0,0,-0.15);A[1].rotation.set(Math.PI*0.85+Math.sin(T*10)*0.3,0,0.2);break;
   case'head':A[0].rotation.set(-0.4,0,-2.5);A[1].rotation.set(-0.4,0,2.5);b.rotation.x=-0.1;break;
-  case'down':A[0].rotation.set(0.6,0,-0.1);A[1].rotation.set(0.6,0,0.1);b.rotation.x=0.55;b.position.y=-0.12;break;
-  case'slide':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.rotation.x=-0.35;b.position.y=-0.42;break;
+  case'down':hunch(p,0.5);A[0].rotation.set(0.15,0,-0.12);A[1].rotation.set(0.15,0,0.12);e(0,-0.3);e(1,-0.3);if(p.head)p.head.rotation.x=0.35;break;
+  case'slide':A[0].rotation.set(0,0,-2.6);A[1].rotation.set(0,0,2.6);e(0,-0.2);e(1,-0.2);b.rotation.x=-0.3;b.position.y=-0.42;if(Lg){Lg[0].rotation.set(-0.05,0,-0.2);Lg[1].rotation.set(-0.05,0,0.2)}kx(0,2);kx(1,2);break;
   case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;break;
   case'card':A[1].rotation.set(Math.PI,0,0);break;
   case'talk':A[0].rotation.set(-0.6-0.45*Math.sin(T*5),0,-0.22);A[1].rotation.set(-0.7-0.5*Math.sin(T*3.9+1),0,0.22);e(0,-1.1);e(1,-0.9);if(p.head)p.head.rotation.y=0.25*Math.sin(T*1.7);break;
-  case'aim':A[0].rotation.set(0.1,0,-0.45);A[1].rotation.set(-1.45+Math.sin(T*6)*0.12,0,0.15+Math.sin(T*1.3)*0.3);e(0,-1.2);e(1,-0.08);break;
+  case'aim':hd(p,0,-0.185,1,0.05,-1,0,-0.5);A[1].rotation.set(-1.45+Math.sin(T*6)*0.12,0,0.15+Math.sin(T*1.3)*0.3);e(1,-0.08);break;
   case'claps':{const c=Math.abs(Math.sin(T*8.5));A[0].rotation.set(-1.1,0,0.36-0.34*c);A[1].rotation.set(-1.1,0,-0.36+0.34*c);e(0,-0.75);e(1,-0.75);break}
-  case'hips':A[0].rotation.set(0.25,0,-0.75);A[1].rotation.set(0.25,0,0.75);e(0,-1.75);e(1,-1.75);if(p.head)p.head.rotation.x=0.08*Math.sin(T*1.4);break;
+  case'hips':hd(p,0,-0.185,1,0.05,-1,0,-0.5);hd(p,1,0.185,1,0.05,1,0,-0.5);if(p.head)p.head.rotation.x=0.08*Math.sin(T*1.4);break;
   case'calm':{const c=Math.sin(T*4.5)*0.16;A[0].rotation.set(-1.05+c,0,-0.22);A[1].rotation.set(-1.05+c,0,0.22);e(0,-0.35);e(1,-0.35);break}
-  case'watch':A[0].rotation.set(-0.95,0,0.4);e(0,-1.45);A[1].rotation.set(-0.1,0,0.15);e(1,-0.2);if(p.head)p.head.rotation.x=0.4;b.rotation.x=0.05;break;
-  case'note':A[0].rotation.set(-0.85,0,0.2);e(0,-1.2);A[1].rotation.set(-0.95+0.05*Math.sin(T*11),0,-0.28);e(1,-1.3);if(p.head)p.head.rotation.x=0.38;break;
+  case'watch':hd(p,0,0.04,1.28,0.27,-1,-0.7,0);A[1].rotation.set(-0.1,0,0.15);e(1,-0.2);if(p.head)p.head.rotation.x=0.4;b.rotation.x=0.05;break;
+  case'note':hd(p,0,-0.02,1.2,0.27,-1,-0.8,0);hd(p,1,0.05+0.02*Math.sin(T*11),1.25,0.26,1,-0.7,0);if(p.head)p.head.rotation.x=0.38;break;
   case'armsout':A[0].rotation.set(-0.5,0,-1.1-0.15*Math.sin(T*5));A[1].rotation.set(-0.5,0,1.1+0.15*Math.sin(T*5));e(0,-0.5);e(1,-0.5);break;
   case'shake':A[1].rotation.set(-1.2,0,0.1);break;
-  case'mask':A[0].rotation.set(-2.2,0,0.5);A[1].rotation.set(-2.2,0,-0.5);e(0,-1.9);e(1,-1.9);break;
-  case'shiver':A[0].rotation.set(-0.45,0,0.35+Math.sin(T*28)*0.08);A[1].rotation.set(-0.45,0,-0.35-Math.sin(T*28)*0.08);e(0,-2.05);e(1,-2.05);b.rotation.z=Math.sin(T*30)*0.03;break;
+  case'mask':hd(p,0,-0.055,1.69,0.13,-1,-0.3,0.4);hd(p,1,0.055,1.69,0.13,1,-0.3,0.4);if(p.head)p.head.rotation.x=0.15;break;
+  case'shiver':{const q=Math.sin(T*28)*0.012;hd(p,0,.17+q,1.33,0.15,-0.6,-1,0.2);hd(p,1,-.17+q,1.26,0.17,0.6,-1,0.2);b.rotation.z=Math.sin(T*30)*0.02;break}
   case'point':A[0].rotation.set(0,0,-2.75);A[1].rotation.set(0,0,2.75);e(0,0);e(1,0);break;
-  case'crossed':A[0].rotation.set(-0.45,0,0.35);A[1].rotation.set(-0.45,0,-0.35);e(0,-2.05);e(1,-2.05);break;
-  case'heart':A[0].rotation.set(-0.9,0,0.3);A[1].rotation.set(-0.9,0,-0.3);e(0,-1.35);e(1,-1.35);break;
-  case'meditate':Lg[0].rotation.set(-1.5,0,-1.1);Lg[1].rotation.set(-1.5,0,1.1);kx(0,2.6);kx(1,2.6);b.position.y=-0.86*h0;A[0].rotation.set(-0.7,0,-0.25);A[1].rotation.set(-0.7,0,0.25);e(0,-0.5);e(1,-0.5);break;
+  case'crossed':hd(p,0,0.14,1.25,0.16,-0.7,-1,0.1);hd(p,1,-0.13,1.19,0.19,0.7,-1,0.1);break;
+  case'heart':hd(p,0,-0.035,1.38,0.27,-1,-0.6,0);hd(p,1,0.035,1.38,0.27,1,-0.6,0);break;
+  case'meditate':legDir(p,0,-0.8,-0.12,0.6,0.95,-0.03,0.2);legDir(p,1,0.8,-0.06,0.6,-0.95,0,0.42);b.position.y=-0.86*h0;A[0].rotation.set(-0.7,0,-0.25);A[1].rotation.set(-0.7,0,0.25);e(0,-0.5);e(1,-0.5);break;
   case'dive':b.rotation.x=1.45;b.position.y=0.15;A[0].rotation.set(-2.9,0,-0.2);A[1].rotation.set(-2.9,0,0.2);break;
-  case'rock':{const r=Math.sin(T*5);A[0].rotation.set(-1.25,0,0.4+r*0.25);A[1].rotation.set(-1.25,0,-0.4+r*0.25);e(0,-1.25);e(1,-1.25);b.rotation.z=r*0.06;break}
+  case'rock':{const r=Math.sin(T*5);hd(p,0,.11+r*0.06,1.16+r*0.03,0.25,-0.8,-1,0);hd(p,1,-.11+r*0.06,1.12-r*0.03,0.28,0.8,-1,0);b.rotation.z=r*0.06;if(p.head)p.head.rotation.x=0.3;break}
   case'dance':b.rotation.z=S*0.18;b.position.y=Math.abs(S)*0.06;A[0].rotation.set(0,0,-1.9);A[1].rotation.set(0,0,1.9);e(0,-1.3+S*0.4);e(1,-1.3-S*0.4);kx(0,0.3+0.3*S);kx(1,0.3-0.3*S);break;
   case'cartwheel':{const q=(p.age*6)%(Math.PI*2);b.rotation.z=q;b.position.x=h0*Math.sin(q);b.position.y=h0*(1-Math.cos(q));A[0].rotation.set(0,0,-2.9);A[1].rotation.set(0,0,2.9);Lg[0].rotation.z=-0.45;Lg[1].rotation.z=0.45;break}
   case'backflip':{const q=(p.age*5)%(Math.PI*2);b.rotation.x=-q;b.position.z=h0*Math.sin(q);b.position.y=h0*(1-Math.cos(q))+Math.sin(q/2)*0.6;A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);kx(0,1.2*Math.sin(q/2));kx(1,1.2*Math.sin(q/2));break}
-  case'phone':A[1].rotation.set(-0.3,0,1.9);e(1,-2.5);break;
-  case'ear':A[1].rotation.set(0,0,1.7);e(1,-2.2);b.rotation.z=-0.12;break;
-  case'shush':A[1].rotation.set(-1.5,0,-0.35);e(1,-2);break;
-  case'chest':A[1].rotation.set(-1,0,-0.45);e(1,-1.6+Math.sin(T*9)*0.45);A[0].rotation.set(0,0,-0.6);break;
+  case'phone':hd(p,1,0.12,1.7,0.05,1,-0.6,0.2);if(p.head)p.head.rotation.z=0;break;
+  case'ear':hd(p,1,0.135,1.72,0.0,1,-0.2,-0.1);b.rotation.z=-0.08;break;
+  case'shush':hd(p,1,0.02,1.6,0.18,1,-0.7,0.1);break;
+  case'chest':hd(p,1,-0.05,1.35,0.15+0.07*Math.abs(Math.sin(T*9)),1,-0.4,0.1);A[0].rotation.set(0,0,-0.6);break;
   case'statue':A[0].rotation.set(0,0,-0.25);A[1].rotation.set(0,0,0.25);if(p.head)p.head.rotation.x=-0.25;break;
   case'wave':A[1].rotation.set(0,0,2.5+Math.sin(T*10)*0.35);e(1,-0.4);A[0].rotation.set(0,0,-0.2);break;
-  case'archer':A[0].rotation.set(-1.5,0,-0.15);e(0,0);A[1].rotation.set(-1.45,0,0.35);e(1,-2.3);break;
+  case'archer':A[0].rotation.set(-1.5,0,-0.15);e(0,0);hd(p,1,0.12,1.5,0.17,1,0.1,-0.3);break;
   case'robot':{const st=Math.floor(T*3)%4;A[0].rotation.set(st<2?-1.57:0,0,-0.15);A[1].rotation.set(st%2?-1.57:0,0,0.15);e(0,st===1?-1.57:0);e(1,st===3?-1.57:0);b.rotation.y=(st-1.5)*0.15;break}
   case'pushup':{const u=Math.abs(Math.sin(T*4));b.rotation.x=1.45;b.position.y=0.3+u*0.2;A[0].rotation.set(-1.45,0,-0.25);A[1].rotation.set(-1.45,0,0.25);e(0,-0.8*(1-u));e(1,-0.8*(1-u));break}
   case'jumpspin':{const a=p.age;if(a<0.25){b.position.y=-0.1;A[0].rotation.set(0.6,0,-0.2);A[1].rotation.set(0.6,0,0.2)}else if(a<0.75){const f=(a-0.25)/0.5;b.position.y=Math.sin(f*Math.PI)*0.8;p.g.rotation.y+=Math.PI*f;A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8)}
