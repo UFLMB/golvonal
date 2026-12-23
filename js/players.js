@@ -65,9 +65,9 @@ function doSub(t,i,j){const old=teams[t][i],b=benches[t][j];if(!old||old.out||!b
  if(refs.length)cineQ.push(()=>cineSub(p,old.num));subsLeft[t]--;lost(0.35);say(`Substitution (${kits[t].s}): ${b.name} on, ${old.name} off.`);return true}
 function aiSubs(n){for(let k=0;k<n;k++){const c=teams[1].map((p,i)=>[p,i]).filter(([p])=>!p.out&&p.role!=='GK').sort((a,b)=>a[0].sta-b[0].sta)[0];if(!c||!benches[1].length)break;
  let j=benches[1].findIndex(b=>b.role===c[0].role);if(j<0)j=benches[1].findIndex(b=>b.role!=='GK');if(j<0)break;doSub(1,c[1],j)}}
-function renderPM(){$('pmf').value=formKey;$('pmc').textContent=`Substitutions left: ${subsLeft[0]}`;
- $('pms').innerHTML=teams[0].map((p,i)=>`<button class="${selOut===i?'sel':''}" data-o="${i}" ${p.out?'disabled':''}>${p.num} ${p.name} <small>${p.role} · ${p.st.ovr} · ${Math.round(p.sta)}%</small></button>`).join('');
- $('pmb').innerHTML=benches[0].map((b,j)=>`<button data-b="${j}" ${subsLeft[0]?'':'disabled'}>${b.num} ${b.name} <small>${b.role} · ${b.st.ovr}</small></button>`).join('')}
+function renderPM(){$('pmS').innerHTML=`<img src="${crestURL(CLUBS[kits[0].ci])}" alt="">${score[0]} – ${score[1]}<img src="${crestURL(CLUBS[kits[1].ci])}" alt=""><em>${minute()}'</em>`;$('pmf').value=formKey;$('pmc').textContent=`Substitutions left: ${subsLeft[0]}`;
+ $('pms').innerHTML=teams[0].map((p,i)=>`<button class="${selOut===i?'sel':''}" data-o="${i}" ${p.out?'disabled':''}><i>${p.role}</i><u>${p.st.ovr}</u><span>${esc(p.name)}</span><span class="st2" title="Stamina ${Math.round(p.sta)}%" style="--v:${Math.round(p.sta)}%;--q:${p.sta>60?'#22e07a':p.sta>35?'#ffc53a':'#ff5a4d'}"></span></button>`).join('');
+ $('pmb').innerHTML=benches[0].map((b,j)=>`<button data-b="${j}" ${subsLeft[0]?'':'disabled'}><i>${b.role}</i><u>${b.st.ovr}</u><span>${esc(b.name)}</span></button>`).join('')}
 function pauseGame(){if(state!=='play'&&state!=='set')return;if(TR){trPause();return}crowd(0);prevState=state;state='paused';selOut=null;renderPM();$('pm').style.display='flex'}
 function resume(){if(state!=='paused')return;if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);state=prevState;$('pm').style.display='none'}
 function tire(p,dt){const m=dt*90/MATCH,s=hyp(p.vel.x,p.vel.z),run=4.8+p.st.pac*0.025;p.sta=clamp(p.sta-(s>run*1.02?3:s>2.5?0.5:-0.4)*m*(p.role==='GK'?0.3:1)*(1.25-(p.st.phy??70)/280),5,100)}

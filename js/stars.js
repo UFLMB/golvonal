@@ -22,3 +22,16 @@ bench:[
  P('M','CDM',18,'Nikitscher','',[72,64,74,72,78,79,20,78],{h:1.8,bd:1.02,sk:0,hs:9,hc:2,bp:1,bt:0,foot:1}),
  P('GK','GK',22,'Dibusz','Ferencváros',[58,28,70,42,36,76,83,82],{h:1.88,bd:1.04,sk:0,hs:9,hc:1,bp:2,bt:0,foot:1})]});
 for(const c of ROSTER)for(const p of[...c.roster,...(c.bench||[])])if(p.name==='Ronaldo'&&p.club==='Al Nassr')p.look={h:1.87,bd:1.04,sk:1,hs:9,hc:0,bp:0,bt:1,foot:1,cel:'Jump Spin',fk:'power'}}
+// Ismert játékosok alapvonásai (bőrszín, frizura, hajszín, szakáll) – stilizált, nem arcmás. Sorrend: sk hs hc bp
+{const T={'Courtois':'0021','Cucurella':'1A11','Konaté':'5902','Rüdiger':'4902','Dumfries':'4611','Modrić':'0A20','Bellingham':'3901','Bernardo':'1912','Vini Jr.':'5900','Mbappé':'4901','Güler':'1A10',
+'Oliver Kahn':'0830','R. Carlos':'3100','Beckenbauer':'0A20','Cannavaro':'2011','Cafu':'3100','Steven Gerrard':'0020','Frank Lampard':'0010','Okocha':'5900','Garrincha':'3000','Michael Owen':'0020','Van Nistelrooy':'0811',
+'Donnarumma':'1812','Mendes':'3900','Marquinhos':'2901','Pacho':'5900','Hakimi':'3911','Vitinha':'1911','Lee':'1700','Neves':'1A10','D. Doué':'4901','Barcola':'4900','Dembélé':'5901',
+'Ter Stegen':'0831','Cubarsí':'0020','Christensen':'0831','R. Araújo':'3902','Rodri':'1711','F. de Jong':'0831','Fermín':'1920','Raphinha':'2901','Lewandowski':'1711','Lamine Yamal':'3A31',
+'Gvardiol':'0701','Rúben':'1812','Walker':'3901','Cherki':'2712','De Bruyne':'0951','Enzo':'1901','Doku':'5900','Haaland':'0840','Foden':'0920',
+'Alisson':'1812','Robertson':'0921','Virgil':'3802','Mac Allister':'0051','Wirtz':'0A20','Gravenberch':'4900','Gakpo':'3900','Díaz':'3A02','Núñez':'1802','M. Salah':'3502',
+'Fofana':'5900','Nico':'0021','Zakaria':'5901','Adams':'3911','Oyarzabal':'1711','Olise':'3A10','Robinson':'4902','Laporte':'0922','Upamecano':'5902','Palmer':'0920','Reijnders':'1711','Kanté':'5100','Abde':'3901','Isak':'4900','Sarr':'5900',
+'Trossard':'0021','Lookman':'5901','Llorente':'0A21','Sommer':'0721','Dimarco':'1911','Akanji':'4902','Bastoni':'0021','Stones':'0721','Barella':'1911','Çalhanoğlu':'1712','Lautaro':'2902','Thuram':'5902',
+'Lo Celso':'1812','Caicedo':'5900','Messi':'1722','Mancini':'1812','Milenković':'0811','Laimer':'0921','Raya':'1712','Calafiori':'1812','Gabriel':'3912','Saliba':'5901','Ødegaard':'0830','Eze':'5901','Rice':'0921','Saka':'5901','Havertz':'0011','Tierney':'0920',
+'Maguire':'0020','Yoro':'5900','B. Fernandes':'1012','Casemiro':'2912','Rashford':'4901','Diallo':'5900','Cunha':'2902','Porro':'1911','Van de Ven':'0830','Davies':'0020','Maddison':'0921','Kulusevski':'0822','Bissouma':'5932','Richarlison':'3901',
+'Vicario':'0812','Bremer':'4902','Locatelli':'1A11','McKennie':'3901','Pogba':'5902','Conceição':'2900','Kolo Muani':'5901','Yildiz':'1A10','Vlahović':'0912','M. Maignan':'5902','Hernández':'2902','Estupiñán':'5902','Pulisic':'0011','Leão':'5902','G. Ramos':'1912'};
+for(const t of ROSTER)for(const p of[...t.roster,...(t.bench||[])]){const v=T[p.name];if(v&&p.look.hs==null){p.look.sk=+v[0];p.look.hs=parseInt(v[1],16);p.look.hc=+v[2];p.look.bp=+v[3]}}}

@@ -31,7 +31,7 @@ pitch.material.onBeforeCompile=s=>{Object.assign(s.uniforms,GU);s.vertexShader=s
   varying vec3 vW;uniform sampler2D uG;uniform vec3 uC;uniform float uAv;float gh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float gn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}`)
  .replace('#include <map_fragment>',`#include <map_fragment>
   {vec3 V=normalize(uC-vW);float D=distance(uC,vW),line=smoothstep(.42,.62,min(diffuseColor.r,diffuseColor.b)*1.25),dir=mod(floor((vW.x+${(HW+MG).toFixed(1)})/5.25),2.)*2.-1.;
-   float st=dir*(V.z*.1+V.x*.03)+.03*dir,mac=gn(vW.xz*.11)*.6+gn(vW.xz*.43)*.4-.5;vec3 g=diffuseColor.rgb;g*=1.+(st+mac*.2)*(1.-line);g=mix(g,g*vec3(1.08,1.03,.8),clamp(mac*.9,0.,.4)*(1.-line));
+   float st=dir*(V.z*.13+V.x*.04)+.045*dir,mac=gn(vW.xz*.11)*.6+gn(vW.xz*.43)*.4-.5;vec3 g=diffuseColor.rgb;g*=1.+(st+mac*.26)*(1.-line);g*=1.09-.3*smoothstep(18.,62.,length(vW.xz*vec2(.82,1.15)));g=mix(g,g*vec3(1.08,1.03,.8),clamp(mac*.9,0.,.4)*(1.-line));
    #ifdef GRASS
    float nr=1.-smoothstep(7.,34.,D);if(nr>0.){vec3 t=texture2D(uG,vW.xz*.62).rgb,t2=texture2D(uG,vW.zx*.171+.3).rgb;float l=(dot(t,vec3(.333))*1.3+dot(t2,vec3(.333))*.7)/(2.*uAv);g*=mix(1.,clamp(1.+(l-1.)*1.15,.5,1.6),nr*(1.-line*.7));}
    #endif

@@ -40,7 +40,7 @@ const crowdFar=(()=>{const g=new THREE.PlaneGeometry(1.185,2.37);g.translate(0,1
    .replace('#include <project_vertex>',`vec2 tc=uP.xz-ip.xz;float dl=max(length(tc),.01);tc/=dl;float sc=length(vec3(instanceMatrix[1]));float ln=.035*sin(uT*(.8+h)+h*60.);float y=transformed.y*sc;
     vec3 wp=ip+vec3(tc.y,0.,-tc.x)*(transformed.x*sc+ln*y)+vec3(0.,y+(up>.5?abs(s2)*.16:abs(s2)*.03*cl)-(st>.5&&up<.5?0.:0.)-.08,0.);vD=distance(uP,ip);if(vD<uN)wp=vec3(0.,-90.,0.);vec4 mvPosition=viewMatrix*vec4(wp,1.);gl_Position=projectionMatrix*mvPosition;`)},
   s=>{s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMap;varying vec2 vF;varying float vD;varying vec3 vSk,vDk;').replace('#include <color_fragment>',`vec4 q=texture2D(uMap,vF,clamp((vD-35.)/60.,0.,1.1));float w=max(q.r+q.g+q.b,.001);vec3 cc=(vColor*q.r+vSk*q.g+vDk*q.b)/w;
-    diffuseColor=vec4(mix(cc,mix(vColor,vec3(.36,.35,.38),.5),clamp((vD-45.)/160.,0.,.4)),q.a);`)});
+    diffuseColor=vec4(mix(cc,mix(vColor,vec3(.36,.35,.38),.5),clamp((vD-45.)/160.,0.,.4)),q.a);diffuseColor.rgb*=mix(.8,.62,clamp((vD-30.)/120.,0.,1.));`)});
  const im=new THREE.InstancedMesh(g,m,n);PEOPLE.forEach((p,i)=>im.setMatrixAt(i,p.m));im.setColorAt(0,new THREE.Color());im.frustumCulled=false;im.userData.n=n;scene.add(im);return im})();
 // Közeli néző: törzs, fej hajjal, könyökben hajló kar, térdben hajló láb – csontok helyett a csúcsokat forgatja a shader
 const NCAP=360;
