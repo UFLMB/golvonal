@@ -315,6 +315,29 @@ test('saját gólöröm: közeli, szurkolói és csapatkép vágások, a végén
   console.log('Saját gólöröm:', JSON.stringify(r)); assert.ok(r.done && r.t >= 7.9 && r.t < 8.2); assert.ok(r.cuts >= 3, 'kevés vágás'); assert.equal(r.bad, 0); assert.equal(r.btns, 'block');
 });
 
+test('saját gólöröm egy koppintással átugorható, a húzás viszont ünneplés marad', async () => {
+  const r = await touchPage.evaluate(() => {
+    start(); cine = null; cineQ.length = 0; state = 'play'; const s = teams[0][7], out = {}, ev = (k, x, y, el = $('gp')) => el.dispatchEvent(new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 1 })); $('gp').setPointerCapture = () => {}; goalSide = AD[0]; let done = 0; const go = () => { done = 0; cineGoalUser(0, s, () => { done = 1; }); };
+    go(); update(0.1); ev('pointerdown', 600, 200); ev('pointerup', 600, 200); out.early = done; for (let i = 0; i < 60; i++) update(1 / 60); ev('pointerdown', 600, 200); ev('pointerup', 600, 90); out.swipe = [done, s.pose !== 'up']; ev('pointerdown', 600, 200); ev('pointerup', 602, 201); out.tap = done;
+    go(); for (let i = 0; i < 60; i++) update(1 / 60); ev('pointerdown', 150, 250, document.body); ev('pointerup', 150, 250, document.body); out.left = done; cine = null; state = 'menu'; return out;
+  });
+  assert.deepEqual(r, { early: 0, swipe: [0, true], tap: 1, left: 1 });
+});
+
+test('kapus: a labda felé vetődik, mindkét kapuban, magasság szerint, a földre ér és feláll', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = [], h = new THREE.Vector3(), real = gkDive; let dives = 0, wrong = 0, sunk = 9, last = {};
+    for (const T of [0, 1]) for (const d of [-1, 1]) for (const y of [0.2, 1, 2.1]) { start(); cine = null; cineQ.length = 0; state = 'play'; const p = teams[T][0]; p.pos.set(-AD[T] * (HW - 1), 0, 0); p.dir.set(0, 0, -d); ball.pos.set(0, R, 0); ball.owner = null; gkDive(p, d * 2.2, y); let top = 0, end = 0, low = 9, t = 0, turn = 0;
+      for (let i = 0; i < 120; i++) { p.want.set(0, 0, 0); move(p, 1 / 60); t += 1 / 60; p.g.updateMatrixWorld(true); p.head.getWorldPosition(h); if (t < 0.4) top = Math.max(top, h.y); if (Math.abs(t - 0.4) < 0.01) turn = (h.z - p.pos.z) * d; if (Math.abs(t - 0.8) < 0.01) low = h.y; end = h.y; } out.push([T, d, y, +turn.toFixed(1), +low.toFixed(2), +end.toFixed(2)]); }
+    // valódi lövések: a vetődés iránya egyezik a labda oldalával
+    for (let k = 0; k < 60; k++) { if (k % 20 === 0) start(); cine = null; cineQ.length = 0; aft = null; state = 'play'; const T = k % 2, s = teams[T][9], K = teams[1 - T][0]; for (const q of players) if (q !== s && q !== K) q.pos.set(-AD[T] * 30, 0, q.i * 3 - 15); K.pos.set(AD[T] * (HW - 1.2), 0, 0); K.dvA = K.diveT = 0; s.pos.set(AD[T] * (HW - 17), 0, (k % 5) - 2); s.dir.set(AD[T], 0, 0); ball.pos.set(s.pos.x + AD[T] * 0.5, R, s.pos.z); ball.owner = s; const z0 = K.pos.z; shoot(s, 0.7, false, k % 3 === 0, false, '');
+      for (let i = 0; i < 100 && state === 'play'; i++) { const a = K.dvA; update(1 / 60); if (!a && K.dvA) { dives++; const t = (AD[T] * HW - ball.pos.x) / ball.vel.x, z = ball.pos.z + ball.vel.z * t; if ((z - K.pos.z) * K.diveDir < -0.6) wrong++; } if (!isFinite(K.pos.z + ball.pos.y)) sunk = NaN; } }
+    state = 'menu'; return { out, dives, wrong, sunk };
+  });
+  console.log('Vetődés:', JSON.stringify(r)); for (const [, , , side, low, end] of r.out) { assert.ok(side > 0.8, 'rossz irányba dől'); assert.ok(low > 0.05 && low < 0.6, 'nem ér földet vagy elsüllyed'); assert.ok(end > 1.4, 'nem áll fel'); }
+  assert.ok(r.dives >= 25, 'alig vetődik'); assert.ok(r.wrong <= 3, 'rossz irányba vetődik'); assert.equal(r.sunk, 9);
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
