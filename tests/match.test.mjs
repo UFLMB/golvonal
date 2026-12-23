@@ -712,3 +712,12 @@ test('időjárás, napszak és taktikagomb: minden állapot rajzol, a labda útj
   await own.close(); assert.deepEqual(errs, []); console.log('Időjárás:', JSON.stringify(r)); assert.deepEqual(r.err, []); r.st.forEach((s, i) => { const [a, b, c, e] = s.split(','); assert.equal(a, String(i % 4 === 1)); assert.equal(b, String(i % 4 === 2)); assert.ok(+c < 520); assert.equal(e, '0'); });
   assert.ok(r.roll[1] > r.roll[0] * 1.08 && r.roll[2] < r.roll[0] * 0.92); r.pass.forEach(d => assert.ok(Math.abs(d - 25) < 0.6)); assert.ok(r.line[0] > r.line[1] && r.line[1] > r.line[2] && r.line[2] > r.line[3]); assert.equal(r.men[0], -1); assert.deepEqual(r.tr, [true, 1, false, 'clear']);
 });
+
+test('csúszós talaj: esőben és hóban ritkán megcsúsznak, tisztában és edzésen soha; a részecskék elfogynak', { timeout: 200000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = {}, su = setUser, mr = Math.random; setUser = () => { user = null; };
+    for (const w of ['clear', 'rain', 'snow']) { let s = 31337; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; SLIP.n = SLIP.f = 0; let bad = 0, spr = 0; for (let g = 0; g < 5; g++) { start(); wxApply('night', w); user = null; let f = 0; while (clock < 90 && f++ < 40000) { update(state === 'cine' ? 0.3 : 1 / 30); sprayTick(1 / 30); spr = Math.max(spr, SPR.a); if (players.some(p => !Number.isFinite(p.pos.x + p.vel.x))) bad++; } } o[w] = [SLIP.n / 5, SLIP.f / 5, bad, spr, clock >= 90]; cine = null; cineQ.length = 0; }
+    state = 'menu'; for (let i = 0; i < 90; i++) sprayTick(1 / 30); o.dead = [SPR.a, sprM.visible]; wxApply('night', 'rain'); trStart('free'); o.tr = [wetNow(), gripK(), spillK()]; trExit(); state = 'menu'; tab('home'); wxApply('night', 'clear'); setUser = su; Math.random = mr; return o; });
+  console.log('Csúszás:', JSON.stringify(r)); assert.equal(r.clear[0], 0); assert.ok(r.rain[0] >= 2 && r.rain[0] <= 14 && r.rain[1] <= 5); assert.ok(r.snow[0] > r.rain[0] && r.snow[0] <= 22 && r.snow[1] <= 8);
+  for (const w of ['clear', 'rain', 'snow']) { assert.equal(r[w][2], 0); assert.ok(r[w][4]); } assert.deepEqual(r.dead, [0, false]); assert.deepEqual(r.tr, [0, 1, 1]);
+});

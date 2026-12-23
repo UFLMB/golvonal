@@ -13,8 +13,8 @@ function gkSave(p,sp){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-ad*
  const hold=shot&&p.spA>0?0.06:shot?clamp(1-(sp-9)*0.046-reach*0.16-(cy>1.8?0.2:0)+(p.st.gk-78)*0.008-(p.dvA>0?HD.dive+0.12*p.dvS:0)-(ball.hd?0.2:0),0.06,0.97):b.y>1.7&&near<2?0.6:sp>8+p.st.gk*0.12?0.4:1;
  const crowdN=nearCount(teams[1-p.team],b.x,b.z,2.3);
  if(!shot&&b.y>1.55&&crowdN&&Math.random()<0.3+0.28*crowdN){gkFist(p);return}
- if(shot&&sp<15&&!(p.dvA>0)&&!(p.spA>0)&&Math.random()<ERR.slip){ball.kicker=p;ball.cool=0.7;act1(p,'fumble',0.6);say(`Oh no! It slips through ${p.name}!`);return}
- if(Math.random()<hold&&Math.random()<clamp(ERR.spill+(86-p.st.gk)*0.002+(shot?Math.max(0,sp-14)*0.002:0)+crowdN*0.012,0.005,0.07)){gkTouch(p);v.set(ad*rnd(1.5,3.5),rnd(0.8,2),rnd(-2.2,2.2));ball.shot=false;p.stun=Math.max(p.stun,0.4);act1(p,'fumble',0.6);say(pick([`${p.name} spills it!`,`It pops out of ${p.name}’s hands!`]));chanceBuzz();return}
+ if(shot&&sp<15&&!(p.dvA>0)&&!(p.spA>0)&&Math.random()<ERR.slip*spillK()){ball.kicker=p;ball.cool=0.7;act1(p,'fumble',0.6);say(`Oh no! It slips through ${p.name}!`);return}
+ if(Math.random()<hold&&Math.random()<clamp(ERR.spill*spillK()+(86-p.st.gk)*0.002+(shot?Math.max(0,sp-14)*0.002:0)+crowdN*0.012,0.005,0.07)){gkTouch(p);v.set(ad*rnd(1.5,3.5),rnd(0.8,2),rnd(-2.2,2.2));ball.shot=false;p.stun=Math.max(p.stun,0.4);act1(p,'fumble',0.6);say(pick([`${p.name} spills it!`,`It pops out of ${p.name}’s hands!`]));chanceBuzz();return}
  if(Math.random()<hold){act1(p,b.y>1.35?'catchH':'catchL',0.55);give(p);return}
  if(!(p.spA>0))act1(p,'punch',0.45);
  const sd=Math.sign(Math.abs(cz)>0.3?cz:b.z)||1;let how='out';if(p.spA>0&&shot)say(p.spK==='star'?`${p.name} makes himself huge! What a block!`:`${p.name} blocks it with his legs!`);

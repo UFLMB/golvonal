@@ -144,10 +144,10 @@ function headPose(p,dt){const b=p.b,H=p.h||1.8;let w=0,c=null;
  L(p.arms[0].rotation,'z',-0.85);L(p.arms[1].rotation,'z',0.85);L(p.elbows[0].rotation,'x',-0.9);L(p.elbows[1].rotation,'x',-0.9);if(p.head)L(p.head.rotation,'x',p.hdQ>0?0.3*(1-w)+0.12:-0.22)}
 function act1(p,k,d){p.acK=k;p.acD=p.acT=d}
 function trick(p,k,d){p.trK=k;p.trD=p.trT=d}
-function move(p,dt){if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
+function move(p,dt){slipTick(p,dt);if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
  if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
  {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
- if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,pa=clamp(dx*ux+dz*uz,-9*dt,acc*dt),pp=clamp(-dx*uz+dz*ux,-9*dt,9*dt);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
+ if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt,pa=clamp(dx*ux+dz*uz,-gr,acc*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
  else{const l=hyp(dx,dz),m=acc*1.5*dt;if(l>m){dx*=m/l;dz*=m/l}p.vel.x+=dx;p.vel.z+=dz}}
  const lz=state==='cine'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
  const ws=hyp(p.want.x,p.want.z);

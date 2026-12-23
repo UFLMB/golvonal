@@ -10,7 +10,7 @@ function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${sco
  g.font='bold 44px system-ui';g.fillStyle=hex(kits[0].num);g.fillText(kits[0].s,99,130);g.fillStyle=hex(kits[1].num);g.fillText(kits[1].s,413,130);
  g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(t.split('|')[1],256,200);sbT.needsUpdate=true}
 const exc=[0,0,0];let flashRate=1.5,sbTimer=0;const flashes=[...Array(24)].map(()=>{const f=glow(0,-60,0,1);f.userData.t=0;return f});
-function stadiumTick(dt,t){wxTick(dt);fxTick(dt);confTick(dt,t);for(const f of flags){f.g.rotation.y=f.ry+Math.sin(t*1.4+f.ph)*0.5;f.fl.rotation.y=Math.sin(t*5+f.ph)*0.35}
+function stadiumTick(dt,t){wxTick(dt);sprayTick(dt);fxTick(dt);confTick(dt,t);for(const f of flags){f.g.rotation.y=f.ry+Math.sin(t*1.4+f.ph)*0.5;f.fl.rotation.y=Math.sin(t*5+f.ph)*0.35}
  if(state==='play'&&Math.abs(ball.pos.x)>HW-25&&Math.random()<dt*3){const sd=Math.sign(ball.pos.x),c=photoPts.filter(p=>p[3]===sd);if(c.length)spawnFlash(pick(c))}
  crowdLive(dt,t);
  for(const l of leds)l.offset.x=(l.offset.x+dt*0.03)%1;
