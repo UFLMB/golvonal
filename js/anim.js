@@ -46,7 +46,7 @@ function groundOn(){gndL.length=0;for(const p of players)if(p.b){const d=p.b.use
 function groundOff(){for(let i=0;i<gndL.length;i+=2)gndL[i].position.y-=gndL[i+1];gndL.length=0}
 function lifeOff(){groundOff();for(const o of lifeL){o.b.rotation.x-=o.x;o.b.rotation.z-=o.z;o.b.position.y-=o.y;if(o.l){o.l[0].rotation.z+=o.z;o.l[1].rotation.z+=o.z}if(o.r){o.r[0].rotation.z+=o.a;o.r[1].rotation.z-=o.a;o.r[0].rotation.x-=o.ax;o.r[1].rotation.x+=o.ax}if(o.h){o.h.rotation.y-=o.hy;o.h.rotation.x-=o.hx}}lifeL.length=0}
 function gestures(p,dt){if(p.pleadT>0&&state!=='play'){p.pleadT=0;act1(p,'plead',1.5)}
- if((p.callT-=dt)>0)return;p.callT=3+Math.random()*5;const o=ball.owner;if(p.acT>0||p.stun>0||p===user&&!autoNow)return;
+ if((p.callT-=dt)>0)return;p.callT=3+Math.random()*5;const o=ball.owner;if(p.acT>0||p.stun>0||p===user&&!autoNow||state==='set'&&setTaker===p)return;
  if(p.role==='GK'){if((!o||o!==p)&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)>30&&Math.random()<0.6)act1(p,'order',1.4);return}
  if(o&&o!==p&&o.team===p.team&&state==='play'){const d=hyp(o.pos.x-p.pos.x,o.pos.z-p.pos.z);if(d>7&&d<28&&nearestOpp(p).d>3.5&&Math.random()<0.55)act1(p,'call',1.1)}}
 function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.knees,A=p.arms,E=p.elbows,b=p.b,dx=p.dir.x,dz=p.dir.z,fw=s>0.3?(p.vel.x*dx+p.vel.z*dz)/s:1,sd=s>0.3?(p.vel.x*dz-p.vel.z*dx)/s:0;
