@@ -299,11 +299,20 @@ test('átvezetők: legalább 5 mp, élnek; a gól végig látszik a visszajátsz
     // teljes gól: gól után még fut a jelenet, a visszajátszásban legalább 2 mp van a gól után
     say = (m, l) => { out.says.push(m); sy(m, l); }; const names = Object.values(typeof GN === 'object' ? GN : {}).flat().filter(x => typeof x === 'string' && x.length > 3);
     start(); cine = null; cineQ.length = 0; state = 'play'; const s = teams[1][9]; s.pos.set(AD[1] * 40, 0, 3); for (let i = 0; i < 300; i++) { if (state !== 'play') { cine = null; cineQ.length = 0; state = 'play'; } ball.pos.set(0, R, 0); ball.vel.set(0, 0, 0); ball.owner = null; update(1 / 60); }
-    ball.last = s; for (const q of teams[0]) q.pos.set(-AD[1] * 20, 0, q.i * 3 - 15); ball.pos.set(AD[1] * 51, 0.6, 1); ball.vel.set(AD[1] * 22, 0, 0); let t = 0, seen = 0, total = 0, st = {}; for (let i = 0; i < 60 * 40; i++) { const b = state; update(1 / 60); st[b] = (st[b] || 0) + 1 / 60; if (state === 'replay' && rpI > rpG) seen += 1 / 60; if (b === 'cine' && state === 'set' && st.replay) break; }
+    ball.last = s; for (const q of teams[0]) q.pos.set(-AD[1] * 20, 0, q.i * 3 - 15); ball.pos.set(AD[1] * 51, 0.6, 1); ball.vel.set(AD[1] * 22, 0, 0); let t = 0, seen = 0, total = 0, st = {}; for (let i = 0; i < 60 * 40; i++) { const b = state; update(1 / 60); st[b] = (st[b] || 0) + 1 / 60; if (state === 'replay' && rpI > rpG) seen += 1 / 60; if (state === 'replay') (out.angles ??= {})[rpPass] = rpAng; if (b === 'cine' && state === 'set' && st.replay) break; }
     out.st = Object.fromEntries(Object.entries(st).map(([k, v]) => [k, +v.toFixed(1)])); out.seen = +seen.toFixed(1); out.named = out.says.filter(m => /Celebration/.test(m) || names.includes(m)); delete out.says; say = sy; state = 'menu'; return out;
   });
   console.log('Átvezetők:', JSON.stringify(r)); for (const [k, v] of Object.entries(r.dur)) assert.ok(v >= 4.9, `${k}: ${v} mp`); for (const [k, v] of Object.entries(r.live)) assert.ok(v < 0.4, `${k} áll: ${v} mp`);
-  assert.ok(r.seen >= 2, 'a gól nem látszik eleget'); assert.ok(r.st.after > 1.8 && r.st.replay > 5); assert.deepEqual(r.named, []); assert.deepEqual(pageErrors, []);
+  assert.equal(Object.keys(r.angles).length, 2, 'két kameraállás kell'); assert.notEqual(r.angles[0], r.angles[1]); assert.ok(r.seen >= 2, 'a gól nem látszik eleget'); assert.ok(r.st.after > 1.8 && r.st.replay > 5); assert.deepEqual(r.named, []); assert.deepEqual(pageErrors, []);
+});
+
+test('saját gólöröm: közeli, szurkolói és csapatkép vágások, a végén visszajátszás', async () => {
+  const r = await touchPage.evaluate(() => {
+    start(); cine = null; cineQ.length = 0; state = 'play'; const s = teams[0][7]; goalSide = AD[0]; s.pos.set(AD[0] * 40, 0, 5); let done = false, t = 0, cuts = 0, last = null, bad = 0; cineGoalUser(0, s, () => { done = true; });
+    while (!done && t < 20) { if (Math.abs(t - 1.5) < 0.01) celG('up'); update(1 / 60); for (const p of players) if (!p.out) applyPose(p, 1 / 60, t); t += 1 / 60; const c = cam.position; if (!isFinite(c.x + c.y + c.z)) bad++; if (last && c.distanceTo(last) > 1) cuts++; last = c.clone(); }
+    const btns = $('btns').style.display; cine = null; state = 'menu'; return { done, t: +t.toFixed(1), cuts, bad, btns };
+  });
+  console.log('Saját gólöröm:', JSON.stringify(r)); assert.ok(r.done && r.t >= 7.9 && r.t < 8.2); assert.ok(r.cuts >= 3, 'kevés vágás'); assert.equal(r.bad, 0); assert.equal(r.btns, 'block');
 });
 
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
