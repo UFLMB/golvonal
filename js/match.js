@@ -62,7 +62,7 @@ const camT=new THREE.Vector3(),camP=new THREE.Vector3();let introT=0;
 function updCam(dt){penTick();const live=state==='play'||state==='set';markU.set(live&&!SO.on&&!(state==='set'&&setCam==='behind')?user:null,Math.sin(performance.now()/220)*0.07);{const o=ball.owner;markO.set(live&&o&&o.team===1&&state==='play'?o:null,0,!!(user&&o&&Math.abs(o.pos.x-user.pos.x)<5&&Math.abs(o.pos.z-user.pos.z)<3));if(live&&user&&o===user){if(!(++mateF%5))mateP=pickMate(user,'g')}else mateP=null;markT.set(live&&state==='play'?mateP:null);helperMarks(live)}
  if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
  {const hv=state==='menu'||state==='edit'?'hidden':'';if($('hud').style.visibility!==hv){$('hud').style.visibility=hv;$('pl').style.visibility=hv;$('tb').style.visibility=hv}}
- {const ct=live&&!(SO.on&&(SO.t===1||state==='play'));if(updCam.l!==ct){updCam.l=ct;document.body.classList.toggle('noctl',!ct)}} // menüben és átvezetőben nincsenek játékgombok
+ {const ct=live&&!(SO.on&&(SO.t===1||state==='play'));if(updCam.l!==ct){updCam.l=ct;document.body.classList.toggle('noctl',!ct);if(!ct)utShow(false)}} // menüben és átvezetőben nincsenek játékgombok
  if(state==='menu'){sceneCam();return}
  if(state==='cine')return;
  if(state==='rview'){rvCam(dt);return}

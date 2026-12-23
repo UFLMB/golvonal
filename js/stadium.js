@@ -4,8 +4,8 @@ const SC0=scene.children.length;
 const glowC=document.createElement('canvas');glowC.width=glowC.height=64;{const g=glowC.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,250,230,1)');r.addColorStop(0.25,'rgba(255,240,200,0.5)');r.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
 const glowM=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(glowC),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true});
 function glow(x,y,z,sc,par){const sp=new THREE.Sprite(glowM);sp.position.set(x,y,z);sp.scale.set(sc,sc,1);(par||scene).add(sp);return sp}
-{const sc=document.createElement('canvas');sc.width=4;sc.height=256;const g=sc.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#05080f');gr.addColorStop(0.4,'#121c36');gr.addColorStop(0.49,'#3d2f4c');gr.addColorStop(0.52,'#15161d');gr.addColorStop(1,'#08080b');g.fillStyle=gr;g.fillRect(0,0,4,256);
- scene.add(new THREE.Mesh(new THREE.SphereGeometry(330,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),side:THREE.BackSide,fog:false})))}
+let skyM;{const sc=document.createElement('canvas');sc.width=4;sc.height=256;const g=sc.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#05080f');gr.addColorStop(0.4,'#121c36');gr.addColorStop(0.49,'#3d2f4c');gr.addColorStop(0.52,'#15161d');gr.addColorStop(1,'#08080b');g.fillStyle=gr;g.fillRect(0,0,4,256);
+ skyM=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),side:THREE.BackSide,fog:false});scene.add(new THREE.Mesh(new THREE.SphereGeometry(330,32,16),skyM))}
 const wallM=Mt(0x23262e),concM=Mt(0x4a4f5a),roofM=new THREE.MeshLambertMaterial({color:0x2a2e36,side:THREE.DoubleSide}),stripM=Mb(0xfff4d6);
 const seatC=document.createElement('canvas');seatC.width=seatC.height=64;{const g=seatC.getContext('2d');g.fillStyle='#2b3140';g.fillRect(0,0,64,64);g.fillStyle='#2a55a8';for(let y=0;y<64;y+=16)g.fillRect(0,y+7,64,6)}
 const TIERS=[{d0:8,rows:16,dep:0.8,rise:0.45,y0:0.6},{d0:23,rows:14,dep:0.85,rise:0.62,y0:9.5}];

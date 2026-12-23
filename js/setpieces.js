@@ -54,7 +54,7 @@ function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*a
   if(p.role==='D'){A=line+(bA0+36)*0.3;z=bz*0.75+b.z*0.3;
    if(sm){let mo=null,md=7;for(const o of teams[1-t]){if(o.out||o.role==='GK')continue;const d=hyp(o.pos.x-A*ad,o.pos.z-z);if(d<md){md=d;mo=o}}if(mo){A=Math.min(A,mo.pos.x*ad-1.5);z+=(mo.pos.z-z)*0.6}}}
   else if(p.role==='M'){A=line+12+(bA0+22)*0.3;z=bz*0.7+b.z*0.35}
-  else{A=Math.max(line+28,-10);z=bz*0.8+b.z*0.2}}
+  else{A=M<-0.8?Math.max(line+20,-24):Math.max(line+28,-10);z=bz*0.8+b.z*0.2}}
  return[clamp(A*ad,-HW+2,HW-2),clamp(z,-HH+2,HH-2)]}
 const offLine=[HW,HW],support=new Map();
 const chase=new Set();

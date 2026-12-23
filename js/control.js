@@ -54,7 +54,7 @@ function touched(v){return hyp(v.x,v.z)>0.2||btn.b1||btn.b2||btn.b3||btn.b5||tap
 function meetBall(p){let{x,y,z}=ball.pos,vx=ball.vel.x,vy=ball.vel.y,vz=ball.vel.z,wx=ball.w.x,wy=ball.w.y,wz=ball.w.z;const h=0.02,sp=spd(p,true)*0.95,ux=p.vel.x,uz=p.vel.z;
  for(let t=0;t<4;t+=h){const dx=x-p.pos.x,dz=z-p.pos.z,d=hyp(dx,dz),lag=0.3*(1-clamp((ux*dx+uz*dz)/((d||1)*sp),0,1));if(y<1.2&&(d<0.5||d/sp+lag<=t))return[x,z];const s=Math.sqrt(vx*vx+vy*vy+vz*vz);if(s<0.4)return[x,z];
   const K=kd(s)*s,wl=Math.sqrt(wx*wx+wy*wy+wz*wz)*R,mg=wl>0.35*s?CM*0.35*s/wl:CM,ax=-K*vx+mg*(wy*vz-wz*vy),ay=-K*vy+mg*(wz*vx-wx*vz)-G,az=-K*vz+mg*(wx*vy-wy*vx);vx+=ax*h;vy+=ay*h;vz+=az*h;x+=vx*h;y+=vy*h;z+=vz*h;
-  if(y<=R){y=R;const f=vy<-0.8?0.6:Math.min(1,h*12),qx=-(vx+R*wz)*0.4*f,qz=-(vz-R*wx)*0.4*f;vy=vy<-0.8?-vy*EB:0;vx+=qx;vz+=qz;wx-=qz*1.5/R;wz+=qx*1.5/R;if(!vy){const q=hyp(vx,vz)||1,e=Math.min(q,(ROLL+0.03*q)*h);vx-=vx/q*e;vz-=vz/q*e}}}
+  if(y<=R){y=R;const f=vy<-0.8?0.6:Math.min(1,h*12),qx=-(vx+R*wz)*0.4*f,qz=-(vz-R*wx)*0.4*f;vy=vy<-0.8?-vy*EB:0;vx+=qx;vz+=qz;wx-=qz*1.5/R;wz+=qx*1.5/R;if(!vy){const q=hyp(vx,vz)||1,e=Math.min(q,(ROLL*rollK()+0.03*q)*h);vx-=vx/q*e;vz-=vz/q*e}}}
  return[clamp(x,-HW,HW),clamp(z,-HH,HH)]}
 function autoDrive(u,dt,setMode,v,att){asJock=autoNow=false;
  if(assistOn&&!setMode&&!ball.owner&&ball.target===u&&ball.tgT<4&&u.stun<=0&&u.slideT<=0){const d=hyp(ball.pos.x-u.pos.x,ball.pos.z-u.pos.z),m=d<2.2&&ball.pos.y<1.4?[ball.pos.x+ball.vel.x*0.12,ball.pos.z+ball.vel.z*0.12]:meetBall(u);const mx=m[0]-u.pos.x,mz=m[1]-u.pos.z,ml=hyp(mx,mz),ms=spd(u,true)*Math.min(1,ml*1.6);if(ml>0.3)u.want.set(mx/ml*ms,0,mz/ml*ms);else{u.want.set(0,0,0);faceTo(u,ball.pos.x,ball.pos.z)}if(!touched(v))humT+=dt;else humT=0;return} // neked szóló passz: magától odafut

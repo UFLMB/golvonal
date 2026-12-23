@@ -33,7 +33,7 @@ function physics(dt){const n=Math.ceil(dt/0.004),h=dt/n,b=ball.pos,v=ball.vel,w=
   v.x+=(-KD*sp*v.x+mg*(w.y*v.z-w.z*v.y))*h;v.y+=(-KD*sp*v.y+mg*(w.z*v.x-w.x*v.z)-G)*h;v.z+=(-KD*sp*v.z+mg*(w.x*v.y-w.y*v.x))*h;
   if(ball.kn>0&&b.y>R){ball.kt+=h;const A=ball.kn*sp*sp*0.001,q=ball.kp;v.z+=A*(Math.sin(q+ball.kt*7)+0.6*Math.sin(q*2.3+ball.kt*11))*h;v.y+=A*0.6*Math.sin(q*1.7+ball.kt*8)*h} // lebegő lövés
   b.addScaledVector(v,h);
-  if(b.y<=R){b.y=R;ball.kn=0;if(v.y<-0.8){v.y=-v.y*EB;contact(0.6)}else{v.y=0;contact(h*12);w.y*=1-2*h;const s=hyp(v.x,v.z);if(s>0){const d=Math.min(s,(ROLL+0.03*s)*h);v.x-=v.x/s*d;v.z-=v.z/s*d;if(s-d<0.05)w.set(0,0,0)}}}
+  if(b.y<=R){b.y=R;ball.kn=0;if(v.y<-0.8){v.y=-v.y*EB;contact(0.6)}else{v.y=0;contact(h*12);w.y*=1-2*h;const s=hyp(v.x,v.z);if(s>0){const d=Math.min(s,(ROLL*rollK()+0.03*s)*h);v.x-=v.x/s*d;v.z-=v.z/s*d;if(s-d<0.05)w.set(0,0,0)}}}
   else w.multiplyScalar(1-0.25*h);
   collideGoal()}
  ball.cz=CM*(w.x*v.y-w.y*v.x);spinVis(dt)}
@@ -47,7 +47,7 @@ function collideGoal(){const b=ball.pos,v=ball.vel;if(Math.abs(Math.abs(b.x)-HW)
  segHit(gx,0,-GW,gx,GH,-GW);segHit(gx,0,GW,gx,GH,GW);segHit(gx,GH,-GW,gx,GH,GW);
  const ix=(b.x-gx)*sd;if(ix>0&&Math.abs(b.z)<GW&&b.y<GH){if(ix>2-R){b.x=gx+sd*(2-R);v.x*=-0.1;v.z*=0.4;v.y*=0.4;ball.w.multiplyScalar(0.2)}
   if(b.y>GH-R&&v.y>0){b.y=GH-R;v.y*=-0.1}if(Math.abs(b.z)>GW-R){b.z=Math.sign(b.z)*(GW-R);v.z*=-0.1}}}
-function simGround(v0,va){let v=v0,s=0;const h=0.02;for(let t=0;t<12&&v>va;t+=h){v-=(ROLL+0.03*v+kd(v)*v*v)*h;s+=v*h}return s}
+function simGround(v0,va){let v=v0,s=0;const h=0.02,rk=ROLL*rollK();for(let t=0;t<12&&v>va;t+=h){v-=(rk+0.03*v+kd(v)*v*v)*h;s+=v*h}return s}
 function solveGround(d,va){let lo=va+0.1,hi=45;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simGround(m,va)<d)lo=m;else hi=m}return(lo+hi)/2}
 function simAir(v0,th,w){let x=0,y=0,vx=v0*Math.cos(th),vy=v0*Math.sin(th);const h=0.01;for(let t=0;t<8;t+=h){const s=hyp(vx,vy),KD=kd(s);vx+=(-KD*s*vx-CM*w*vy)*h;vy+=(-KD*s*vy+CM*w*vx-G)*h;x+=vx*h;y+=vy*h;w*=1-0.25*h;if(y<0&&vy<0)return x}return x}
 function solveAir(d,th,w){let lo=3,hi=45;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simAir(m,th,w)<d)lo=m;else hi=m}return(lo+hi)/2}
@@ -60,7 +60,7 @@ function intercept(){const b=ball.pos,v=ball.vel;if(!ball.owner&&b.y>R+0.3){cons
 function receive(p,sp){if(ball.offside===p){offsideCall(p);return}
  // belenyúl az ellenfél passzába: a labda megpattan a lábán, és bárhová mehet
  if(!TR&&p!==user&&p.role!=='GK'&&p.team!==ball.lastTouch&&sp>8.5&&ball.pos.y<0.8&&Math.random()<0.3){const a=Math.atan2(ball.vel.z,ball.vel.x)+(Math.random()<0.5?-1:1)*rnd(0.5,1.9),s=sp*rnd(0.4,0.75),zs=Math.sin(a)*s;kick(p,Math.cos(a)*s,Math.abs(p.pos.z)>HH-11?Math.sign(p.pos.z)*Math.max(5,Math.abs(zs)):zs,rnd(0.2,2.6));p.kickT=0;act1(p,'block',0.4);ball.target=null;ball.noOff=false;say(`${p.name} gets a foot in!`,true);return}
- if(p.role!=='GK'){const ctl=8+p.st.pas*0.12-(ball.pos.y>0.6?3:0)+(p===user&&!autoNow?5:0),heavy=clamp((sp-ctl)/12,0,0.7);
+ if(p.role!=='GK'){const ctl=8+p.st.pas*0.12-(ball.pos.y>0.6?3:0)+(p===user&&!autoNow?5:0),heavy=clamp((sp-ctl)/12+(WS.wx==='rain'&&!tgOn&&sp>10?0.035:0),0,0.7);
   if(Math.random()<heavy){const vx=ball.vel.x/sp*0.6+p.dir.x*0.4,vz=ball.vel.z/sp*0.6+p.dir.z*0.4,l=hyp(vx,vz)||1,s=sp*rnd(0.25,0.45);
    const Y0=ball.pos.y;kick(p,vx/l*s,vz/l*s,0.8);p.kickT=0;act1(p,Y0>0.95?'chest':Y0>0.5?'thigh':'trap',0.35);ball.target=p.team===0&&p!==user?null:p;ball.tgT=0;say(`${p.name}'s touch gets away from him.`,true);return}}
  if(p.role!=='GK'&&sp>3)act1(p,ball.pos.y>0.95?'chest':ball.pos.y>0.5?'thigh':'trap',ball.pos.y>0.5?0.42:0.28);give(p)}

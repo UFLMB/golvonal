@@ -48,7 +48,7 @@ before(async () => {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, hasTouch: phone, isMobile: phone });
     page.on('pageerror', e => pageErrors.push(String(e)));
     // Már betöltéskor rögzített véletlen és álló rajzolás: így minden futás ugyanazt adja.
-    await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
+    await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; try { localStorage.setItem('pitch11_tod', 'night'); localStorage.setItem('pitch11_wx', 'clear'); } catch (e) {} });
     await page.route('**/*', async route => {
       const u = new URL(route.request().url());
       if (u.host !== 'pitch11.test') return route.abort();
@@ -506,7 +506,7 @@ test('hangok', { timeout: 120000 }, async () => {
   });
   const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
   await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.setItem('pitch11_tod', 'night'); localStorage.setItem('pitch11_wx', 'clear'); } catch (e) {} });
   await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
   const r = await page.evaluate(async () => {
     const W = ms => new Promise(f => setTimeout(f, ms)); initAudio(); await AC.resume(); for (let i = 0; i < 600 && !SB.birds; i++) await W(50);
@@ -526,7 +526,7 @@ test('hangok', { timeout: 120000 }, async () => {
 test('mozdulatok', { timeout: 180000 }, async () => {
   const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
   await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
-  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.setItem('pitch11_tod', 'night'); localStorage.setItem('pitch11_wx', 'clear'); } catch (e) {} });
   await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
   const r = await page.evaluate(() => {
     start(); cine = null; cineQ.length = 0; state = 'play'; user = null; const v = new THREE.Vector3(), bad = [], hands = {}; let T = 10, n = 0;
@@ -559,7 +559,7 @@ test('mozdulatok', { timeout: 180000 }, async () => {
 test('érintések', { timeout: 240000 }, async () => {
   const page = await browser.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
   await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
-  await page.addInitScript(() => { let r = 7; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
+  await page.addInitScript(() => { let r = 7; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; try { localStorage.setItem('pitch11_tod', 'night'); localStorage.setItem('pitch11_wx', 'clear'); } catch (e) {} });
   await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
   const r = await page.evaluate(() => {
     const v = new THREE.Vector3(), D = { head: [], foot: [], hold: [] }, pend = [], kk = kick, hh = header; let far = 0, hd = false;
@@ -693,4 +693,22 @@ test('bajnokság és kupa: sorsolás, tabella, továbbjutás, mentés, osztályz
   console.log('Sorozatok:', JSON.stringify(r)); assert.deepEqual(r.bad, []); const g = r.goals / r.n; assert.ok(g > 2.2 && g < 3.6, `${g}`); assert.ok(Object.keys(r.cup).length >= 6);
   assert.deepEqual(r.lg, [[7, true, true, 0, true], [14, true, true, 0, true]]); assert.ok(r.saved); assert.match(r.name, /Final/); assert.deepEqual(r.as, [true, true, 1, true]);
   assert.deepEqual(r.fin.slice(0, 4), ['end', 1, r.fin[2], 'cup']); assert.ok(r.fin[4] >= 18 && r.fin[5] && !r.fin[6] && !r.fin[7] && r.fin[8] <= 2.5 && r.fin[9] === 22, JSON.stringify(r.fin)); assert.deepEqual(r.after, ['menu', false, true]); assert.equal(r.fr, 'Friendly');
+});
+
+test('időjárás, napszak és taktikagomb: minden állapot rajzol, a labda útja változik, a taktika hat, edzésen nem zavar', { timeout: 120000 }, async () => {
+  const own = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+  const page = await own.newPage(), errs = []; page.on('pageerror', e => errs.push(String(e)));
+  await page.route('**/*', async r => { const u = new URL(r.request().url()); if (u.host !== 'pitch11.test') return r.abort(); const f = u.pathname === '/' ? '/index.html' : u.pathname; try { await r.fulfill({ body: await readFile(new URL('.' + f, ROOT)), contentType: TYPES[f.split('.').pop()] || 'text/plain' }); } catch { await r.fulfill({ status: 404 }); } });
+  await page.addInitScript(() => { window.requestAnimationFrame = () => 0; try { localStorage.setItem('pitch11_tod', 'night'); localStorage.setItem('pitch11_wx', 'clear'); } catch (e) {} });
+  await page.goto('http://pitch11.test/'); await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
+  const r = await page.evaluate(() => {
+    const o = { st: [], err: [] }, su = setUser, gl = ren.getContext(); start(); cine = null; cineQ.length = 0; showOff(); state = 'play';
+    for (const t of ['night', 'day', 'dusk']) for (const w of ['clear', 'rain', 'snow', 'fog']) { wxApply(t, w); for (let i = 0; i < 2; i++) { last += 16; frame(last); } o.st.push([rainM.visible, snowM.visible, ren.info.render.calls, gl.getError()].join()); }
+    for (const p of ren.info.programs) if (!gl.getProgramParameter(p.program, gl.LINK_STATUS)) o.err.push([p.name, gl.isContextLost(), gl.isProgram(p.program), gl.getProgramInfoLog(p.program)].join('|'));
+    const roll = w => { wxApply('night', w); return +simGround(12, 0.5).toFixed(1); }; o.roll = [roll('clear'), roll('rain'), roll('snow')]; o.pass = ['clear', 'rain', 'snow'].map(w => { wxApply('night', w); return +simGround(solveGround(25, 4), 4).toFixed(1); });
+    // taktika: a saját védelem a választás szerint feljebb vagy lejjebb áll; az ellenfélét nem érinti
+    user = null; ball.owner = teams[1][9]; ball.pos.set(0, R, 0); const D1 = teams[0][2], E1 = teams[1][2], ln = i => { utSet(i); return +(formTarget(D1)[0] * AD[0]).toFixed(1); }; o.line = [0, 1, 3, 4].map(ln); o.men = [ment(0), ment(1)]; utSet(2, true);
+    wxApply('day', 'rain'); trStart('free'); o.tr = [tgOn, rollK(), rainM.visible, WS.wx]; trExit(); state = 'menu'; tab('home'); setUser = su; return o; });
+  await own.close(); assert.deepEqual(errs, []); console.log('Időjárás:', JSON.stringify(r)); assert.deepEqual(r.err, []); r.st.forEach((s, i) => { const [a, b, c, e] = s.split(','); assert.equal(a, String(i % 4 === 1)); assert.equal(b, String(i % 4 === 2)); assert.ok(+c < 520); assert.equal(e, '0'); });
+  assert.ok(r.roll[1] > r.roll[0] * 1.08 && r.roll[2] < r.roll[0] * 0.92); r.pass.forEach(d => assert.ok(Math.abs(d - 25) < 0.6)); assert.ok(r.line[0] > r.line[1] && r.line[1] > r.line[2] && r.line[2] > r.line[3]); assert.equal(r.men[0], -1); assert.deepEqual(r.tr, [true, 1, false, 'clear']);
 });
