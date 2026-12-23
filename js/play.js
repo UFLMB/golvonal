@@ -114,10 +114,10 @@ function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.
  if(card==='yellow'&&++f.yc>=2)card='red2';
  if(ST.foul){ST.foul[f.team]++;if(card)ST.card[f.team]++}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
  if(card==='yellow')banner('YELLOW CARD – '+f.name,1.6,'#ffd400');
- const red=card.startsWith('red');if(red)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
+ const red=card.startsWith('red');if(red&&!refs.length)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;
  if(x*ad>HW-16.5&&Math.abs(z)<20.16){say(`PENALTY! ${f.name} fouls inside the box.`);setPiece(t,ad*(HW-11),0,'pen');offEv('pen',t,x,z)}
  else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk'),offEv('foul',t,x,z);
- if(card&&refs.length)cineCard(f,red,red?()=>sendOff(f):null);else if(red)sendOff(f)}
+ if(card&&refs.length)cineCard(f,red,red?()=>sendOff(f):null,v,card==='red2');else if(red)sendOff(f)}
 function sendOff(p){p.out=true;p.g.visible=false;p.pos.set(500,0,500);if(ball.owner===p)ball.owner=null;if(p===user)setUser(act(teams[0]).find(q=>q.role!=='GK'))}
 function offsideCall(p){if(TR){ball.offside=null;return}banner('OFFSIDE',1.2,'#ffd400');offEv('off',1-p.team,p.pos.x,p.pos.z);whistle(1);say(`Offside! ${p.name} was offside when the pass was played.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}

@@ -41,11 +41,11 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
   case'fist':A[0].rotation.set(0,0,-0.15);A[1].rotation.set(Math.PI*0.85+Math.sin(T*10)*0.3,0,0.2);break;
-  case'head':A[0].rotation.set(-0.4,0,-2.5);A[1].rotation.set(-0.4,0,2.5);b.rotation.x=-0.1;break;
+  case'head':hd(p,0,-0.1,1.73,0.03,-1,0.25,0.1);hd(p,1,0.1,1.73,0.03,1,0.25,0.1);b.rotation.x=0.06+0.03*Math.sin(T*1.7);if(p.head)p.head.rotation.x=0.18;break;
   case'down':hunch(p,0.5);A[0].rotation.set(0.15,0,-0.12);A[1].rotation.set(0.15,0,0.12);e(0,-0.3);e(1,-0.3);if(p.head)p.head.rotation.x=0.35;break;
   case'slide':A[0].rotation.set(0,0,-2.6);A[1].rotation.set(0,0,2.6);e(0,-0.2);e(1,-0.2);b.rotation.x=-0.3;b.position.y=-0.42;if(Lg){Lg[0].rotation.set(-0.05,0,-0.2);Lg[1].rotation.set(-0.05,0,0.2)}kx(0,2);kx(1,2);break;
   case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;break;
-  case'card':A[1].rotation.set(-2.95,0,0.06);e(1,-0.05);A[0].rotation.set(0.05,0,-0.15);break;
+  case'card':A[1].rotation.set(-2.95+0.035*Math.sin(T*3.1),0,0.06+0.03*Math.sin(T*2.3));e(1,-0.05);A[0].rotation.set(0.05,0,-0.15);if(p.head)p.head.rotation.x=0.05*Math.sin(T*2);break;
   case'talk':A[0].rotation.set(-0.6-0.45*Math.sin(T*5),0,-0.22);A[1].rotation.set(-0.7-0.5*Math.sin(T*3.9+1),0,0.22);e(0,-1.1);e(1,-0.9);if(p.head)p.head.rotation.y=0.25*Math.sin(T*1.7);break;
   case'aim':hd(p,0,-0.185,1,0.05,-1,0,-0.5);A[1].rotation.set(-1.45+Math.sin(T*6)*0.12,0,0.15+Math.sin(T*1.3)*0.3);e(1,-0.08);break;
   case'claps':{const c=Math.abs(Math.sin(T*8.5));A[0].rotation.set(-1.1,0,0.36-0.34*c);A[1].rotation.set(-1.1,0,-0.36+0.34*c);e(0,-0.75);e(1,-0.75);break}
@@ -87,18 +87,14 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
    else{p.g.rotation.y+=Math.PI;b.position.y=-0.12;Lg[0].rotation.z=-0.35;Lg[1].rotation.z=0.35;kx(0,0.4);kx(1,0.4);A[0].rotation.set(0.2,0,-0.7);A[1].rotation.set(0.2,0,0.7);if(p.head)p.head.rotation.x=-0.2}break}
   case'sit':p.legs.forEach(l=>l.rotation.x=-1.45);p.knees&&p.knees.forEach(q=>q.rotation.x=1.45);b.position.y=-0.48*(p.h||1.8)/1.8;{const k=((Math.floor(T/2.4+(p.i||0)*1.7)%4)+4)%4,c=Math.abs(Math.sin(T*8));b.rotation.x=k===1?0.32:0.02;if(k===2){A[0].rotation.set(-1.05,0,0.35-0.3*c);A[1].rotation.set(-1.05,0,-0.35+0.3*c);e(0,-0.7);e(1,-0.7)}else{const a=k===1?-0.85:-0.3;A[0].rotation.set(a,0,-0.1);A[1].rotation.set(a,0,0.1);e(0,k===1?-0.6:-0.35);e(1,k===1?-0.6:-0.35)}if(p.head)p.head.rotation.set((k===0?0.12*Math.abs(Math.sin(T*3)):0)+0.035*Math.sin(T*1.5+(p.i||0)),(k===3?0.5*Math.sin(T*0.9):0)+0.09*Math.sin(T*0.8+(p.i||0)*2),0);b.rotation.x+=0.014*Math.sin(T*1.9+(p.i||0))}break}}
 function toTunnel(p){const x=p.team?0.9:-0.9;if(p.pos.z>-(HH+1.5)&&hyp(p.pos.x-x,p.pos.z+HH+1)>1.2)steer(p,x,-(HH+1),3);else steer(p,x,-(HH+24),2.2)}
-function cineWhistle(full,done){const w=wnr(),v=Math.floor(Math.random()*3);
- offEv('end',0);if(full){banner('FULL TIME',2);whistle(3,0.5);say('Full time!')}
- playCine([{dur:5,upd:(dt,tt)=>{if(full){const a=act(teams[w<0?0:w]);endReact(a,act(teams[w<0?1:1-w]),w,dt,tt)}for(const p of players){if(p.out)continue;if(full)continue;{toTunnel(p);chat(p,dt,['clap','talk','no','hi5'],2)}}},
-  cam:full?(v?tt=>{const c=act(teams[w<0?0:w])[0].pos,a=1+tt*0.25;return[V3(c.x*0.8+Math.cos(a)*11,2.6,c.z+Math.sin(a)*11),V3(c.x*0.8,1.1,c.z)]}:tt=>[V3(-6+tt*2,16-tt*1.6,34-tt*2.4),V3(0,0,-3)]):[tt=>[V3(0,30-tt*1.6,52-tt*2),V3(0,0,-12)],tt=>[V3(-26+tt*3,3,12),V3(0,1.2,-HH)],tt=>[V3(0.4,1.8,-(HH+17)),V3(0,1.3,-(HH-4))]][v]}],done)}
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
-function playCine(shots,end,min=5){const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
+function playCine(shots,end,min=5){for(const q of shots)if(!q.cam)q.cam=()=>[cam.position.clone(),camLook.clone()];const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
  cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden'}
 function shotStart(q){if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
-function cineTick(dt){const c=cine,sh=c.shots[c.i];c.t+=dt;c.T+=dt;sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
+function cineTick(dt){const c=cine,sh=c.shots[c.i],dt0=dt;c.t+=dt;c.T+=dt;if(sh.slow)dt*=sh.slow(c.t);sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
  if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<60){restless(p,dt);animate(p,dt)}
- const[P,L]=sh.cam(c.t);if(c.cut){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
- cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);
+ const[P,L]=sh.cam(c.t);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
+ cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);if(sh.after)sh.after(dt0,c.t);
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else shotStart(c.shots[c.i])}}
 function endCine(){if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
 function faceTo(p,x,z){const dx=x-p.pos.x,dz=z-p.pos.z,l=hyp(dx,dz);if(l>0.05)p.dir.set(dx/l,0,dz/l)}
@@ -114,40 +110,13 @@ function party(mates,sc,dt,T,back){mates.forEach((m,i)=>{const a=back?-0.1-(i%5)
   r=i<5?0.95:2.1,d=steer(m,sc.pos.x+Math.cos(a)*r,sc.pos.z+Math.sin(a)*r,spd(m,true)*(i<5?0.95:0.8));if(d<1.1&&hyp(sc.vel.x,sc.vel.z)<1.5){m.want.set(0,0,0);faceTo(m,sc.pos.x,sc.pos.z);chat(m,dt,i<5?['hug','hug','hi5']:['clap','hi5','clap'],0.4)}else if(d<9&&!(m.acT>0)&&i%2===0)setPose(m,'up',0.25)})}
 // Szurkolói vágás a kapu mögötti lelátóról
 const fanCam=(x,sd,q)=>{const z=-13+q*1.1;return[V3(sd*(HW+5.6),2.7,z),V3(sd*(HW+11),2.95,z+3.2)]};
-function cineGoal(t,sc,done){const sd=goalSide||1,mates=near(act(teams[t]).filter(p=>p!==sc&&p.role!=='GK'),sc.pos.x,sc.pos.z,10),opp=act(teams[1-t]),C0=CELEBS[sc.look&&sc.look.cel>=0?sc.look.cel:Math.floor(Math.random()*CELEBS.length)],to=C0.to;let at=-1;
- const tgt=to==='corner'?[sd*(HW-2),(Math.sign(sc.pos.z)||1)*(HH-2)]:to==='crowd'?[sd*(HW-2),clamp(sc.pos.z*0.5,-15,15)]:to==='camera'?[clamp(sc.pos.x,-HW+8,HW-8),HH-3]:[sc.pos.x+sc.dir.x*3,sc.pos.z+sc.dir.z*3],bad=near(opp.filter(o=>o.role!=='GK'),sd*(HW-8),0,1)[0]||opp[0];
- const upd=(dt,tt,T)=>{const d=steer(sc,tgt[0],tgt[1],spd(sc,true));if(at<0&&(d<2.5||T>4))at=T;
-  if(at>=0){sc.want.set(0,0,0);if(T-at<2.4)setPose(sc,C0.k,0.3);else chat(sc,dt,['hug','hi5','clap'],0.3)}else if(C0.slide&&d<7){setPose(sc,C0.k,0.3);sc.want.multiplyScalar(0.55)}else setPose(sc,C0.run||'up',0.3);
-  party(mates,sc,dt,T);despair(opp,dt,T,sd);physics(dt)};
- const C={track:tt=>{const a=tt*0.45+sd;return[V3(sc.pos.x+Math.cos(a)*5.5,2,sc.pos.z+Math.sin(a)*5.5),V3(sc.pos.x,1.2,sc.pos.z)]},tele:tt=>[V3(sc.pos.x+tt*0.5,5.5,sc.pos.z+15),V3(sc.pos.x,1.1,sc.pos.z)],
-  front:()=>{const l=hyp(sc.vel.x,sc.vel.z),dx=l>1?sc.vel.x/l:-sd,dz=l>1?sc.vel.z/l:0;return[V3(sc.pos.x+dx*5.5,1.7,sc.pos.z+dz*5.5),V3(sc.pos.x,1.2,sc.pos.z)]},
-  sad:tt=>[V3(bad.pos.x-sd*3.6+tt*0.3,1.6,bad.pos.z+2.4),V3(bad.pos.x,1.3,bad.pos.z)]},a=['front','tele'].sort(()=>Math.random()-0.5);
- playCine([{dur:2.4,cam:C[a[0]],upd},{dur:1.7,cam:C.sad,upd},{dur:1.4,cam:q=>fanCam(sc.pos.x,sd,q),upd},{dur:2.5,cam:C.track,upd}],done)}
-// Középkezdés: visszakocognak a helyükre, a két csatár megbeszéli, a bíró sípol
-function cineKick(t,done){const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK').sort((a,b)=>b.base.x*ad-a.base.x*ad),a=A[0],b=A[1]||A[0],r=refs[0];let wh=false;
- const upd=(dt,tt,T)=>{for(const p of players){if(p.out||p===a||p===b)continue;if(steer(p,p.base.x,p.base.z,3.4)<0.8){faceTo(p,0,0);chat(p,dt,['clap','order','talk'],2.6)}}
-  for(const[p,z,o]of[[a,-0.55,b],[b,1.5,a]])if(steer(p,-ad*0.75,z,3)<0.6){p.want.set(0,0,0);if(T<4.2){faceTo(p,o.pos.x,o.pos.z);chat(p,dt,['talk','order','nod','talk'],0.7)}else faceTo(p,AD[t]*9,0)}
-  if(r){npcWalk(r,ad*1.8,-3.6,dt,0,0);if(T>4&&!wh){wh=true;sig(r,['whis',0.45],['dir',1.2,AD[t]*200,0,r.pos.z]);whistle(1,0.25)}}npcWalk(refs[1],8,-HH-1,dt,0,0)};
- playCine([{dur:2.4,start:()=>{kickoffPlace();for(const p of players)if(!p.out){const g=p===a||p===b?9:rnd(3,8);p.pos.set(clamp(p.base.x-AD[p.team]*g*0.6,-HW+2,HW-2),0,clamp(p.base.z+rnd(-g,g)*0.6,-HH+2,HH-2));faceTo(p,p.base.x,p.base.z)}a.pos.set(-ad*8,0,-2.2);b.pos.set(-ad*8.6,0,-0.6);if(r)r.pos.set(ad*6,0,-9);ball.pos.set(0,R,0);ball.vel.set(0,0,0);ball.owner=null},upd,cam:tt=>[V3((a.pos.x+b.pos.x)/2+ad*3.2,1.6,3.6-tt*0.2),V3((a.pos.x+b.pos.x)/2,1.25,-1.2)]},
-  {dur:2.8,upd,cam:tt=>[V3(ad*(5.2-tt*0.5),1.35+tt*0.08,5.4-tt*0.35),V3(-ad*0.6,1,0.3)]}],done)}
 function kickoffPlace(){for(const p of players){p.g.visible=!p.out;if(p.out)continue;p.pose=null;p.spA=p.dvA=p.acT=p.kickT=p.diveT=p.stun=p.fallT=p.slideT=0;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.position.y=0;p.b.rotation.set(0,0,0)}kidsClear();showOff();bm.visible=true}
-function cineCard(f,red,done){const r=refs[0],dx=f.dir.x,dz=f.dir.z,M=near(act(teams[f.team]).filter(p=>p!==f&&p.role!=='GK'),f.pos.x,f.pos.z,3),O=near(act(teams[1-f.team]).filter(p=>p.role!=='GK'),f.pos.x,f.pos.z,2),cx=f.pos.x,cz=f.pos.z,rx=cx+dx*1.9,rz=cz+dz*1.9;
- const crowdIn=(dt,arg)=>{f.want.set(0,0,0);faceTo(f,r.pos.x,r.pos.z);M.forEach((m,i)=>{const s=i%2?1:-1;if(steer(m,cx+dx*0.7-dz*s*(1.3+i*0.35),cz+dz*0.7+dx*s*(1.3+i*0.35),4)<0.7){m.want.set(0,0,0);faceTo(m,r.pos.x,r.pos.z);chat(m,dt,arg,0.6)}});O.forEach((m,i)=>{if(steer(m,rx+dx*1.6-dz*(i?1.6:-1.6),rz+dz*1.6+dx*(i?1.6:-1.6),3)<0.7){m.want.set(0,0,0);faceTo(m,f.pos.x,f.pos.z);chat(m,dt,['order','clap','talk'],1)}})};
- const side=k=>()=>{const mx=(cx+rx)/2,mz=(cz+rz)/2;return[V3(mx-dz*4.3*k,1.65,mz+dx*4.3*k),V3(mx,1.35,mz)]};
- const sh=[{dur:2.7,start:()=>{r.pos.set(cx+dx*8,0,cz+dz*8);r.vel.set(0,0,0)},upd:(dt,t)=>{npcWalk(r,rx,rz,dt,cx,cz);if(t>1.5&&!(r.poseT>0))setPose(r,'talk',1.1);crowdIn(dt,['plead','no','order']);chat(f,dt,['plead','no','plead'],0.4)},cam:side(1)},
-  {dur:2.6,start:()=>{cardM.material.color.setHex(red?0xff2a2a:0xffd400);cardM.visible=true;whistle(1,0.2)},upd:(dt,t)=>{npcWalk(r,rx,rz,dt,cx,cz);setPose(r,'card',0.3);crowdIn(dt,['plead','no']);if(t>0.5)setPose(f,red?'head':(f.i%2?'down':'head'),0.3)},cam:t=>[V3(cx-dx*(2.7-t*0.15)-dz*0.8,1.85,cz-dz*(2.7-t*0.15)+dx*0.8),V3(rx,1.6,rz)]}];
- if(red)sh.push({dur:3,upd:dt=>{cardM.visible=false;toTunnel(f);setPose(f,'down',0.3);for(const m of M){m.want.set(0,0,0);chat(m,dt,['plead','clap','no'],0.8)}npcWalk(r,rx,rz,dt,cx,cz)},cam:()=>[V3(f.pos.x+2,1.9,f.pos.z+5.5),V3(f.pos.x,1.2,f.pos.z)]});
- playCine(sh,()=>{cardM.visible=false;done&&done()})}
-function cineSub(np,outNum){const c=coaches[np.team],m=near(act(teams[np.team]).filter(p=>p!==np&&p.role!=='GK'),0,-HH+8,1)[0];
- playCine([{dur:2.5,start:()=>{board4.material.map.needsUpdate=true;boardT=0;np.pos.set(1,0,-(HH+1));np.vel.set(0,0,0);np.pose=null;np.dir.set(0,0,1);if(c){c.pos.set(2.3,0,-(HH+1.6));setPose(c,'talk',2.5);c.talkT=2.5}const g=b4C.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,128,72);g.font='bold 38px system-ui';g.textAlign='center';g.fillStyle='#ff3a3a';g.fillText(outNum,34,50);g.fillStyle='#3ad16b';g.fillText(np.num,94,50);board4.material.map.needsUpdate=true;board4.visible=true;setPose(fo4,'board',2.7);fo4.pos.set(3.4,0,-(HH+1.6));fo4.g.rotation.y=0;board4.position.set(3.4,2.16,-(HH+1.32));offEv('sub',np.team)},
-  upd:(dt,t)=>{np.want.set(0,0,0);if(c){c.g.rotation.y=-Math.PI/2;if(t<1.7)faceTo(np,c.pos.x,c.pos.z);else np.dir.set(0,0,1)}chat(np,dt,['nod','clap','nod'],0.5)},cam:t=>[V3(-2.6+t*0.35,1.7,-(HH-3.2)),V3(1.2,1.35,-(HH+1.1))]},
-  {dur:2.7,upd:(dt,t)=>{board4.visible=t<1.2;if(m){const d=steer(m,np.pos.x+0.8,np.pos.z+1.1,4.5);if(d<1.4){faceTo(m,np.pos.x,np.pos.z);chat(m,dt,['hi5','clap'],0.3)}}steer(np,np.base.x*0.4,Math.min(-HH+16,np.base.z),t<1?2.4:4.5);chat(np,dt,['clap','hi5'],0.6)},cam:t=>[V3(np.pos.x+3.2,1.6,np.pos.z+4.2),V3(np.pos.x,1.25,np.pos.z)]}],()=>{board4.visible=false;resetExtras()})}
 let celPick=null;
 const GZ={field:'Pitch',flag:'Corner flag',crowd:'In front of fans',camera:'In front of camera'},GN={hold:'Hold',up:'↑ Up',down:'↓ Down',left:'← Left',right:'→ Right'};
 const GMAP={field:{tap:'fist',hold:'crossed',up:'jumpspin',down:'slide',left:'cartwheel',right:'robot'},flag:{tap:'dance',hold:'pushup',up:'point',down:'dive',left:'wave',right:'spin'},crowd:{tap:'ear',hold:'shush',up:'chest',down:'phone',left:'wave',right:'plane'},camera:{tap:'heart',hold:'statue',up:'archer',down:'slide',left:'rock',right:'backflip'}};
 const CK=k=>CELEBS.findIndex(c=>c.k===k);let celG=null;
 function zoneOf(p){const ax=Math.abs(p.pos.x),az=Math.abs(p.pos.z);if(ax>HW-9&&az>HH-9)return'flag';if(ax>HW-10&&az<22)return'crowd';if(p.pos.z>HH-7)return'camera';return'field'}
-function cineGoalUser(t,sc,done){const sd=goalSide||1,mates=act(teams[t]).filter(p=>p!==sc&&p.role!=='GK'),opp=act(teams[1-t]),el=$('cel');let cur=null,zn='',cm='run',cmT=0,cz=0,seen=0;const cutTo=(m,T)=>{cm=m;cmT=T;cz=1;if(cine)cine.cut=true};
+function cineGoalUser(t,sc,done){const sd=goalSide||1,mates=act(teams[t]).filter(p=>p!==sc&&p.role!=='GK'),opp=act(teams[1-t]),el=$('cel');const ct4=vPick('celcut',4);let cur=null,zn='',cm='run',cmT=0,cz=0,seen=0;const cutTo=(m,T)=>{cm=m;cmT=T;cz=1;if(cine)cine.cut=true};
  const hint=()=>{el.innerHTML=`<span class="g"><b>${GZ[zn]}</b></span>`+Object.keys(GN).map(g=>`<span class="g">${GN[g]}: <b>${CELEBS[CK(GMAP[zn][g])].n}</b></span>`).join('')+'<button data-c="x" class="done">Done</button>'};
  el.style.display='flex';$('celh').style.display='block';$('gp').style.display='block';$('btns').style.display='none';
  celPick=i=>{cur=CELEBS[i];setPose(sc,cur.k,cur.slide?1.3:2.8);if(cur.slide)sc.vel.set(sc.dir.x*7,0,sc.dir.z*7)};celG=g=>celPick(CK(GMAP[zn][g]));
@@ -159,7 +128,7 @@ function cineGoalUser(t,sc,done){const sd=goalSide||1,mates=act(teams[t]).filter
    // a kamera mindig ugyanarról az oldalról néz, hogy a botkormány iránya vágás után se forduljon meg
    if(cm==='crowd'){if(T-cmT>1.4)cutTo('team',T)}else if(on&&cm==='run'&&sc.age>0.2)cutTo('close',T);else if(!seen&&T>3.8&&T<6.2&&(!on||T-cmT>2)){seen=1;cutTo('crowd',T)}else if(cm==='close'&&!on&&T-cmT>1.2)cutTo(seen?'team':'run',T);
    if(T>0.8)party(pals,sc,dt,T,1);despair(opp,dt,T,sd);for(const o of opp)if(Math.abs(o.pos.x-sc.pos.x)<6&&o.pos.z>sc.pos.z-2&&o.pos.z<sc.pos.z+9){o.poseT=Math.min(o.poseT||0,0.01);steer(o,sc.pos.x-sd*10,o.pos.z,5)} // ne álljon a képbe
-   physics(dt)},cam:tt=>{const x=sc.pos.x,z=sc.pos.z,q=tt-cmT;return cm==='crowd'?fanCam(x,sd,q):cm==='close'?[V3(x+1.1-q*0.25,1.55,z+3.5-q*0.15),V3(x,1.35,z)]:cm==='team'?[V3(x-2.5+q*0.7,1.2,z+5.6),V3(x,1.35,z)]:[V3(x+Math.sin(tt*0.25)*3,2.6,z+8),V3(x,1.2,z)]}}],
+   if(cm==='crowd')celAct(ct4,t);physics(dt)},cam:tt=>{const x=sc.pos.x,z=sc.pos.z,q=tt-cmT;return cm==='crowd'?celCut(ct4,t,x,sd,q):cm==='close'?[V3(x+1.1-q*0.25,1.55,z+3.5-q*0.15),V3(x,1.35,z)]:cm==='team'?[V3(x-2.5+q*0.7,1.2,z+5.6),V3(x,1.35,z)]:[V3(x+Math.sin(tt*0.25)*3,2.6,z+8),V3(x,1.2,z)]}}],
   ()=>{el.style.display='none';$('celh').style.display='none';$('gp').style.display='none';if(touch)$('btns').style.display='block';celPick=celG=null;done()})}
 {let gs=null,ht=0;const gp=$('gp');gp.addEventListener('pointerdown',e=>{gs={x:e.clientX,y:e.clientY,f:0};gp.setPointerCapture(e.pointerId);clearTimeout(ht);ht=setTimeout(()=>{if(gs&&!gs.m&&celG){gs.f=1;celG('hold')}},450)});
  gp.addEventListener('pointermove',e=>{if(gs&&hyp(e.clientX-gs.x,e.clientY-gs.y)>30)gs.m=1});

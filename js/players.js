@@ -47,7 +47,7 @@ function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',
  g.add(R.b);scene.add(g);g.position.set(base.x,0,base.z);
  return{g,b:R.b,pos:g.position,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,head:R.head,look:L,h:L.h,team:t,role,i,name,num,st,base:{...base},vel:new THREE.Vector3(),want:new THREE.Vector3(),dir:new THREE.Vector3(AD[t],0,0),ph:Math.random()*6,stun:0,think:0,hold:0,react:7,slideT:0,boostT:0,immune:0,skillCd:0,yc:0,out:false,guess:0,sta:100,jumpT:0,trT:0,acT:0,idT:0,callT:Math.random()*6,hitCd:0,shT:0,fallT:0,duel:0,holdT:0,foot:L.foot??((num*7+i)%4===0?0:1)}}
 function applyForm(t,k){formOf(k).forEach(([role,x,z],j)=>{const p=teams[t][j+1];if(!p)return;p.role=role;p.base={x:x*AD[t],z:z*AD[t]}})}
-function buildTeams(hi,ai){players.forEach(p=>scene.remove(p.g));players=[];teams=[[],[]];benches=[[],[]];subsLeft=[5,5];aiSubStage=0;
+function buildTeams(hi,ai){subClear();players.forEach(p=>scene.remove(p.g));players=[];teams=[[],[]];benches=[[],[]];subsLeft=[5,5];aiSubStage=0;
  const hc=CLUBS[hi],acl=CLUBS[ai],cd=(a,b)=>Math.abs((a>>16)-(b>>16))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255));
  const away=cd(hc.c,acl.c)<150?{c:hc.c===0xf2f2f2?0x252525:0xf2f2f2,sh:hc.c===0xf2f2f2?0x252525:0xf2f2f2,num:acl.c===0xf2f2f2?0x111111:acl.c}:acl;
  kits=[{...hc,ci:hi,form:formKey},{...acl,...away,n:acl.n,s:acl.s,ci:ai,form:AIF[ai%5]}];
@@ -60,14 +60,14 @@ function buildTeams(hi,ai){players.forEach(p=>scene.remove(p.g));players=[];team
  $('hc').style.background=hex(kits[0].c);$('ac').style.background=hex(kits[1].c);
  recolorCrowd();sbS='';buildDecor()}
 function doSub(t,i,j){const old=teams[t][i],b=benches[t][j];if(!old||old.out||!b||subsLeft[t]<=0)return false;benches[t].splice(j,1);
- const p=makeP(t,old.role,old.base,b.st,b.name,b.num,i,Math.random,b.look);p.pos.copy(old.pos);p.dir.copy(old.dir);p.yc=0;scene.remove(old.g);
+ const p=makeP(t,old.role,old.base,b.st,b.name,b.num,i,Math.random,b.look);p.pos.copy(old.pos);p.dir.copy(old.dir);p.yc=0;if(refs.length){old.g.visible=false;subG.push(old)}else scene.remove(old.g);
  p.club=b.club||'';p.in0=clock;teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;if(ball.target===old)ball.target=null;if(ball.last===old)ball.last=p;
- if(refs.length)cineQ.push(()=>cineSub(p,old.num));subsLeft[t]--;lost(0.35);say(`Substitution (${kits[t].s}): ${b.name} on, ${old.name} off.`);return true}
+ if(refs.length)cineQ.push(()=>cineSub(p,old.num,old));subsLeft[t]--;lost(0.35);say(`Substitution (${kits[t].s}): ${b.name} on, ${old.name} off.`);return true}
 function aiSubs(n){for(let k=0;k<n;k++){const c=teams[1].map((p,i)=>[p,i]).filter(([p])=>!p.out&&p.role!=='GK').sort((a,b)=>a[0].sta-b[0].sta)[0];if(!c||!benches[1].length)break;
  let j=benches[1].findIndex(b=>b.role===c[0].role);if(j<0)j=benches[1].findIndex(b=>b.role!=='GK');if(j<0)break;doSub(1,c[1],j)}}
 function renderPM(){$('pmS').innerHTML=`<img src="${crestURL(CLUBS[kits[0].ci])}" alt="">${score[0]} – ${score[1]}<img src="${crestURL(CLUBS[kits[1].ci])}" alt=""><em>${minute()}'</em>`;$('pmf').value=formKey;$('pmc').textContent=`Substitutions left: ${subsLeft[0]}`;
  $('pms').innerHTML=teams[0].map((p,i)=>`<button class="${selOut===i?'sel':''}" data-o="${i}" ${p.out?'disabled':''}><i>${p.role}</i><u>${p.st.ovr}</u><span>${esc(p.name)}</span><span class="st2" title="Stamina ${Math.round(p.sta)}%" style="--v:${Math.round(p.sta)}%;--q:${p.sta>60?'#22e07a':p.sta>35?'#ffc53a':'#ff5a4d'}"></span></button>`).join('');
  $('pmb').innerHTML=benches[0].map((b,j)=>`<button data-b="${j}" ${subsLeft[0]?'':'disabled'}><i>${b.role}</i><u>${b.st.ovr}</u><span>${esc(b.name)}</span></button>`).join('')}
 function pauseGame(){if(state!=='play'&&state!=='set')return;if(TR){trPause();return}crowd(0);prevState=state;state='paused';selOut=null;renderPM();$('pm').style.display='flex'}
-function resume(){if(state!=='paused')return;if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);state=prevState;$('pm').style.display='none'}
+function resume(){if(state!=='paused')return;if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);state=prevState;$('pm').style.display='none';if(state==='play'&&cineQ.length)cineQ.shift()()}
 function tire(p,dt){const m=dt*90/MATCH,s=hyp(p.vel.x,p.vel.z),run=4.8+p.st.pac*0.025;p.sta=clamp(p.sta-(s>run*1.02?3:s>2.5?0.5:-0.4)*m*(p.role==='GK'?0.3:1)*(1.25-(p.st.phy??70)/280),5,100)}
