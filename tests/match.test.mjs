@@ -464,6 +464,21 @@ test('kapus: tömegben öklöz, kézzel dob ki, ritkán hibázik', async () => {
   console.log('Öklözés, kidobás, hiba:', JSON.stringify(r)); assert.ok(r.fist >= 5 && r.claim >= 10, 'öklözés'); assert.ok(r.alone >= 34, 'szabad beadás'); assert.equal(r.thrown, 30); assert.ok(r.got >= 28 && r.kinds.bowl && r.kinds.sling && r.inHand === 0, 'kidobás'); assert.ok(r.err > 3 && r.err < 90, 'hibaarány');
 });
 
+test('mindenki él: senki sem áll szoborként meccsen, pontrúgásnál, átvezetőben; a közönség reagál', { timeout: 180000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = { max: {}, crowd: {} }, sig = p => { const a = [p.pos.x * 2, p.pos.z * 2, p.b.position.y * 4, p.b.rotation.x, p.b.rotation.z]; for (const L of [p.legs, p.arms, p.knees, p.elbows]) if (L) for (const q of L) a.push(q.rotation.x, q.rotation.z); if (p.head) a.push(p.head.rotation.x, p.head.rotation.y); return a; };
+    const watch = (name, secs, tick) => { const M = new Map(); for (let i = 0; i < secs * 30; i++) { if (tick(i) === false) break; lifeOff(); update(1 / 30); updCam(1 / 30); const T = i / 30; if (state !== 'replay') for (const p of [...players, ...refs, ...extras]) if (!p.out) applyPose(p, 1 / 30, T); stadiumTick(1 / 30, T); staffTick(1 / 30, T); if (state !== 'replay') lifeOn(1 / 30, T); for (const p of [...players, ...refs, ...extras]) { if (p.out) continue; const s = sig(p), m = M.get(p) || { l: s, t: 0, m: 0 }; if (Math.max(...s.map((v, q) => Math.abs(v - m.l[q]))) < 0.0015) { m.t += 1 / 30; m.m = Math.max(m.m, m.t); } else m.t = 0; m.l = s; M.set(p, m); } } lifeOff(); out.max[name] = +Math.max(...[...M.values()].map(m => m.m)).toFixed(1); };
+    start(); cine = null; cineQ.length = 0; state = 'play'; watch('meccs', 25, () => { user = null; if (state !== 'play' && state !== 'set') { cine = null; cineQ.length = 0; aft = null; state = 'play'; } });
+    for (const t of ['corner', 'fk', 'thr', 'pen']) { setUser(teams[0][9]); watch(t, 6, i => { if (i === 0 || state !== 'set') { cine = null; aft = null; state = 'play'; setUser(teams[0][9]); setPiece(0, t === 'pen' ? HW - 11 : 20, t === 'corner' ? HH - 0.6 : t === 'thr' ? HH - 0.4 : 0, t); } }); }
+    for (const [k, f] of Object.entries({ gól: d => cineGoal(1, teams[1][9], d), lap: d => cineCard(teams[1][5], true, d), öltöző: d => cineRoom(d), intro: d => cineIntro(d), outro: d => cineOutro(d) })) { start(); cine = null; cineQ.length = 0; state = 'play'; let dn = false; f(() => { dn = true; }); watch(k, 40, () => !dn); cine = null; cineQ.length = 0; }
+    // a pózréteg nem halmozódik fel
+    start(); cine = null; state = 'play'; const p = teams[0][3], b0 = p.b.rotation.z; for (let i = 0; i < 300; i++) { lifeOn(1 / 60, i / 60); lifeOff(); } out.drift = Math.abs(p.b.rotation.z - b0);
+    exc.fill(0); crowdSad.fill(0); crowdGoal(1); stadiumTick(1 / 60, 5); out.crowd.goal = [CU.uE.value.y > 1, CU.uS.value.x > 0.9]; emo('miss', 0, HW, 5); stadiumTick(1 / 60, 5); out.crowd.ooh = CU.uO.value.x === 1; out.coach = coaches.every(c => c.pose);
+    cam.position.set(HW + 4.5, 2.6, -13); cam.lookAt(HW + 12, 3, -9); cam.updateMatrixWorld(); nearT = 0; crowdLod(1); out.crowd.near = [crowdNear.count, CU.uN.value > 8]; cam.position.set(0, 25, 30); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); nearT = 0; crowdLod(1); out.crowd.far = [crowdNear.count, CU.uN.value]; state = 'menu'; return out;
+  });
+  console.log('Élet:', JSON.stringify(r)); for (const [k, v] of Object.entries(r.max)) assert.ok(v < 1.6, `${k}: valaki ${v} mp-ig szobor`); assert.ok(r.drift < 1e-6); assert.deepEqual(r.crowd.goal, [true, true]); assert.ok(r.crowd.ooh && r.coach); assert.ok(r.crowd.near[0] > 100 && r.crowd.near[1]); assert.deepEqual(r.crowd.far, [0, 0]);
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
