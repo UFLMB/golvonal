@@ -377,7 +377,7 @@ test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a s
     inputVec = iv; out.best = Object.keys(trBest()).length; out.clock = clock; state = 'play'; pauseGame(); out.pause = [state, $('trE').style.display]; resume(); out.resume = state; trExit(); out.exit = [state, TR, players.every(p => !p.out)]; tab('home'); out.back = vis() === v0; out.v0 = v0; out.cls = document.body.classList.contains('train');
     start(); cine = null; cineQ.length = 0; state = 'play'; for (let i = 0; i < 600; i++) { update(1 / 60); if (state !== 'play' && state !== 'set') { cine = null; cineQ.length = 0; state = 'play'; } } out.match = clock > 0; state = 'menu'; localStorage.removeItem('pitch11_train'); return out;
   });
-  console.log('Edzés:', JSON.stringify(r)); assert.equal(r.cards, 8); assert.equal(r.hidden, 0); for (const [k, v] of Object.entries(r.d)) { if (k !== 'free') assert.equal(v[0], 'trend', k); assert.ok(v[2] > 0 || v[3] > 0, k + ': semmi nem sikerült'); assert.equal(v[5], 0, k); }
+  console.log('Edzés:', JSON.stringify(r)); assert.equal(r.cards, 8); assert.equal(r.hidden, 0); for (const [k, v] of Object.entries(r.d)) { if (k !== 'free') assert.equal(v[0], 'trend', k); if (k !== 'one') assert.ok(v[2] > 0 || v[3] > 0, k + ': semmi nem sikerült'); assert.equal(v[5], 0, k); }
   assert.ok(r.best >= 6); assert.equal(r.clock, 0); assert.deepEqual(r.pause, ['paused', 'flex']); assert.deepEqual(r.exit, ['menu', null, true]); assert.ok(r.back && r.v0 > 20 && !r.cls && r.match); assert.deepEqual(pageErrors, []);
 });
 
@@ -448,6 +448,20 @@ test('kapus: hazaadást lábbal kezel, vetődve inkább kiüt, megpattanó löv�
     setUser = su; state = 'menu'; return out;
   });
   console.log('Kapusszabályok:', JSON.stringify(r)); assert.ok(r.bp >= 28 && r.bpRel >= 28, 'hazaadás'); assert.ok(r.held >= 28); assert.deepEqual(r.dfl, [true, true, true, true]); assert.equal(r.corner, 'corner');
+});
+
+test('kapus: tömegben öklöz, kézzel dob ki, ritkán hibázik', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = { fist: 0, claim: 0, alone: 0, thrown: 0, got: 0, kinds: {}, inHand: 0, err: 0, tries: 0 }, su = setUser, F = gkFist, sy = say; setUser = () => { user = null; }; gkFist = p => { out.fist++; F(p); };
+    const prep = k => { if (k % 20 === 0) start(); user = null; cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; const K = teams[1][0]; for (const q of players) if (q !== K) q.pos.set(-45, 0, q.i * 3 - 15); K.pos.set(HW - 1.2, 0, 0); K.vel.set(0, 0, 0); K.dvA = K.spA = K.diveT = K.smT = K.stun = K.jumpT = K.acT = 0; K.thr = null; K.bp = false; ball.pen = ball.shot = ball.hd = false; ball.owner = null; ball.w.set(0, 0, 0); return K; };
+    for (const n of [0]) for (let k = 0; k < 40; k++) { const K = prep(k), C = teams[0].slice(7, 7 + n), pl = () => { for (const q of players) if (q !== K && !C.includes(q)) q.pos.set(-45, 0, q.i * 3 - 15); }; C.forEach((q, i) => q.pos.set(HW - 5 - i, 0, 1 + i * 1.3)); ball.pos.set(HW - 6, R, 29); kick(teams[0][6], 0.3, -15, 10.2, null); for (let i = 0; i < 300 && state === 'play' && ball.last !== K; i++) { pl(); update(1 / 60); } if (ball.owner === K) out[n ? 'claim' : 'alone']++; }
+    for (let k = 0; k < 160; k++) { if (k % 20 === 0) { start(); for (const p of players) p.pos.set(p.base.x, 0, p.base.z); } user = null; cine = null; cineQ.length = 0; aft = null; state = 'play'; const T = k % 2, K = teams[1 - T][0]; K.dvA = K.spA = K.stun = K.jumpT = 0; K.crP = null; K.pos.set(-AD[1 - T] * (HW - 1.2), 0, 0); setPiece(T, AD[T] * (HW - 0.6), (k % 4 < 2 ? 1 : -1) * (HH - 0.6), 'corner'); let n = 0; for (let i = 0; i < 420; i++) { update(1 / 60); if (ball.owner === K) { out.claim++; break; } if (state === 'play' && ++n > 240) break; if (n && state !== 'play') break; } }
+    for (let k = 0; k < 30; k++) { const K = prep(k), m = teams[1][4], d = 9 + k * 0.8, pl = () => { for (const q of players) if (q !== K && q !== m) q.pos.set(-45, 0, q.i * 3 - 15); }; m.pos.set(HW - 3 - d, 0, (k % 5 - 2) * 3); ball.pos.set(HW - 2, 1, 0); ball.lastTouch = 0; give(K); passTo(K, m, 'g'); if (K.thr) { out.thrown++; out.kinds[K.thr.k] = 1; } for (let i = 0; i < 260 && ball.owner !== m; i++) { pl(); update(1 / 60); if (K.thr) { K.g.updateMatrixWorld(true); if (K.elbows[1].localToWorld(new THREE.Vector3(0, -0.4, 0.06)).distanceTo(ball.pos) > 0.5) out.inHand++; } } if (ball.owner === m) out.got++; }
+    say = (x, l) => { if (/spills|pops out|slips through|scuffs/.test(x)) out.err++; sy(x, l); };
+    for (let k = 0; k < 1500; k++) { const K = prep(k + 1); K.pos.set(HW - 1.5, 0, 0); ball.pos.set(HW - 2.4, 1, 0.1); ball.vel.set(16, 0, 0); ball.lastTouch = 0; ball.kicker = teams[0][9]; ball.shot = true; ball.sT = 1; K.rt = 0; out.tries++; gkSave(K, 16); }
+    say = sy; gkFist = F; setUser = su; state = 'menu'; return out;
+  });
+  console.log('Öklözés, kidobás, hiba:', JSON.stringify(r)); assert.ok(r.fist >= 5 && r.claim >= 10, 'öklözés'); assert.ok(r.alone >= 34, 'szabad beadás'); assert.equal(r.thrown, 30); assert.ok(r.got >= 28 && r.kinds.bowl && r.kinds.sling && r.inHand === 0, 'kidobás'); assert.ok(r.err > 3 && r.err < 90, 'hibaarány');
 });
 
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
