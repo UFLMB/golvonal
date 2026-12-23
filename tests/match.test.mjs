@@ -14,10 +14,10 @@ let browser, touchPage, results, pageErrors = [];
 
 async function openedHtml() {
   const s = (await readFile(new URL('index.html', ROOT), 'utf8')).replace(/\r\n/g, '\n');
-  const open = '<script>\n{\n', close = '\n}\n</script>';
+  const tag = '<script type="text/plain" id="game">', open = tag + '\n{\n', close = '\n}\n</script>';
   const a = s.indexOf(open), b = s.lastIndexOf(close);
   assert.ok(a > 0 && b > a, 'Megváltozott az index.html kerete, a teszt betöltőjét is igazítani kell');
-  return s.slice(0, a) + '<script>\n' + s.slice(a + open.length, b) + '\n</script>' + s.slice(b + close.length);
+  return s.slice(0, a) + tag + '\n' + s.slice(a + open.length, b) + '\n</script>' + s.slice(b + close.length);
 }
 
 // A böngészőben fut. Páratlan seed: 0-1. csapat, páros: felcserélve, hogy a csapaterő ne torzítson.
@@ -66,6 +66,7 @@ before(async () => {
       catch { return route.fulfill({ status: 404 }); }
     });
     await page.goto('http://pitch11.test/', { waitUntil: 'load', timeout: 90000 });
+    await page.waitForFunction(() => window.BOOT?.done, null, { polling: 50, timeout: 60000 });
     return page;
   };
   const page = await open(false);
@@ -87,6 +88,14 @@ test('nincs hibás vagy pályáról elkóborló pozíció', () => { for (const m
 test('reális gólszám (meccsenként 0,3-8)', () => { const g = sum('score') / SEEDS.length; assert.ok(g >= 0.3 && g <= 8, `átlag ${g.toFixed(1)}`); });
 test('reális szögletszám (minden 2-15. lövésre egy)', () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s && c * 2 <= s, `${c} szöglet ${s} lövésre`); });
 test('nincs öngólgyár (legfeljebb minden 10. meccsen egy)', () => { const o = total('own'); assert.ok(o <= Math.max(1, SEEDS.length / 10), `${o} öngól`); });
+
+test('töltőképernyő: kész állapot, érintésre teljes képernyő és hang, majd eltűnik', async () => {
+  await touchPage.evaluate(() => { window.fsCalls = 0; document.documentElement.requestFullscreen = async () => { window.fsCalls++; }; });
+  assert.deepEqual(await touchPage.evaluate(() => { const s = document.getElementById('spl'); return [s.className, s.querySelector('.go').textContent, getComputedStyle(s.querySelector('.go')).display]; }), ['rdy', 'TAP TO PLAY', 'block']);
+  await touchPage.touchscreen.tap(422, 200); await touchPage.waitForTimeout(700);
+  assert.deepEqual(await touchPage.evaluate(() => [window.fsCalls, document.getElementById('spl') === null]), [1, true]);
+  const m = JSON.parse(await readFile(new URL('manifest.webmanifest', ROOT), 'utf8')); assert.equal(m.display, 'fullscreen'); for (const i of m.icons) await readFile(new URL(i.src, ROOT));
+});
 
 // Telefon: valódi érintésekkel nyomja a gombokat
 test('mobil irányítás: minden gomb és húzás azt csinálja, amit kell', async () => {
@@ -214,7 +223,7 @@ test('autoplay és mozgássegítő', async () => {
     assistOn = true; u = put(); const o = teams[1][9]; o.pos.set(-12, 0, 0); give(o); o.immune = 99; for (let i = 0; i < 60; i++) { ball.protect = 9; o.pos.set(-12, 0, 0); o.vel.set(0, 0, 0); update(1 / 30); } out.jock = u.jock && u.pos.x < o.pos.x && D(u, o.pos) < 3; o.immune = 0;
     u = put(); ball.pos.set(-8, R, 5); joy.x = -1; run(30); out.stick = u.pos.x < -22; joy.x = 0;
     out.shots = [0, 0]; out.score = [0, 0]; let k = 0, m = 0; out.full = true;
-    for (let g = 0; g < 4; g++) { k = 0; swMode = 'auto'; start(); setAuto(true); humT = 9; let idleSet = 0; while (clock < 90 && k++ < 40000) { update(state === 'cine' ? 0.3 : 1 / 30); idleSet = state === 'set' ? idleSet + 1 : 0; m = Math.max(m, idleSet); }
+    for (let g = 0; g < 8; g++) { k = 0; swMode = 'auto'; start(); setAuto(true); humT = 9; let idleSet = 0; while (clock < 90 && k++ < 40000) { update(state === 'cine' ? 0.3 : 1 / 30); idleSet = state === 'set' ? idleSet + 1 : 0; m = Math.max(m, idleSet); }
     out.full &&= clock >= 90; for (const i of [0, 1]) { out.shots[i] += shots[i]; out.score[i] += score[i]; } }
     out.wait = m; setAuto(false); state = 'menu'; cine = null; cineQ.length = 0; return out;
   });

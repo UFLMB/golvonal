@@ -35,6 +35,9 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 ## Irányítás (gépen)
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
 
+## Teljes képernyő
+A töltés végén a TAP TO PLAY érintés kapcsolja be (a böngészők csak érintésre engedik). Telepítve (böngésző menü → Hozzáadás a kezdőképernyőhöz) rögtön teljes képernyőn, fekvő nézetben indul.
+
 ## Irányítás (telefonon)
 Bal oldalt lebegő joystick, jobb oldalt 4 gomb.
 
