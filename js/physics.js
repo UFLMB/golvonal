@@ -12,7 +12,7 @@ function bodyHit(A,B,nx,nz,imp,vA,vB){ // nx,nz: A-ból B felé; imp: közeledé
  const behind=V.dir.x*sx+V.dir.z*sz>0.65,far=hyp(ball.pos.x-V.pos.x,ball.pos.z-V.pos.z)>2.6,own=ball.owner===V,full=x>0.85;
  const box=Math.abs(V.pos.x-AD[V.team]*HW)<16.5&&Math.abs(V.pos.z)<20.16; // a saját tizenhatosában óvatosabb a védő
  if(Math.random()<(behind?0.24:far?0.14:0.03)*(box?0.4:1)*(H.role==='GK'?0.3:1)*(full?1.3:0.8)){fall(V,sx,sz);foul(H,V,1);return}
- knock(V,sx,sz,full);if(own)say(full?`${H.name} knocks ${V.name} to the ground. Play on!`:`${H.name} shoulders ${V.name} off the ball.`,true)}
+ knock(V,sx,sz,full);if(own)offEv('adv',V.team);if(own)say(full?`${H.name} knocks ${V.name} to the ground. Play on!`:`${H.name} shoulders ${V.name} off the ball.`,true)}
 function separate(){const C=0.78;for(let i=0;i<players.length;i++){const A=players[i];if(A.out)continue;for(let j=i+1;j<players.length;j++){const B=players[j];if(B.out)continue;
  const a=A.pos,b=B.pos,dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);if(d>=C||d<0.001)continue;
  const nx=dx/d,nz=dz/d,q=C-d,hA=ball.owner===A&&inHands(A),hB=ball.owner===B&&inHands(B),mA=kg(A)*(A.shT>0?1.6:1),mB=kg(B)*(B.shT>0?1.6:1),oa=hA?0:hB?q:q*mB/(mA+mB),ob=hB?0:hA?q:q*mA/(mA+mB);

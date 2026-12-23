@@ -58,20 +58,14 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
   else if(b.y>R+0.15&&b.y<1.15&&sp>5&&wantsVolley(best))volley(best);
   else receive(best,sp)}}
 let refs=[];
-function makeOfficial(col){const g=new THREE.Group(),R=buildRig({h:1.8,bd:1,sk:1,hs:1,hc:0,bp:0,bt:0},{c:col,sh:0x111111,so:0x111111,num:0x333333},false,'','',false);g.add(R.b);scene.add(g);
- return{g,b:R.b,legs:R.legs,knees:R.knees,elbows:R.elbows,arms:R.arms,eyes:R.eyes,mouth:R.mouth,pos:g.position,vel:new THREE.Vector3(),ph:0,flagT:0}}
-function initOfficials(){refs=[makeOfficial(0x111111),makeOfficial(0xf2e14a),makeOfficial(0xf2e14a)];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
- cardM=new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.17),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));cardM.position.set(0,-0.62,0.05);cardM.visible=false;refs[0].arms[1].add(cardM);
- fo4=makeOfficial(0x111111);fo4.pos.set(4,0,-(HH+1.6));b4C=document.createElement('canvas');b4C.width=128;b4C.height=72;board4=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b4C)}));board4.position.set(3.4,2.1,-(HH+1.3));board4.visible=false;scene.add(board4);
+function makeOfficial(col,L={}){const g=new THREE.Group(),R=buildRig({h:1.8,bd:1,sk:1,hs:1,hc:0,bp:0,bt:0,...L},{c:col,sh:0x111111,so:0x111111,num:0x333333},false,'','',false);g.add(R.b);scene.add(g);
+ return{g,b:R.b,legs:R.legs,knees:R.knees,elbows:R.elbows,arms:R.arms,eyes:R.eyes,mouth:R.mouth,head:R.head,h:L.h||1.8,pos:g.position,vel:new THREE.Vector3(),ph:0}}
+function initOfficials(){refs=[makeOfficial(0x111111,{h:1.83,hs:9,hc:1,bp:1,fv:'ref'}),makeOfficial(0xf2e14a,{h:1.78,hs:0,hc:2,sk:0,fv:'ar1'}),makeOfficial(0xf2e14a,{h:1.8,hs:1,hc:0,sk:2,fv:'ar2'})];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
+ cardM=new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.17),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));cardM.position.set(0,-0.4,0.03);cardM.visible=false;refs[0].elbows[1].add(cardM);
+ fo4=makeOfficial(0x111111,{h:1.79,hs:7,hc:1,sk:0,fv:'fo4'});fo4.pos.set(4,0,-(HH+1.6));b4C=document.createElement('canvas');b4C.width=128;b4C.height=72;board4=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b4C)}));board4.position.set(3.4,2.1,-(HH+1.3));board4.visible=false;scene.add(board4);
  coaches=[0,1].map(k=>{const R=buildRig({h:1.82,bd:1.05,sk:k?3:1,hs:k?4:1,hc:k?0:3,bp:1,bt:0},{c:0x1e2430,sh:0x2a2f38,so:0x111111,num:0x1e2430,full:1},false,'','',false),g=new THREE.Group();g.add(R.b);scene.add(g);return{g,b:R.b,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,pos:g.position,h:1.82}});
  {const R=buildRig({h:2,bd:1.45,sk:0,hs:4,hc:0,bp:0,bt:4},{c:0x3ad16b,sh:0x3ad16b,so:0x3ad16b,num:0xffffff,full:1},false,'','',false),g=new THREE.Group(),hd=new THREE.Mesh(gSph,Mt(0x3ad16b));hd.scale.set(0.3,0.28,0.28);R.head.add(hd);
   for(const sx of[-1,1]){const e=new THREE.Mesh(gSph,Mt(0xffffff));e.scale.setScalar(0.07);e.position.set(sx*0.1,0.06,0.24);R.head.add(e);const pu=new THREE.Mesh(gSph,Mt(0x111111));pu.scale.setScalar(0.035);pu.position.set(sx*0.1,0.06,0.3);R.head.add(pu);const ea=new THREE.Mesh(gSph,Mt(0x2a9a55));ea.scale.set(0.08,0.12,0.05);ea.position.set(sx*0.22,0.24,0);R.head.add(ea)}
   g.add(R.b);scene.add(g);mascot={g,b:R.b,legs:R.legs,arms:R.arms,pos:g.position,h:2}}
  extras.push(fo4,mascot,...coaches);resetExtras();
- for(const r of[refs[1],refs[2]]){const f=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));f.position.set(0.15,-0.6,0.1);r.arms[1].add(f)}}
-function moveRef(r,tx,tz,dt,fc){const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),sp=Math.min(7,d*1.5),k=Math.min(1,dt*4);r.vel.x+=((d>0.3?dx/d*sp:0)-r.vel.x)*k;r.vel.z+=((d>0.3?dz/d*sp:0)-r.vel.z)*k;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
- const s=hyp(r.vel.x,r.vel.z);r.g.rotation.y=s>0.5?Math.atan2(r.vel.x,r.vel.z):Math.atan2(fc[0]-r.pos.x,fc[1]-r.pos.z);r.ph+=Math.PI*2/stride(s)*s*dt;const q=gait(r.ph,s);r.b.position.y=q.y;r.b.rotation.x=0.03+0.015*s;
- for(const i of[0,1]){r.legs[i].rotation.x=q.h[i];if(r.knees)r.knees[i].rotation.x=q.k[i];if(r.elbows)r.elbows[i].rotation.x=q.el}r.arms[0].rotation.x=-q.arm;if(r.flagT>0){r.flagT-=dt;r.arms[1].rotation.x=Math.PI;if(r.elbows)r.elbows[1].rotation.x=0}else if(r.ptT>0){r.ptT-=dt;r.arms[1].rotation.x=-1.6;if(r.elbows)r.elbows[1].rotation.x=0}else r.arms[1].rotation.x=q.arm}
-function updOfficials(dt){if(!refs.length)return;const b=ball.pos,f=[b.x,b.z];
- moveRef(refs[0],clamp(b.x-8,-HW+4,HW-4),clamp(b.z+(b.z>0?-10:10),-HH+3,HH-3),dt,f);
- moveRef(refs[1],clamp(Math.max(offLine[0],b.x),0,HW),-HH-1,dt,f);moveRef(refs[2],clamp(-Math.max(offLine[1],-b.x),-HW,0),HH+1,dt,f)}
+ flagUp(refs[1]);flagUp(refs[2])}

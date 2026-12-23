@@ -108,15 +108,15 @@ function slideCheck(p){if(p.slid)return;const o=ball.owner;
   if((o.dir.x*tx+o.dir.z*tz)/l>0.55&&Math.random()<0.75){foul(p,o,2);return}
   if(o.immune<=0&&Math.random()<tackleWin(p,o)+0.1){o.stun=0.9;kick(p,p.sdx*8,p.sdz*8,0.2);say(`Great sliding tackle, ${p.name}!`,true)}else if(Math.random()<0.35)foul(p,o,1)}
  else if(!o&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)<1.3&&ball.pos.y<0.8){p.slid=true;kick(p,p.sdx*9,p.sdz*9,0.3)}}
-function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.6);return}if(Math.random()<0.7)f.pleadT=1.6;if(refs[0])refs[0].ptT=1.6;emo('foul',v.team,v.pos.x,v.pos.z);const t=v.team,r=Math.random();let card='';
+function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.6);return}if(Math.random()<0.7)f.pleadT=1.6;emo('foul',v.team,v.pos.x,v.pos.z);const t=v.team,r=Math.random();let card='';
  if(sev>=2&&r<0.1)card='red';else if(r<(sev>=2?0.55:0.16))card='yellow';
  if(card==='yellow'&&++f.yc>=2)card='red2';
  if(ST.foul){ST.foul[f.team]++;if(card)ST.card[f.team]++}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
  if(card==='yellow')banner('YELLOW CARD – '+f.name,1.6,'#ffd400');
  const red=card.startsWith('red');if(red)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;
- if(x*ad>HW-16.5&&Math.abs(z)<20.16){say(`PENALTY! ${f.name} fouls inside the box.`);setPiece(t,ad*(HW-11),0,'pen')}
- else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk');
+ if(x*ad>HW-16.5&&Math.abs(z)<20.16){say(`PENALTY! ${f.name} fouls inside the box.`);setPiece(t,ad*(HW-11),0,'pen');offEv('pen',t,x,z)}
+ else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk'),offEv('foul',t,x,z);
  if(card&&refs.length)cineCard(f,red,red?()=>sendOff(f):null);else if(red)sendOff(f)}
 function sendOff(p){p.out=true;p.g.visible=false;p.pos.set(500,0,500);if(ball.owner===p)ball.owner=null;if(p===user)setUser(act(teams[0]).find(q=>q.role!=='GK'))}
-function offsideCall(p){if(TR){ball.offside=null;return}banner('OFFSIDE',1.2,'#ffd400');if(refs.length)refs[p.team===0?1:2].flagT=1.5;whistle(1);say(`Offside! ${p.name} was offside when the pass was played.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}
+function offsideCall(p){if(TR){ball.offside=null;return}banner('OFFSIDE',1.2,'#ffd400');offEv('off',1-p.team,p.pos.x,p.pos.z);whistle(1);say(`Offside! ${p.name} was offside when the pass was played.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}

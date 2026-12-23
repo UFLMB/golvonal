@@ -360,7 +360,7 @@ test('tizenegyes ellenünk: a játékos választja a vetődés irányát, a kép
 
 test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a stadion visszaáll', { timeout: 240000 }, async () => {
   const r = await touchPage.evaluate(() => {
-    localStorage.removeItem('pitch11_train'); const out = { d: {} }, iv = inputVec, vis = () => STADX.filter(o => o.visible).length; cine = null; TR = null; state = 'menu'; tab('home'); const v0 = vis(); tab('train'); out.hidden = vis(); out.cards = $('trG').children.length;
+    localStorage.removeItem('pitch11_train'); { let r = 3 * 7919; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; } const out = { d: {} }, iv = inputVec, vis = () => STADX.filter(o => o.visible).length; cine = null; TR = null; state = 'menu'; tab('home'); const v0 = vis(); tab('train'); out.hidden = vis(); out.cards = $('trG').children.length;
     const step = () => { update(1 / 60); updCam(1 / 60); };
     for (const d of DRILLS) { trStart(d.id); let n = 0, w = 0, bad = 0; const L = d.free ? 1800 : 60 * 150; let seen = -1;
       while (state !== 'trend' && n < L) { n++; const t = TR, u = user; inputVec = iv;
@@ -426,7 +426,7 @@ test('kapus: közeli lövésre szétdobja kezét-lábát (csillag és térdelő 
     const out = { star: 0, block: 0, saves: 0, goals: 0, wide: 1, low: 9, up: 0 }, iv = inputVec, sv = gkSave; let fired = 0;
     for (let k = 0; k < 90; k++) { if (k % 15 === 0) start(); cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; const s = teams[0][9], K = teams[1][0], away = () => { for (const q of players) if (q !== s && q !== K) q.pos.set(-40, 0, q.i * 4 - 20); }; away(); s.pos.set(HW - 11, 0, (k % 5 - 2) * 1.5); K.pos.set(HW - 5.5, 0, s.pos.z * 0.5); K.dvA = K.spA = K.diveT = K.smT = K.stun = 0; K.smT = 1.5; ball.owner = null; ball.pos.set(s.pos.x + 0.4, R, s.pos.z); give(s); setUser(s); const a = score[0]; fired = 0; s.dir.set(1, 0, 0); inputVec = () => ({ x: 1, z: (k % 3 - 1) * 0.08 }); shoot(s, 0.5, true, false, false, k % 2 ? 'd' : '');
       for (let i = 0; i < 70 && state === 'play'; i++) { away(); update(1 / 60); if (K.spA > 0 && !fired) { fired = 1; out[K.spK]++; } if (K.spA > 0.2 && K.spA < 0.4) { out.wide = Math.min(out.wide, Math.abs(K.legs[0].rotation.z - K.legs[1].rotation.z)); if (K.spK === 'block') out.low = Math.min(out.low, K.b.position.y); } } if (score[0] > a) out.goals++; else if (fired) out.saves++;
-      if (fired && !out.rec) { const f = rec[rec.length - 1]; out.rec = f.length === players.length * FS + 3; } K.spA = 0; }
+      if (fired && !out.rec) { const f = rec[rec.length - 1]; out.rec = f.length === players.length * FS + 15; } K.spA = 0; }
     { const K = teams[1][0]; state = 'play'; gkSpread(K, 1, 1.4); for (let i = 0; i < 80; i++) { K.want.set(0, 0, 0); move(K, 1 / 60); } K.g.updateMatrixWorld(true); out.up = K.spA === 0 && Math.abs(K.b.position.y) < 0.15 && Math.abs(K.legs[0].rotation.z) < 0.4; }
     gkSave = sv; inputVec = iv; state = 'menu'; return out;
   });
@@ -618,4 +618,18 @@ test('arcjáték: pislogás, beszéd, öröm, bánat, düh; játékos, edző, b�
       o.ok.push([n.j < 0.01, jm > 0.08 && jm - jn > 0.05, y.j > 0.14 && y.s > 0, s.s < -0.003 && s.b > 0.3, m.b < -0.3, lid > 0.9, [n, y, s, m].every(e => Object.values(e).every(Number.isFinite)), d.m.skeleton.bones.length === 15]); }
     state = 'menu'; return o; });
   console.log('Arcjáték:', JSON.stringify(r)); assert.ok(r.ok.every(a => a.every(Boolean)), JSON.stringify(r));
+});
+
+test('játékvezetők: helyezkedés, lesvonal, jelzések, visszajátszás', { timeout: 180000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { sig: {}, bad: 0, near: 0, n: 0, ref: [], ar: [], acc: 0, turn: 0 }, su = setUser; { let r = 5 * 7919; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; } setUser = () => { user = null; }; const s0 = sig; sig = (r, ...L) => { for (const q of L) o.sig[(r === refs[0] ? 'jv ' : 'as ') + q[0]] = 1; s0(r, ...L); };
+    for (let m = 0; m < 3; m++) { start(); user = null; for (let f = 0; f < 40000 && clock < 90; f++) { const p = refs.map(q => [q.vel.x, q.vel.z, q.g.rotation.y]), st = state; update(state === 'cine' ? 0.3 : 1 / 60); if (st !== 'play' || state !== 'play') continue; o.n++;
+      refs.forEach((q, i) => { const a = Math.hypot(q.vel.x - p[i][0], q.vel.z - p[i][1]) * 60, t = Math.abs(Math.atan2(Math.sin(q.g.rotation.y - p[i][2]), Math.cos(q.g.rotation.y - p[i][2]))) * 60; o.acc = Math.max(o.acc, a); o.turn = Math.max(o.turn, t); if (![q.pos.x, q.pos.z, q.arms[0].quaternion.w, q.arms[1].quaternion.x, q.legs[0].rotation.x, q.b.rotation.x].every(Number.isFinite)) o.bad++; });
+      const d = Math.hypot(refs[0].pos.x - ball.pos.x, refs[0].pos.z - ball.pos.z); if (d < 2) o.near++; if (f % 10 === 0) { o.ref.push(d); for (const [i, s] of [[1, 1], [2, -1]]) if (!(refs[i].gT2 > 0)) o.ar.push(Math.abs(refs[i].pos.x - s * Math.min(HW, Math.max(0, offLine[i - 1], ball.pos.x * s)))); } } cine = null; cineQ.length = 0; state = 'menu'; }
+    sig = s0; setUser = su; const q = (a, k) => +a.sort((x, y) => x - y)[Math.floor((a.length - 1) * k)].toFixed(2); o.ref = [q(o.ref, 0.1), q(o.ref, 0.5), q(o.ref, 0.9)]; o.ar = [q(o.ar, 0.5), q(o.ar, 0.9)]; o.near = +(o.near / o.n).toFixed(4); o.acc = +o.acc.toFixed(1); o.turn = +o.turn.toFixed(1); o.sig = Object.keys(o.sig).sort();
+    // jelzések iránya: a kar tényleg oda mutat
+    start(); cine = null; cineQ.length = 0; showOff(); state = 'set'; const v = new THREE.Vector3(), w = new THREE.Vector3(), dir = (r, i) => { r.g.updateMatrixWorld(true); r.arms[i].getWorldPosition(v); r.elbows[i].localToWorld(w.set(0, -0.3, 0)); return w.sub(v).normalize().toArray(); }, go = r => { for (let i = 0; i < 50; i++) moveRef(r, r.pos.x, r.pos.z, 1 / 60, [0, 0]); };
+    const A = refs[1]; A.pos.set(20, 0, -HH - 1); s0(A, ['fup', 3]); go(A); o.up = dir(A, A.fh)[1]; s0(A, ['fpt', 3, 1000, 900, A.pos.z]); go(A); o.right = dir(A, A.fh); s0(A, ['fpt', 3, -1000, 900, A.pos.z]); go(A); o.left = dir(A, A.fh); o.flags = A.fl.filter(f => f.visible).length; const f = new Float32Array(20); refRec(f, 3); const x = refs[0].pos.x; refs[0].pos.x = 0; refPlay(f, f, 0, 3); o.rep = Math.abs(refs[0].pos.x - x) < 1e-3; state = 'menu'; return o; });
+  console.log('Játékvezetők:', JSON.stringify(r)); assert.equal(r.bad, 0); assert.ok(r.ref[1] > 7 && r.ref[1] < 20 && r.ref[2] < 32 && r.near < 0.02, 'helyezkedés'); assert.ok(r.ar[0] < 1.8 && r.ar[1] < 6.5, 'lesvonal'); assert.ok(r.acc < 9 && r.turn < 8.5, 'rángatózik');
+  assert.ok(r.up > 0.95 && r.right[0] > 0.5 && r.right[1] > 0.4 && r.left[0] < -0.5 && r.flags === 1 && r.rep); for (const k of ['jv dir', 'jv whis', 'jv corner', 'as fpt', 'as fup']) assert.ok(r.sig.includes(k), k);
 });
