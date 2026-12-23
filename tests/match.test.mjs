@@ -595,12 +595,12 @@ test('felvezetés és levezetés: 45-45 mp, minden él, átugorható', { timeout
   assert.ok(Math.abs(r.t.eleje0[1][0] - 10) < 0.4, 'bemelegítés 10 mp'); assert.ok(r.clean.every(Boolean) && r.clean2.every(Boolean), 'takarítás'); assert.ok(r.skip[0] <= 4 && r.skip[1] === 'set' && r.skip.slice(2).every(Boolean), 'átugrás ' + r.skip);
 });
 
-test('magyar válogatott és Ronaldo: teljes keret, saját megjelenés, végigjátszható', async () => {
+test('magyar játékosok és Ronaldo: teljes keret, saját megjelenés, végigjátszható', async () => {
   const r = await touchPage.evaluate(() => {
-    const i = CLUBS.findIndex(c => c.n === 'Hungary'), e = CLUBS.findIndex(c => c.n === 'World XI East'), c = CLUBS[i], all = [...c.roster, ...c.bench], out = {}; const h0 = $('sh').value, a0 = $('sa').value;
+    const i = CLUBS.findIndex(c => c.n === 'Danube Teal'), e = CLUBS.findIndex(c => c.n === 'World XI East'), c = CLUBS[i], all = [...c.roster, ...c.bench], out = {}; const h0 = $('sh').value, a0 = $('sa').value;
     out.n = [c.roster.length, c.bench.length, new Set(all.map(p => p.num)).size === all.length]; out.st = all.every(p => Object.values(p.st).every(v => v > 0 && v < 100) && p.look.hs < HAIRF.length && LN.hs[p.look.hs]);
-    $('sh').value = i; $('sa').value = e; start(); cine = null; cineQ.length = 0; showOff(); const R9 = players.find(p => p.name === 'Ronaldo'), P = teams[0].find(p => p.name === 'Puskás'); out.look = [R9.look.fk, R9.look.hs, CELEBS[R9.look.cel]?.n ?? R9.look.cel, P.foot, P.h]; out.sub = doSub(0, 0, benches[0].findIndex(b => b.name === 'Király')) && teams[0][0].look.pants > 0;
+    $('sh').value = i; $('sa').value = e; start(); cine = null; cineQ.length = 0; showOff(); const R9 = players.find(p => p.name === 'Ronaldo'), P = teams[0].find(p => p.name === 'Dzsudzsák'); out.look = [R9.look.fk, R9.look.hs, CELEBS[R9.look.cel]?.n ?? R9.look.cel, P.foot, P.h]; out.sub = doSub(0, 0, benches[0].findIndex(b => b.name === 'Király')) && teams[0][0].look.pants > 0;
     cineQ.length = 0; state = 'set'; setType = 'fk'; setTaker = R9; R9.acT = R9.pleadT = 0; R9.vel.set(0, 0, 0); R9.want.set(0, 0, 0); for (let k = 0; k < 400; k++) { R9.want.set(0, 0, 0); move(R9, 1 / 60); } out.wide = R9.legs[1].rotation.z - R9.legs[0].rotation.z > 0.6;
     $('sh').value = h0; $('sa').value = a0; menuTeams(); state = 'menu'; return out; });
-  console.log('Sztárok:', JSON.stringify(r)); assert.deepEqual(r.n, [11, 7, true]); assert.ok(r.st, 'adatok'); assert.ok(r.sub, 'Király'); assert.ok(r.wide, 'terpeszállás'); assert.deepEqual(r.look, ['power', 9, 'Jump Spin', 0, 1.72]);
+  console.log('Sztárok:', JSON.stringify(r)); assert.deepEqual(r.n, [11, 7, true]); assert.ok(r.st, 'adatok'); assert.ok(r.sub, 'Király'); assert.ok(r.wide, 'terpeszállás'); assert.deepEqual(r.look, ['power', 9, 'Jump Spin', 0, 1.79]);
 });
