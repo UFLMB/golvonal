@@ -425,6 +425,18 @@ test('egy az egyben: a kapus kijön, a labdára vetődik, de védő mellett a vo
   console.log('Egy az egyben:', JSON.stringify(r)); assert.ok(r.out > 4 && r.cover < 2.5); assert.ok(r.dives > 50, 'nem vetődik a lábra'); assert.ok(r.goals < 33, 'simán be lehet szaladni');
 });
 
+test('kapus: közeli lövésre szétdobja kezét-lábát (csillag és térdelő blokk), a visszajátszásban is', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = { star: 0, block: 0, saves: 0, goals: 0, wide: 1, low: 9, up: 0 }, iv = inputVec, sv = gkSave; let fired = 0; gkSave = (p, sp) => { const b = ball.shot; sv(p, sp); if (b && fired && !ball.shot) out.saves++; };
+    for (let k = 0; k < 90; k++) { if (k % 15 === 0) start(); cine = null; cineQ.length = 0; aft = null; TR = null; state = 'play'; const s = teams[0][9], K = teams[1][0], away = () => { for (const q of players) if (q !== s && q !== K) q.pos.set(-40, 0, q.i * 4 - 20); }; away(); s.pos.set(HW - 11, 0, (k % 5 - 2) * 1.5); K.pos.set(HW - 5.5, 0, s.pos.z * 0.5); K.dvA = K.spA = K.diveT = K.smT = K.stun = 0; K.smT = 1.5; ball.owner = null; ball.pos.set(s.pos.x + 0.4, R, s.pos.z); give(s); setUser(s); const a = score[0]; fired = 0; s.dir.set(1, 0, 0); inputVec = () => ({ x: 1, z: (k % 3 - 1) * 0.08 }); shoot(s, 0.5, true, false, false, k % 2 ? 'd' : '');
+      for (let i = 0; i < 70 && state === 'play'; i++) { away(); update(1 / 60); if (K.spA > 0 && !fired) { fired = 1; out[K.spK]++; } if (K.spA > 0.2 && K.spA < 0.4) { out.wide = Math.min(out.wide, Math.abs(K.legs[0].rotation.z - K.legs[1].rotation.z)); if (K.spK === 'block') out.low = Math.min(out.low, K.b.position.y); } } if (score[0] > a) out.goals++;
+      if (fired && !out.rec) { const f = rec[rec.length - 1]; out.rec = f.length === players.length * 18 + 3; } K.spA = 0; }
+    { const K = teams[1][0]; state = 'play'; gkSpread(K, 1, 1.4); for (let i = 0; i < 80; i++) { K.want.set(0, 0, 0); move(K, 1 / 60); } K.g.updateMatrixWorld(true); out.up = K.spA === 0 && Math.abs(K.b.position.y) < 0.15 && Math.abs(K.legs[0].rotation.z) < 0.4; }
+    gkSave = sv; inputVec = iv; state = 'menu'; return out;
+  });
+  console.log('Szétdobott kéz-láb:', JSON.stringify(r)); assert.ok(r.star > 5 && r.block > 5, 'alig csinálja'); assert.ok(r.saves > 8, 'nem véd vele'); assert.ok(r.goals > 10, 'verhetetlen'); assert.ok(r.wide > 0.9 && r.low < -0.3 && r.rec && r.up);
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
