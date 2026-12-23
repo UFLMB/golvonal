@@ -348,6 +348,20 @@ test('tizenegyes: a gép reális arányban értékesíti', async () => {
   console.log('Tizenegyes:', r); assert.ok(r > 0.65 && r < 0.88, `${r}`);
 });
 
+test('tizenegyes ellenünk: a játékos választja a vetődés irányát, a képernyő szerint', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = { dir: [], save: {}, late: 0 }, ev = (k, x, y) => document.body.dispatchEvent(new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 7 }));
+    const swipe = (dx, dy = 0) => { ev('pointerdown', 400, 200); ev('pointermove', 400 + dx, 200 + dy); ev('pointerup', 400 + dx, 200 + dy); };
+    const prep = () => { cine = null; cineQ.length = 0; aft = null; state = 'play'; setPiece(1, AD[1] * (HW - 11), 0, 'pen'); return teams[0][0]; };
+    start(); for (const x of [-1, 1, 0]) { const K = prep(); update(1 / 60); swipe(x * 80, x ? 0 : 80); for (let i = 0; i < 60; i++) { update(1 / 60); updCam(1 / 60); } cam.updateMatrixWorld(true); out.ui = $('pdv').style.display; let dove = 0; for (let i = 0; i < 260 && (state === 'set' || (state === 'play' && ball.shot)); i++) { update(1 / 60); if (K.dvA > 0) dove = 1; if (K.dvA > 0.3) break; } const b = new THREE.Vector3(K.pos.x, 0, dove * K.diveDir * 2); out.dir.push([x, Math.sign(Math.round((b.project(cam).x - new THREE.Vector3(K.pos.x, 0, 0).project(cam).x) * 200)), dove]); }
+    { const K = prep(); for (let i = 0; i < 400 && !ball.shot; i++) update(1 / 60); update(1 / 60); swipe(80); out.late = K.guess !== 0; }
+    for (const mode of ['jó oldal', 'rossz oldal']) { let sv = 0; const n = 120; for (let k = 0; k < n; k++) { if (k % 20 === 0) start(); const K = prep(), a = score[1]; let shot = 0; for (let i = 0; i < 700; i++) { update(1 / 60); if (!shot && ball.shot) { shot = 1; const z = ball.vel.z || 1; penPick(Math.sign(z) * Math.sign(setDir0.x) * (mode === 'jó oldal' ? 1 : -1)); } if (score[1] > a) break; if (shot && (ball.lastTouch !== 1 || !ball.shot || (state !== 'play' && state !== 'set'))) { sv++; break; } } } out.save[mode] = sv / n; }
+    autoOn = true; const K = prep(); out.auto = penDef(); autoOn = false; state = 'menu'; updCam(1 / 60); out.off = $('pdv').style.display; return out;
+  });
+  console.log('Kapusválasztás:', JSON.stringify(r)); assert.deepEqual(r.dir, [[-1, -1, 1], [1, 1, 1], [0, 0, 0]]); assert.equal(r.late, true); assert.equal(r.ui, 'block'); assert.equal(r.off, 'none'); assert.equal(r.auto, false);
+  assert.ok(r.save['jó oldal'] > r.save['rossz oldal'] + 0.2, 'nem számít a választás');
+});
+
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
