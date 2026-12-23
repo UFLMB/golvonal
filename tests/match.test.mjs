@@ -377,6 +377,28 @@ test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a s
   assert.ok(r.best >= 6); assert.equal(r.clock, 0); assert.deepEqual(r.pause, ['paused', 'flex']); assert.deepEqual(r.exit, ['menu', null, true]); assert.ok(r.back && r.v0 > 20 && !r.cls && r.match); assert.deepEqual(pageErrors, []);
 });
 
+test('kézi szöglet, megrajzolt futás, botladozás: a célember kapja, a futó nem les, a jó cselező talpon marad', async () => {
+  const r = await touchPage.evaluate(() => {
+    const ev = (k, x, y, t) => { const e = new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 7 }); Object.defineProperty(e, 'timeStamp', { value: t }); document.body.dispatchEvent(e); };
+    const draw = (P, ms) => { ev('pointerdown', P[0][0], P[0][1], 1000); P.forEach((p, i) => i && ev('pointermove', p[0], p[1], 1000 + ms * i / P.length)); const l = P[P.length - 1]; ev('pointerup', l[0], l[1], 1000 + ms); };
+    const Q = Math.random; let seed = 7; Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const out = { target: 0, near: 0, tap: 0, n: 12, off: 0, runs: 0, moved: 0, keep: 0, fell: 0, rideHi: 0, rideLo: 0 };
+    start(); cine = null; cineQ.length = 0; TR = null; const clean = () => { cine = null; cineQ.length = 0; aft = null; SO.on = false; clock = 10; half = 1; state = 'play'; for (const p of players) p.stun = p.fallT = p.stT = p.stCd = 0; };
+    for (let k = 0; k < out.n; k++) { clean(); setUser(teams[0][8]); setPiece(0, AD[0] * HW, k % 2 ? HH : -HH, 'corner'); for (let i = 0; i < 20; i++) { update(1 / 60); updCam(1 / 60); } out.on = coOn();
+      const m = coMen()[k % 3], q = scrPt(m); draw([[q[0], q[1]], [q[0] + 1, q[1]]], 60); if (CO.man) out.tap++; const want = CO.man;
+      const v = V3(AD[0] * (HW - 7), 1, 0).project(cam), e = [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight], a = [e[0] - 30, innerHeight - 20]; draw([0, 1, 2, 3, 4, 5, 6].map(i => [a[0] + (e[0] - a[0]) * i / 6 + Math.sin(i / 6 * Math.PI) * 14, a[1] + (e[1] - a[1]) * i / 6]), 260);
+      let i = 0; while (state === 'set' && i++ < 90) update(1 / 60); if (user === want) out.target++; let b = 99; for (i = 0; i < 150 && CO.fly > 0; i++) { update(1 / 60); b = Math.min(b, hyp(ball.pos.x - AD[0] * (HW - 7), ball.pos.z)); } if (b < 3.2) out.near++; }
+    for (let k = 0; k < 6; k++) { clean(); swipeOn = true; const u = teams[0][6], f = teams[0][9]; for (const p of players) if (p.role !== 'GK') p.pos.set(p.team ? AD[0] * 22 : -AD[0] * 20, 0, (p.base.z || 1) * 1.2); u.pos.set(0, 0, 0); f.pos.set(AD[0] * 8, 0, 8); f.vel.set(0, 0, 0); ball.owner = u; ball.pos.set(0, R, 0); setUser(u); for (let i = 0; i < 80; i++) updCam(1 / 30);
+      const pt = (x, z) => { cam.updateMatrixWorld(); const v = V3(x, 0, z).project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }, s = scrPt(f), x0 = f.pos.x; draw([[s[0], s[1]], pt(AD[0] * 14, 11), pt(AD[0] * 20, 10), pt(AD[0] * 28, 4)], 300); if (f.path) out.runs++;
+      for (let i = 0; i < 150; i++) { ball.owner = u; ball.protect = 1; u.immune = 1; u.pos.set(0, 0, 0); ball.offside = null; for (const p of teams[1]) if (p.role !== 'GK') p.pos.x = AD[0] * 24; update(1 / 60); if (state !== 'play') break; if (f.pos.x * AD[0] > Math.max(offLine[0], ball.pos.x * AD[0]) + 0.8) out.off++; } if ((f.pos.x - x0) * AD[0] > 6) out.moved++; }
+    for (const [key, dri] of [['rideHi', 92], ['rideLo', 58]]) for (let k = 0; k < 200; k++) { clean(); const p = teams[0][9], d = p.st.dri; p.st.dri = dri; ball.owner = p; p.vel.set(7, 0, 0); p.dir.set(1, 0, 0); if (rideIt(null, p, 1)) out[key]++; p.st.dri = d; }
+    for (const [key, a] of [['keep', 0], ['fell', Math.PI]]) for (let k = 0; k < 40; k++) { clean(); const p = teams[0][9]; ball.owner = p; p.pos.set(0, 0, 0); p.vel.set(7, 0, 0); p.dir.set(1, 0, 0); p.stT = 0.95; p.stS = 1; for (let i = 0; i < 60 && p.stT > 0 && ball.owner === p; i++) { p.want.set(Math.cos(a) * 6, 0, Math.sin(a) * 6); stumble(p, 1 / 60); } if (key === 'keep' ? ball.owner === p : p.fallT > 0) out[key]++; }
+    Math.random = Q; state = 'menu'; updCam(1 / 60); return out;
+  });
+  console.log('Szöglet, futás, botladozás:', JSON.stringify(r)); assert.ok(r.on); assert.equal(r.tap, r.n); assert.ok(r.target >= r.n - 1); assert.ok(r.near >= r.n * 0.6, 'a labda oda száll, ahová húztad'); assert.ok(r.runs >= 5 && r.moved >= 5, 'megrajzolt futás'); assert.equal(r.off, 0, 'a futó kivárja a lest');
+  assert.ok(r.rideHi > r.rideLo * 3 && r.rideHi < 140, 'a cselezőkészség számít'); assert.equal(r.keep, 40); assert.ok(r.fell > 12, 'éles forduló: elesik'); assert.deepEqual(pageErrors, []);
+});
+
 test('ujjhúzásos szabadrúgás és tizenegyes: oda megy, ahová húzod, az ív csavar, gombos mód is marad', async () => {
   const r = await touchPage.evaluate(() => {
     const ev = (k, x, y, t) => { const e = new PointerEvent(k, { bubbles: true, clientX: x, clientY: y, pointerId: 5 }); Object.defineProperty(e, 'timeStamp', { value: t }); document.body.dispatchEvent(e); };

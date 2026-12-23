@@ -125,6 +125,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  if(p.slideT>0){lean=-1.12;by=-0.02;h1=-0.42;k1=0.05;h0=-0.95;k0=1.75;a0=0.7;a1=-0.5;w0=-0.9;w1=1.1;e0=e1=-0.3;f=1-Math.exp(-dt*25);bf=1-Math.exp(-dt*20)}
  else if(p.stun>0.15&&!(p.diveT>0)){const q=Math.min(1,p.stun*2);lean+=0.3*q;w0=-0.8*q-0.15;w1=0.8*q+0.15;k0+=0.35*q;k1+=0.35*q;by-=0.05*q} // megbillen
  if(p.shT>0){h0-=0.4;h1-=0.25;k0+=0.6;k1+=0.5;by-=0.07;lean-=0.12;w0=-1;w1=1;a0=a1=-0.1;e0=e1=-0.55;z0-=0.14;z1+=0.14} // fedezés
+ if(p.stT>0&&!(p.fallT>0)){const q=Math.sin(clamp(1-p.stT/0.95,0,1)*Math.PI)**0.7,z=p.stS;lean+=0.72*q;roll+=0.2*q*z;by-=0.13*q;k0+=0.5*q;k1+=0.4*q;h0-=0.32*q;h1-=0.15*q;if(z>0){a0=-0.95*q;w0=-0.25;e0=-0.1;a1=0.7*q;w1=1.25*q}else{a1=-0.95*q;w1=0.25;e1=-0.1;a0=0.7*q;w0=-1.25*q}hx=-0.45*q;bf=rf=1-Math.exp(-dt*16)} // botladozik, keze a földet keresi
  if(p.fallT>0){const t=1.15-p.fallT,q=t<0.28?t/0.28:t<0.7?1:Math.max(0,1-(t-0.7)/0.45);lean=(p.fF||0)*1.35*q;roll=-(p.fS||0)*1.35*q;by=0.08*q;h0=-0.5*q;h1=-0.15*q;k0=0.9*q;k1=0.5*q;e0=e1=-0.5;const F=p.fF||0,S=p.fS||0;if(F>0.5){h0=0.05;h1=0.1*q;a0=a1=-2.35*q;w0=-0.45*q-0.15;w1=-w0;e0=e1=-0.75*q}else if(Math.abs(S)>0.5){a0=-1.25*q;a1=-1.05*q;w0=-0.12;w1=0.12;e0=e1=-0.8*q}else{a0=a1=0.25*q;w0=-0.9*q-0.15;w1=-w0}rf=bf=1-Math.exp(-dt*22)} // elesik
  if(p.jumpT>0){const t=1-p.jumpT/0.45,q=Math.sin(t*Math.PI);h0=0.25*q;h1=0.05*q;k0=1.1*q;k1=0.7*q;if(!(p.acT>0&&(p.acK==='catchH'||p.acK==='fists'))){w0=-0.9*q-0.15;w1=0.9*q+0.15;e0=e1=-0.9}lean=t<0.45?-0.22:0.3;bf=1-Math.exp(-dt*22)}
  mix(L[0].rotation,'x',h0,f);mix(L[1].rotation,'x',h1,f);mix(L[0].rotation,'z',z0,f);mix(L[1].rotation,'z',z1,f);mix(L[0].rotation,'y',y0,f);mix(L[1].rotation,'y',y1,f);
@@ -144,7 +145,7 @@ function headPose(p,dt){const b=p.b,H=p.h||1.8;let w=0,c=null;
  L(p.arms[0].rotation,'z',-0.85);L(p.arms[1].rotation,'z',0.85);L(p.elbows[0].rotation,'x',-0.9);L(p.elbows[1].rotation,'x',-0.9);if(p.head)L(p.head.rotation,'x',p.hdQ>0?0.3*(1-w)+0.12:-0.22)}
 function act1(p,k,d){p.acK=k;p.acD=p.acT=d}
 function trick(p,k,d){p.trK=k;p.trD=p.trT=d}
-function move(p,dt){slipTick(p,dt);if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
+function move(p,dt){slipTick(p,dt);if(p.stT>0||p.stCd>0)stumble(p,dt);if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
  if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
  {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
  if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt,pa=clamp(dx*ux+dz*uz,-gr,acc*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}

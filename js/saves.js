@@ -44,14 +44,14 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
   if(ball.sn){const k=Math.exp(-dt*14);ball.sn.multiplyScalar(k);if(ball.sn.lengthSq()<1e-4)ball.sn=null;else b.add(ball.sn)} // átvételkor a labda odagördül a lábhoz (kézhez), nem ugrik oda
   if(ball.protect<=0&&o.immune<=0&&!inHands(o))for(const p of teams[1-o.team]){if(p.out||p.stun>0||p.slideT>0||(p===user&&!p.jock&&!autoNow))continue;
    if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk*(!TR&&(o!==user||autoNow)?2.6:1))){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
-    if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else p.stun=0.35;break}}
+    if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else{p.stun=0.35;rideIt(p,o,1.2)}break}}
   return}
  physics(dt);
- let best=null,bd=1e9,mode='';for(const p of players){if(p.out||p.stun>0||p.slideT>0||(p===ball.kicker&&ball.cool>0))continue;
+ let best=null,bd=1e9,mode='';for(const p of players){if(p.out||p.stun>0||p.slideT>0||(p===ball.kicker&&ball.cool>0)||(CO.fly>0.35&&p.team===0&&p!==CO.who&&ball.kid===CO.kid))continue;
   const gx=-AD[p.team]*HW,gk=p.role==='GK'&&Math.abs(p.pos.x-gx)<16.5&&Math.abs(p.pos.z)<20.16,d=hyp(p.pos.x-b.x,p.pos.z-b.z);
   if(!ball.shot&&ball.cool>0.12&&d>0.55&&ball.kicker&&p.team!==ball.kicker.team&&p.role!=='GK')continue; // a rúgás pillanatában csak a testének menő labdát éri el
   let m='';if(gk&&Math.abs(b.x)<HW&&!(ball.shot&&ball.lastTouch!==p.team&&goesWide())&&d<gkReach(p,b.y)&&b.y<(p.jumpT>0?3.1:2.7))m='gk';else if(d<(ball.shot&&ball.lastTouch!==p.team?1.2:0.95)&&b.y<1.25)m='feet';else if(d<0.8&&b.y>=1.25&&b.y<(p.h||1.8)+0.6)m=calm(p)?(b.y<1.6||v.y>0&&b.y<1.9?'chest':''):b.y<(p.h||1.8)-0.36?'chest':headWait(p,d,dt)?'':'head';
-  const dd=m==='gk'&&b.y>1.6?d-0.8:d;if(m&&dd<bd){best=p;bd=dd;mode=m}} // magas labdánál a kapus keze följebb ér
+  const dd=m==='gk'&&b.y>1.6?d-0.8:p===user&&hdP>0&&!autoNow?d-(hdP>0.24?0.55:0.25):d;if(m&&dd<bd){best=p;bd=dd;mode=m}} // magas labdánál a kapus keze följebb ér
  if(best){const sp=v.length();
   if(mode==='gk')gkSave(best,sp);
   else if(mode==='feet'&&ball.shot&&ball.lastTouch!==best.team&&sp>11)blockShot(best,sp);

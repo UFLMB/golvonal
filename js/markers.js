@@ -17,7 +17,7 @@ const markP=mkMark('#ffd27a','#f08a00',0.85,false,mkRing('#ff9d1f',1.35)),markG=
 function helperMarks(on){const o=ball.owner,def=on&&state==='play'&&!!user&&(o?o.team===1:ball.lastTouch===1),pr=def&&press2T>0&&press2&&press2!==user&&!press2.out?press2:null,sel=on&&state==='play'&&slideV&&user&&ball.owner!==user?pickDir(user,slideV):null,gk=teams[0]&&teams[0][0];
  markL.set(sel);markP.set(pr===sel?null:pr,0,false,'PRESS');markG.set(def&&rushT>0&&gk&&gk!==user&&!gk.out?gk:null,0,false,'KEEPER');
  {const q=1+Math.sin(performance.now()/110)*0.13;markG.sp.scale.set(6.3*q,2.36*q,1);markG.gr.scale.set(q,q,1)} // veszélyes: lüktet
- const run=on&&state==='play'&&!def?teams[0].filter(p=>p.goT>0&&p!==user&&p!==mateP&&!p.out):[];markR.forEach((m,i)=>m.set(run[i]||null,0,false,'RUN'));
+ const run=on&&state==='play'&&!def?teams[0].filter(p=>(p.goT>0||p.path)&&p!==user&&p!==mateP&&!p.out):[];markR.forEach((m,i)=>m.set(run[i]||null,0,false,'RUN'));
  const nx=def&&!slideV?switchTo(user):null;markS.set(nx&&nx!==pr?nx:null)}
 // Képernyőn kívüli jelölt játékos: nyíl a képernyő szélén, felé mutatva
 const EDGE=[markU,markO,markT,markP,markG,markL,...markR].map(m=>{const e=document.createElement('div');e.className='edg';e.style.setProperty('--c',m.c);e.innerHTML='<svg viewBox="0 0 40 40"><path d="M35 20L10 6l6 14-6 14z"/></svg><span></span>';document.body.appendChild(e);if(m===markG)e.classList.add('dng');return{m,e,a:e.firstChild,t:e.lastChild,on:false}}),edV=new THREE.Vector3();

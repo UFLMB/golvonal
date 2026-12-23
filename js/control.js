@@ -20,6 +20,7 @@ function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;
 function ai(p,dt){if(TR&&TR.d.ai&&TR.d.ai(p,dt))return;if(ball.owner===p){ownerAI(p,dt);return}if(p.role==='GK'){gkAI(p);return}
  if(p.stun>0){p.want.set(0,0,0);return}
  {const k=teams[1-p.team][0];if(ball.owner===k&&inHands(k)&&inBox(p,AD[k.team],1)){steer(p,AD[k.team]*(-HW+22),p.pos.z,4.5);return}} // a labdát fogó kapustól elhúzódik
+ if(p.path&&pathTick(p,dt))return;
  if(p.goT>0){p.goT-=dt;if((ball.owner?ball.owner.team:ball.lastTouch)===p.team){const ad=AD[p.team];steer(p,clamp(Math.min(p.pos.x*ad+12,Math.max(offLine[p.team],ball.pos.x*ad)-0.8),-HW+2,HW-3)*ad,p.pos.z,spd(p,true));return}p.goT=0}
  if(p===press2&&press2T>0&&ball.owner&&ball.owner.team!==p.team){steer(p,ball.owner.pos.x+ball.owner.vel.x*0.25,ball.owner.pos.z+ball.owner.vel.z*0.25,spd(p,true));return}
  if(chase.has(p)){const it=intercept();steer(p,it[0],it[1],spd(p,true)*0.95);return}
@@ -56,7 +57,7 @@ function meetBall(p){let{x,y,z}=ball.pos,vx=ball.vel.x,vy=ball.vel.y,vz=ball.vel
   const K=kd(s)*s,wl=Math.sqrt(wx*wx+wy*wy+wz*wz)*R,mg=wl>0.35*s?CM*0.35*s/wl:CM,ax=-K*vx+mg*(wy*vz-wz*vy),ay=-K*vy+mg*(wz*vx-wx*vz)-G,az=-K*vz+mg*(wx*vy-wy*vx);vx+=ax*h;vy+=ay*h;vz+=az*h;x+=vx*h;y+=vy*h;z+=vz*h;
   if(y<=R){y=R;const f=vy<-0.8?0.6:Math.min(1,h*12),qx=-(vx+R*wz)*0.4*f,qz=-(vz-R*wx)*0.4*f;vy=vy<-0.8?-vy*EB:0;vx+=qx;vz+=qz;wx-=qz*1.5/R;wz+=qx*1.5/R;if(!vy){const q=hyp(vx,vz)||1,e=Math.min(q,(ROLL*rollK()+0.03*q)*h);vx-=vx/q*e;vz-=vz/q*e}}}
  return[clamp(x,-HW,HW),clamp(z,-HH,HH)]}
-function autoDrive(u,dt,setMode,v,att){asJock=autoNow=false;
+function autoDrive(u,dt,setMode,v,att){asJock=autoNow=false;if(CO.fly>0&&u===CO.who&&hyp(v.x,v.z)<=0.2)return;
  if(assistOn&&!setMode&&!ball.owner&&ball.target===u&&ball.tgT<4&&u.stun<=0&&u.slideT<=0){const d=hyp(ball.pos.x-u.pos.x,ball.pos.z-u.pos.z),m=d<2.2&&ball.pos.y<1.4?[ball.pos.x+ball.vel.x*0.12,ball.pos.z+ball.vel.z*0.12]:meetBall(u);const mx=m[0]-u.pos.x,mz=m[1]-u.pos.z,ml=hyp(mx,mz),ms=spd(u,true)*Math.min(1,ml*1.6);if(ml>0.3)u.want.set(mx/ml*ms,0,mz/ml*ms);else{u.want.set(0,0,0);faceTo(u,ball.pos.x,ball.pos.z)}if(!touched(v))humT+=dt;else humT=0;return} // neked szóló passz: magától odafut
 if(touched(v)){humT=0;return}humT+=dt;
  if(autoOn&&humT>0.7){autoNow=true;if(setMode){u.hold+=dt;if(u.hold>1.3)aiSet(u);return}if(u.stun>0||u.slideT>0||u.boostT>0)return;ai(u,dt);return}
@@ -71,6 +72,7 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
  if(setMode){if(att&&vl>0.2){uu.dir.set(v.x/vl,0,v.z/vl);uu.pos.set(setBall.x-uu.dir.x*0.7,0,setBall.z-uu.dir.z*0.7)}}
  else if(uu.slideT>0){}else if(uu.stun>0)uu.want.set(0,0,0);
  else if(uu.boostT>0){uu.boostT-=dt;const s=spd(uu,true)*1.2;uu.want.set(uu.bdx*s,0,uu.bdz*s)}
+ else if(coMove(uu,vl)){}
  else{const s=jock?3.6:spd(uu,spr)*(att?0.9:1);uu.want.set(v.x*s,0,v.z*s);if(att&&vl>0.2)uu.dir.set(v.x/vl,0,v.z/vl);else if(att&&uu.role!=='GK'&&!(autoOn&&humT>0.6)){const n=nearestOpp(uu);if(n.p&&n.d<2.6)shield(uu,n.p,dt)}
   if(jock){const o=ball.owner,dx=o.pos.x-uu.pos.x,dz=o.pos.z-uu.pos.z,l=hyp(dx,dz)||1;uu.dir.set(dx/l,0,dz/l)}}
  autoDrive(uu,dt,setMode,v,att);uu.jock=jock||asJock;
@@ -95,9 +97,9 @@ function handleUser(dt,setMode){const u=user;if(!u)return;
  if(edge.q&&!att&&!setMode)doSwitch(uu)
  const canShoot=att&&!(setMode&&(setType==='thr'||setType==='kick'));
  if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,Math.max(charge,clamp(hyp(AD[0]*HW-uu.pos.x,uu.pos.z)/34,0.42,0.72)),true,fin,false,fin?'':shotK);charge=0;shotK=''}}
- else{charge=0;if(edge.b2&&!att&&!setMode)slide(uu)}
+ else{charge=0;if(edge.b2&&!att&&!setMode){if(hdAir(uu))hdP=0.5;else slide(uu)}}
  if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
  if(!setMode&&user===uu)autoSwitch(uu,dt);else if(swT>0)swT-=dt;
- if(touch)btnLabels(att?'att':'def');
+ if(touch)btnLabels(att||hdAir(uu)?'att':'def');
  const pl=`<b>${user.st.ovr}</b><em>${user.name}</em><span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
