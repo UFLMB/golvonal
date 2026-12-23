@@ -299,7 +299,7 @@ test('átvezetők: legalább 5 mp, élnek; a gól végig látszik a visszajátsz
     // teljes gól: gól után még fut a jelenet, a visszajátszásban legalább 2 mp van a gól után
     say = (m, l) => { out.says.push(m); sy(m, l); }; const names = Object.values(typeof GN === 'object' ? GN : {}).flat().filter(x => typeof x === 'string' && x.length > 3);
     start(); cine = null; cineQ.length = 0; state = 'play'; const s = teams[1][9]; s.pos.set(AD[1] * 40, 0, 3); for (let i = 0; i < 300; i++) { if (state !== 'play') { cine = null; cineQ.length = 0; state = 'play'; } ball.pos.set(0, R, 0); ball.vel.set(0, 0, 0); ball.owner = null; update(1 / 60); }
-    ball.last = s; for (const q of teams[0]) q.pos.set(-AD[1] * 20, 0, q.i * 3 - 15); ball.pos.set(AD[1] * 51, 0.6, 1); ball.vel.set(AD[1] * 22, 0, 0); let t = 0, seen = 0, total = 0, st = {}; for (let i = 0; i < 60 * 40; i++) { const b = state; update(1 / 60); st[b] = (st[b] || 0) + 1 / 60; if (state === 'replay' && rpI > rpG) seen += 1 / 60; if (state === 'replay') (out.angles ??= {})[rpPass] = rpAng; if (b === 'cine' && state === 'set' && st.replay) break; }
+    ball.last = s; for (const q of teams[0]) q.pos.set(-AD[1] * 20, 0, q.i * 3 - 15); ball.pos.set(AD[1] * 51, 0.6, 1); ball.owner = null; ball.last = s; ball.kicker = s; ball.cool = 1; ball.vel.set(AD[1] * 22, 0, 0); let t = 0, seen = 0, total = 0, st = {}; for (let i = 0; i < 60 * 40; i++) { const b = state; update(1 / 60); st[b] = (st[b] || 0) + 1 / 60; if (state === 'replay' && rpI > rpG) seen += 1 / 60; if (state === 'replay') (out.angles ??= {})[rpPass] = rpAng; if (b === 'cine' && state === 'set' && st.replay) break; }
     out.st = Object.fromEntries(Object.entries(st).map(([k, v]) => [k, +v.toFixed(1)])); out.seen = +seen.toFixed(1); out.named = out.says.filter(m => /Celebration/.test(m) || names.includes(m)); delete out.says; say = sy; state = 'menu'; return out;
   });
   console.log('Átvezetők:', JSON.stringify(r)); for (const [k, v] of Object.entries(r.dur)) assert.ok(v >= 4.9, `${k}: ${v} mp`); for (const [k, v] of Object.entries(r.live)) assert.ok(v < 0.4, `${k} áll: ${v} mp`);
@@ -336,6 +336,16 @@ test('kapus: a labda felé vetődik, mindkét kapuban, magasság szerint, a föl
   });
   console.log('Vetődés:', JSON.stringify(r)); for (const [, , , side, low, end] of r.out) { assert.ok(side > 0.8, 'rossz irányba dől'); assert.ok(low > 0.05 && low < 0.6, 'nem ér földet vagy elsüllyed'); assert.ok(end > 1.4, 'nem áll fel'); }
   assert.ok(r.dives >= 25, 'alig vetődik'); assert.ok(r.wrong <= 3, 'rossz irányba vetődik'); assert.equal(r.sunk, 9);
+});
+
+test('tizenegyes: a gép reális arányban értékesíti', async () => {
+  const r = await touchPage.evaluate(() => {
+    const su = setUser; setUser = () => { user = null; }; let g = 0, n = 400;
+    for (let k = 0; k < n; k++) { if (k % 25 === 0) start(); user = null; cine = null; cineQ.length = 0; aft = null; state = 'play'; const T = k % 2, a = score[T], K = teams[1 - T][0]; setPiece(T, AD[T] * (HW - 11), 0, 'pen'); let shot = false;
+      for (let i = 0; i < 700; i++) { update(1 / 60); shot ||= ball.shot; if (score[T] > a) { g++; break; } if (shot && (ball.lastTouch !== T || !ball.shot || (state !== 'play' && state !== 'set'))) break; } }
+    setUser = su; state = 'menu'; return g / n;
+  });
+  console.log('Tizenegyes:', r); assert.ok(r > 0.65 && r < 0.88, `${r}`);
 });
 
 test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
