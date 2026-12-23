@@ -61,7 +61,7 @@ function buildTeams(hi,ai){players.forEach(p=>scene.remove(p.g));players=[];team
  recolorCrowd();sbS='';buildDecor()}
 function doSub(t,i,j){const old=teams[t][i],b=benches[t][j];if(!old||old.out||!b||subsLeft[t]<=0)return false;benches[t].splice(j,1);
  const p=makeP(t,old.role,old.base,b.st,b.name,b.num,i,Math.random,b.look);p.pos.copy(old.pos);p.dir.copy(old.dir);p.yc=0;scene.remove(old.g);
- p.club=b.club||'';teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;if(ball.target===old)ball.target=null;if(ball.last===old)ball.last=p;
+ p.club=b.club||'';p.in0=clock;teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;if(ball.target===old)ball.target=null;if(ball.last===old)ball.last=p;
  if(refs.length)cineQ.push(()=>cineSub(p,old.num));subsLeft[t]--;lost(0.35);say(`Substitution (${kits[t].s}): ${b.name} on, ${old.name} off.`);return true}
 function aiSubs(n){for(let k=0;k<n;k++){const c=teams[1].map((p,i)=>[p,i]).filter(([p])=>!p.out&&p.role!=='GK').sort((a,b)=>a[0].sta-b[0].sta)[0];if(!c||!benches[1].length)break;
  let j=benches[1].findIndex(b=>b.role===c[0].role);if(j<0)j=benches[1].findIndex(b=>b.role!=='GK');if(j<0)break;doSub(1,c[1],j)}}

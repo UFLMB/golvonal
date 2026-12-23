@@ -22,7 +22,7 @@ function gkSave(p,sp){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-ad*
   if(cy>1.55&&Math.random()<0.85){how='over';gkTouch(p);v.set(-ad*ln/t,(GH+0.65-b.y)/t+G*t/2,sd*rnd(0,1.5));if(!(p.diveT>0))p.jumpT=0.45}
   else if(Math.abs(cz)>0.8&&vz<16&&Math.random()<0.85){how='wide';gkTouch(p);v.set(-ad*ln/t,rnd(0.6,2),sd*vz)}}
  if(how==='out'){gkTouch(p);const s=clamp(sp*rnd(0.3,0.5),5,12),a=rnd(0.5,1.25);v.set(ad*Math.cos(a)*s,rnd(1.5,4),sd*Math.sin(a)*s)}
- if(shot){banner('SAVE!',0.8);emo('save',1-p.team);if(ball.shooter)setPose(ball.shooter,'head',1.4);chanceBuzz();say(how==='over'?`${p.name} tips it over the bar!`:how==='wide'?`${p.name} turns it round the post!`:`${p.name} parries the shot!`)}
+ if(shot){p.sv=(p.sv||0)+1;if(p.team===0)buzz(35,30,35);banner('SAVE!',0.8);emo('save',1-p.team);if(ball.shooter)setPose(ball.shooter,'head',1.4);chanceBuzz();say(how==='over'?`${p.name} tips it over the bar!`:how==='wide'?`${p.name} turns it round the post!`:`${p.name} parries the shot!`)}
  else say(`${p.name} punches clear.`);ball.shot=false}
 const nearCount=(L,x,z,r)=>L.reduce((n,q)=>n+(!q.out&&hyp(q.pos.x-x,q.pos.z-z)<r?1:0),0);
 // Blokkolt lövés: megpattan, visszapattan vagy irányt változtatva továbbmegy

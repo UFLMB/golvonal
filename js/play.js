@@ -10,7 +10,7 @@ const minute=()=>Math.min(HL[half],Math.floor(clock));
 function banner(t,s,col){const e=$('ban');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>e.style.opacity=0,(s||1.4)*1000)}
 function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;lastSay=now;const e=$('com');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,3200)}
 function setUser(p){user=p}
-function give(p){if(ball.offside===p){offsideCall(p);return}
+function give(p){if(ball.offside===p){offsideCall(p);return}asTouch(p);if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team)p.sv=(p.sv||0)+1;
  const wasShot=ball.shot;p.thr=null;if(p.role==='GK')p.bp=ball.lastTouch===p.team&&!!ball.last&&ball.last!==p&&!ball.hd&&state==='play'&&ball.kicker===ball.last;ball.owner=p;ball.dfl=null;ball.lastTouch=p.team;ball.last=p;ball.target=null;ball.offside=null;{const h=inHands(p),s=hyp(p.vel.x,p.vel.z),f=0.5+s*0.05;ball.sn=state==='play'?V3(clamp(ball.pos.x-p.pos.x-(h?AD[p.team]*0.4:p.dir.x*f),-1.6,1.6),clamp(ball.pos.y-(h?1.05:R),0,1.5),clamp(ball.pos.z-p.pos.z-(h?0:p.dir.z*f),-1.6,1.6)):null}ball.w.set(0,0,0);ball.vel.set(0,0,0);ball.kicker=null;ball.shot=false;ball.pen=false;p.hold=0;p.handT=0;p.think=0.2;
  if(p.role==='GK'&&wasShot){say(pick([`Great save, ${p.name}!`,`${p.name} holds the shot comfortably.`,`Keeper ${p.name} is right there!`]));ball.protect=1.2}
  if(p.team===0)setUser(p)}
@@ -29,7 +29,7 @@ function passTo(p,m,type){if(state==='play'&&ball.owner===p&&inHands(p)&&(type==
  const cs=tri?(Math.sign(tz-p.pos.z)||1)*(ux>=0?-1:1)*(air?15:34):0,ca=clamp(CM*cs*d/(air?26:46),-0.35,0.35),cx=ux-uz*ca,cz=uz+ux*ca;
  if(air||(d>30&&!thr)){const th=thr?0.45:0.6,v0=solveAir(d*(thr?0.8:0.92),th,22)*q,c=Math.cos(th);kick(p,cx*v0*c,cz*v0*c,v0*Math.sin(th),[-uz*22,cs,ux*22])}
  else{const v0=solveGround(d,thr?3:type==='drv'?11:5)*q;kick(p,cx*v0,cz*v0,0,[uz*v0/R,cs,-ux*v0/R])}
- ball.target=m;ball.tgT=0;ball.offside=off?m:null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(m.team===0)setUser(m)}
+ ball.target=m;ball.tgT=0;asPass(p,m);ball.offside=off?m:null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(m.team===0)setUser(m)}
 // Kihez menne a passz a botkormány iránya szerint
 let mateP=null,mateF=0;
 function pickMate(p,type){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,ad=AD[p.team];let best=null,bs=-1e9;
@@ -68,7 +68,7 @@ function swCam(dt){const on=swOn(),fl=swFl&&state==='play'&&ball.shot&&!ball.own
  if(!on&&!fl){if(cam.fov!==45){cam.fov=45;cam.updateProjectionMatrix()}return false}
  const[x,z,l]=swDir(),H=2.5,B=9,D=l+B,f=Math.atan(GW/(D*cam.aspect*(setType==='pen'?0.36:0.29)))*2,fv=clamp(f*180/Math.PI,17,45),ph=Math.atan(H/B)-0.74*fv*Math.PI/360,cut=cam.fov===45;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
  camP.set(setBall.x-x*B,H,setBall.z-z*B);cam.position.copy(camP);camLook.set(camP.x+x*20,H-Math.tan(ph)*20,camP.z+z*20);cam.lookAt(camLook);ring.visible=false;return true}
-function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
+function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;if(isUser)buzz(18);if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
  if(isUser){const d=p.dir,iv=inputVec(),K=teams[1-p.team][0];tz=hyp(iv.x,iv.z)<0.3?(K.pos.z>p.pos.z*0.12?-1:1)*(GW-0.75):d.x*ad>0.15?p.pos.z+d.z*(gx-p.pos.x)/d.x:p.pos.z*0.3;tz=clamp(tz,-GW+0.45,GW-0.45)}else tz=(Math.random()<0.5?-1:1)*rnd(GW*0.3,GW-0.4);
  if(fin){tz=clamp(tz,-GW+0.5,GW-0.5);if(Math.abs(tz)<1.2)tz=(p.pos.z>0?-1:1)*(GW-0.7)}
  const k=(100-p.st.sho)*(vol?1.7:1);tz+=rnd(-1,1)*(0.3+k*0.045)*(fin?0.6:1)*(0.6+pw*0.8);
@@ -100,7 +100,7 @@ function skill(p,sv){if(p.skillCd>0)return;if(TR&&p===user)TR.ev='skill';trick(p
  if(p.team===1){const o=nearestOpp(p);if(o.p){const c2=p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x);sg=c2>0?-1:1}}
  const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=0.35;p.immune=0.6;p.skillCd=1.3;say(`${p.name} skins his marker.`,true)}
 function steal(p,o){if(!TR&&state==='play'&&p!==user&&Math.abs(ball.pos.z)>HH-12&&Math.random()<0.62){o.stun=0.5;const q=Math.random()<0.62?p:o;toTouch(q);say(q===p?`${p.name} pokes it out of play.`:`It comes off ${o.name} and out!`,true);if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1;return}
- give(p);if(Math.random()<0.35)emo('win',p.team);o.stun=0.7;if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1}
+ give(p);if(p===user||o===user)buzz(p===user?28:45);if(Math.random()<0.35)emo('win',p.team);o.stun=0.7;if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1}
 function standTackle(u){trick(arguments[0],'p',0.32);const o=ball.owner,d=hyp(o.pos.x-u.pos.x,o.pos.z-u.pos.z);if(d>1.9||u.stun>0)return;const w=tackleWin(u,o)+(u.jock?0.1:0),r=Math.random();
  if(o.immune>0||ball.protect>0){u.stun=0.45;return}if(r<w)steal(u,o);else if(r<w+0.15)foul(u,o,1);else u.stun=0.45}
 function slide(u){if(u.stun>0||u.slideT>0)return;if(TR)TR.ev='slide';const v=inputVec(),l=hyp(v.x,v.z);if(l>0.2){u.sdx=v.x/l;u.sdz=v.z/l}else{u.sdx=u.dir.x;u.sdz=u.dir.z}u.slideT=0.5;u.slid=false}
@@ -112,7 +112,7 @@ function slideCheck(p){if(p.slid)return;const o=ball.owner;
 function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.6);return}if(sev<2&&advantage(f,v,(x,z)=>{whistle(1);say(`No advantage came. The referee brings it back for the foul by ${f.name}.`);setPiece(v.team,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk');offEv('foul',v.team,x,z)})){if(ST.foul)ST.foul[f.team]++;return}lost(0.12);if(Math.random()<0.7)f.pleadT=1.6;emo('foul',v.team,v.pos.x,v.pos.z);const t=v.team,r=Math.random();let card='';
  if(sev>=2&&r<0.1)card='red';else if(r<(sev>=2?0.55:0.16))card='yellow';
  if(card==='yellow'&&++f.yc>=2)card='red2';
- if(ST.foul){ST.foul[f.team]++;if(card)ST.card[f.team]++}if(card)lost(0.45);whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
+ if(ST.foul){ST.foul[f.team]++;if(card)ST.card[f.team]++}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
  if(card==='yellow')banner('YELLOW CARD – '+f.name,1.6,'#ffd400');
  const red=card.startsWith('red');if(red)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;
