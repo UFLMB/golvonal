@@ -604,3 +604,9 @@ test('magyar játékosok és Ronaldo: teljes keret, saját megjelenés, végigj�
     $('sh').value = h0; $('sa').value = a0; menuTeams(); state = 'menu'; return out; });
   console.log('Sztárok:', JSON.stringify(r)); assert.deepEqual(r.n, [11, 7, true]); assert.ok(r.st, 'adatok'); assert.ok(r.sub, 'csere'); assert.ok(r.wide, 'terpeszállás'); assert.deepEqual(r.look, ['power', 9, 'Jump Spin', 0, 1.79]);
 });
+
+test('arcok: mindenkié ép és egyedi, a részletes test nem túl nehéz', async () => {
+  const r = await touchPage.evaluate(() => { start(); cine = null; cineQ.length = 0; showOff(); state = 'menu'; const sig = new Set(); let bad = 0, tri = 0; for (const p of players) { const V = faceVar(p.look.fv); sig.add(JSON.stringify(V)); for (let i = 0; i < 400; i++) { const a = i * 2.4, y = 1 - i / 200, q = Math.sqrt(Math.max(0, 1 - y * y)), h = headPt(Math.cos(a) * q, y, Math.sin(a) * q, V); if (!h.every(Number.isFinite) || Math.hypot(...h) > 0.16 || Math.hypot(...h) < 0.05) bad++; } }
+    for (const bp of [0, 1, 2]) for (let hs = 0; hs < HAIRF.length; hs++) { const g = bodyGeo({ h: 1.8, bd: 1, sk: 0, hs, hc: 1, bp, bt: 0, fv: 'a' + hs }, { c: 1, sh: 2, so: 3, num: 4 }, false, false, true); if (!g.attributes.position.array.every(Number.isFinite) || !g.attributes.normal.array.every(Number.isFinite)) bad++; tri = Math.max(tri, g.index.count / 3); g.dispose(); } return { n: sig.size, bad, tri }; });
+  console.log('Arcok:', JSON.stringify(r)); assert.equal(r.bad, 0); assert.ok(r.n >= 21); assert.ok(r.tri < 20000);
+});
