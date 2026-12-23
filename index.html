@@ -3,12 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="preload" as="script" href="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js">
+<link rel="preload" as="script" href="vendor/three-r128.min.js">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon-192.png"><link rel="apple-touch-icon" href="assets/icon-180.png"><meta name="theme-color" content="#070d1a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PITCH11">
 <title>PITCH11 – Quick Match</title>
 <meta name="claude:search" content="PITCH11: a 3D browser football game with a quick match mode, 11 vs 11 against the AI in the SDG Stadium. Licensed players, through balls, finesse shots, skill moves, offside, cards, penalties, interactive goal celebrations, cutscenes, tunnel, dressing rooms and press room. Touch controls on phones, keyboard on desktop. Arcade-style soccer sports game.">
 <style>
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-800-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-ext-800-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-900-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:900;font-display:swap;src:url(vendor/fonts/barlow-condensed-latin-ext-900-italic.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+1E00-1E9F,U+1EF2-1EFF,U+20A0-20AB,U+20AD-20C0}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a10;font-family:system-ui,-apple-system,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff}
 canvas{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -141,7 +150,7 @@ function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webk
 <div id="btns"><div id="b3"></div><div id="b1"></div><div id="b5"></div><div id="b2"></div></div>
 <div id="grain"></div><div id="vig"></div>
 <div id="menu" class="fcm">
- <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.19</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
+ <div class="top"><div class="logo">PITCH<b>11</b> <small style="font:600 12px system-ui;opacity:.5">v0.20</small></div><nav id="tabs"><button data-t="home" class="on">HOME</button><button data-t="play">PLAY</button><button data-t="squad">SQUAD</button><button data-t="settings">SETTINGS</button></nav></div>
  <section id="t-home" class="tab on"><div class="tiles">
   <button class="tile big" id="tKick"><h2>KICK OFF</h2><p>SDG Stadium</p></button>
   <div class="tile feat"><small>FEATURED PLAYER</small><div id="featCard"></div></div>
@@ -158,7 +167,7 @@ function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webk
  <button id="go" class="cta">START MATCH</button></section>
  <section id="t-squad" class="tab"><div id="sqGrid" class="cards"></div><button id="edb" class="cta2">OPEN PLAYER EDITOR</button></section>
  <section id="t-settings" class="tab"><div class="opts"><div class="spin" data-for="ssw"><em>Player switching</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sas"><em>Movement assist</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sbl"><em>Match ball</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sfp"><em>Frame rate</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sfs"><em>FPS counter</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sq"><em>Graphics</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sd"><em>Difficulty</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div><div class="spin" data-for="sl"><em>Match length</em><button data-d="-1">◀</button><span></span><button data-d="1">▶</button></div></div>
-  <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><p id="csvs"></p>
+  <button id="csvr" class="cta2">RESTORE DEFAULT TEAMS</button><button id="dgb" class="cta2">COPY DIAGNOSTICS</button><p id="csvs"></p>
     <table class="keys"><tr><td><kbd>WASD</kbd></td><td>Move</td></tr><tr><td><kbd>Shift</kbd></td><td>Sprint</td></tr><tr><td><kbd>E</kbd></td><td>Pass / Tackle</td></tr><tr><td><kbd>Space</kbd></td><td>Shoot / Slide</td></tr><tr><td><kbd>R</kbd></td><td>Through ball</td></tr><tr><td><kbd>F</kbd></td><td>Lob / Jockey</td></tr><tr><td><kbd>C</kbd></td><td>Skill move</td></tr><tr><td><kbd>Q</kbd></td><td>Switch player</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr><tr><td><kbd>I J K L · U · O</kbd></td><td>Celebrate</td></tr></table></section>
  <div class="hint">Click / Tap Select · Esc Back</div>
  <div hidden><select id="sh"></select><select id="sa"></select><select id="sf"></select><select id="sd"></select><select id="sl"><option value="240">4 min</option><option value="360">6 min</option><option value="600">10 min</option></select><select id="ssw"><option value="auto">Auto</option><option value="semi">Semi-auto</option><option value="manual">Manual</option></select><select id="sas"><option value="on">On</option><option value="off">Off</option></select><select id="sbl"><option value="light">Classic</option><option value="dark">Dark</option><option value="random">Random</option></select><select id="sfp"><option value="60">60 FPS</option><option value="120">120 FPS</option></select><select id="sfs"><option value="off">Off</option><option value="on">On</option></select><select id="sq"><option value="low">Low</option><option value="med">Medium</option><option value="high">High</option></select></div>
@@ -1226,12 +1235,25 @@ function updCam(dt){const live=state==='play'||state==='set';markU.set(live&&!(s
 }
 let last=performance.now();
 // Dinamikus felbontás: ha akad, lejjebb veszi a renderfelbontást, ha bírja, visszaemeli
-function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;if(fpsShow)$('fps').textContent=Math.round(fps)+' FPS · '+Math.round(DR.pr/devicePixelRatio*100)+'%'+(DR.lite?' · no shadows':'');DR.acc=0;DR.n=0;if(DR.cool>0)return;
+function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;if(state==='play'){fpsLog.push(fps);if(fpsLog.length>600)fpsLog.shift()}if(fpsShow)$('fps').textContent=Math.round(fps)+' FPS · '+Math.round(DR.pr/devicePixelRatio*100)+'%'+(DR.lite?' · no shadows':'');DR.acc=0;DR.n=0;if(DR.cool>0)return;
  // Akadásnál előbb az árnyék megy le, csak utána a felbontás, de HD alá nem
  if(fps<40){if(!DR.lite&&DR.q!=='low'){DR.lite=true;const pr=DR.pr;applyQ(DR.q);DR.pr=pr;ren.setPixelRatio(pr);DR.cool=2}else if(DR.pr>DR.min){DR.pr=Math.max(DR.min,DR.pr-0.2);ren.setPixelRatio(DR.pr);DR.cool=2}}
  else if(fps>57&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}
 let fpsCap=60,fpsShow=false,fpsNext=0;try{if(localStorage.getItem('pitch11_fps')==='120')fpsCap=120;fpsShow=localStorage.getItem('pitch11_fpsshow')==='on'}catch(e){}
-function loop(now){const st=1000/fpsCap;if(now<fpsNext-1.5){requestAnimationFrame(loop);return}fpsNext=Math.max(fpsNext+st,now);lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}if(state!=='menu'&&state!=='edit')bm.scale.setScalar(clamp(cam.position.distanceTo(bm.position)/24,1,1.45));radar();edgeTick();ren.render(scene,cam);requestAnimationFrame(loop)}
+// ---- Fagyásvédelem: egy hiba nem állíthatja meg a játékot, és naplóba kerül ----
+const VER='0.20',LOGK='pitch11_log';let errRow=0,fpsLog=[];
+function logErr(e,where){try{const m=String(e&&e.message||e),L=JSON.parse(localStorage.getItem(LOGK)||'[]'),old=L.find(x=>x.m===m&&x.w===where&&x.v===VER);if(old){old.n++;old.t=new Date().toISOString()}else L.push({v:VER,t:new Date().toISOString(),w:where,m,n:1,s:String(e&&e.stack||'').split('\n').slice(1,4).map(x=>x.trim().slice(0,110)).join(' < '),st:`${state} ${setType} ${Math.round(clock)}' ${score.join('-')}${cine?' cine':''}`});localStorage.setItem(LOGK,JSON.stringify(L.slice(-20)))}catch(x){}}
+function recover(){ // előbb kilép az átvezetőből, utána újrakezdi a játékot középről, végül a menübe tér vissza
+ if(errRow===8){cine=null;cineQ.length=0;tapQ.length=0;state='play';ball.owner=null}
+ else if(errRow===30){cine=null;cineQ.length=0;kickoff(0);say('Something went wrong. Restarting from the centre circle.')}
+ else if(errRow===90){state='menu';$('menu').style.display='flex';$('end').style.display='none';errRow=0}}
+addEventListener('error',e=>{if(e.message)logErr(e.error||e.message,'window')});addEventListener('unhandledrejection',e=>logErr(e.reason,'promise'));
+ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();logErr('WebGL context lost','gpu')});
+function diag(){const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info'),a=[...fpsLog].sort((p,q)=>p-q),L=JSON.parse(localStorage.getItem(LOGK)||'[]');return['PITCH11 v'+VER+' – '+new Date().toISOString(),navigator.userAgent,'GPU: '+(x?g.getParameter(x.UNMASKED_RENDERER_WEBGL):'?'),`Screen: ${innerWidth}x${innerHeight} @${devicePixelRatio}, graphics ${DR.q}, res ${Math.round(DR.pr/devicePixelRatio*100)}%${DR.lite?', no shadows':''}, cap ${fpsCap}`,a.length?`FPS: median ${Math.round(a[a.length>>1])}, worst 5% ${Math.round(a[Math.floor(a.length*0.05)])}, samples ${a.length}`:'FPS: no match played yet','Errors: '+(L.length||'none'),...L.map(q=>`- v${q.v} x${q.n} [${q.w}] ${q.m} | ${q.st} | ${q.s}`)].join('\n')}
+async function copyDiag(){const t=diag(),b=$('dgb');try{await navigator.clipboard.writeText(t);b.textContent='COPIED'}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();b.textContent=ok?'COPIED':'COPY FAILED'}setTimeout(()=>b.textContent='COPY DIAGNOSTICS',1800)}
+function loop(now){requestAnimationFrame(loop);if(now<fpsNext-1.5)return;fpsNext=Math.max(fpsNext+1000/fpsCap,now);
+ try{frame(now);errRow=0}catch(e){logErr(e,'frame');errRow++;try{recover()}catch(x){logErr(x,'recover')}try{ren.render(scene,cam)}catch(x){}}}
+function frame(now){lodTick();const raw=(now-last)/1000;if(raw>0&&raw<0.5)drTick(raw);const dt=Math.min(0.033,raw);last=now;update(dt);updCam(dt);stadiumTick(dt,now/1000);if(state!=='replay'&&state!=='menu'){const T=now/1000;for(const p of players)if(!p.out)applyPose(p,dt,T);for(const r of refs)applyPose(r,dt,T);for(const x of extras)applyPose(x,dt,T);for(const p of players)if(!p.out)faceTick(p,dt,T);for(const c of coaches)faceTick(c,dt,T)}if(state!=='menu'&&state!=='edit')bm.scale.setScalar(clamp(cam.position.distanceTo(bm.position)/24,1,1.45));radar();edgeTick();ren.render(scene,cam)}
 
 // Hang (Web Audio, generált)
 let AC=null,crowdG=null,muted=false,noiseB=null;
@@ -1382,7 +1404,7 @@ $('go').onclick=start;$('again').onclick=()=>{$('end').style.display='none';$('m
 BOOT.warm=()=>{ren.compile(scene,cam);ren.render(scene,cam)};BOOT.tap=()=>{initAudio();if(AC&&AC.resume)AC.resume()};
 buildTeams(0,1);setUser(teams[0][9]);kickoff(0);state='menu';initOfficials();{const sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};let q=null;try{q=localStorage.getItem('pitch11_q')}catch(e){}$('sq').value=['low','med','high'].includes(q)?q:touch&&(navigator.hardwareConcurrency||4)<8?'med':'high';applyQ($('sq').value);$('sq').onchange=e=>{applyQ(e.target.value);sv('pitch11_q',e.target.value)};
  $('sfp').value=String(fpsCap);$('sfp').onchange=e=>{fpsCap=+e.target.value;sv('pitch11_fps',e.target.value)};$('sfs').value=fpsShow?'on':'off';$('fps').hidden=!fpsShow;$('sfs').onchange=e=>{fpsShow=e.target.value==='on';$('fps').hidden=!fpsShow;$('fps').textContent='…';sv('pitch11_fpsshow',e.target.value)}}
-$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('sbl').value=ballMode;$('sbl').onchange=e=>setBallSkin(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
+$('sas').value=assistOn?'on':'off';$('sas').onchange=e=>{assistOn=e.target.value==='on';try{localStorage.setItem('pitch11_assist',e.target.value)}catch(x){}};$('dgb').onclick=copyDiag;$('sbl').value=ballMode;$('sbl').onchange=e=>setBallSkin(e.target.value);$('ssw').value=swMode;$('ssw').onchange=e=>{swMode=e.target.value;try{localStorage.setItem('pitch11_switch',swMode)}catch(x){}};$('sf').value='433';spinUI();koUpd();sceneSet('home');
 {let t=null;try{t=localStorage.getItem('pitch11_csv')}catch(e){}if(t)loadCSV(t,'mentett');else if(location.protocol!=='file:')fetch('teams.csv').then(r=>r.ok?r.text():null).then(t=>t&&loadCSV(t,'teams.csv')).catch(()=>{})}BOOT.ran=true;requestAnimationFrame(loop);
 }
 </script>
@@ -1396,7 +1418,7 @@ window.BOOT={done:false,ran:false};
  const load=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.appendChild(e)});
  const fail=m=>{st.textContent=m;$('.go').textContent='TAP TO RETRY';sp.classList.add('rdy');tp.textContent=m;sp.onclick=()=>location.reload()};
  await step(0.25,'Loading 3D engine',2);
- try{await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')}catch(e){try{await load('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js')}catch(e2){fail('Could not load the game. Check your internet connection.');return}}
+ try{await load('vendor/three-r128.min.js')}catch(e){try{await load('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')}catch(e2){fail('Could not load the game. Check your internet connection.');return}}
  let tex=0;const texDone=new Promise(r=>{THREE.DefaultLoadingManager.onStart=()=>tex=1;THREE.DefaultLoadingManager.onLoad=()=>{tex=2;r()}});
  await step(0.7,'Building the stadium',2.5);
  {const g=document.getElementById('game'),e=document.createElement('script');e.textContent=g.textContent;g.remove();document.body.appendChild(e)}
@@ -1408,6 +1430,7 @@ window.BOOT={done:false,ran:false};
  const fb=document.getElementById('fsb');if(can&&!app){fb.classList.add('can');fb.onclick=()=>document.fullscreenElement?document.exitFullscreen():goFull()}
  if(ios&&!app&&!can)tp.textContent='Full screen on iPhone: Share → Add to Home Screen, then open PITCH11 from there.';
  $('.go').textContent=touch?'TAP TO PLAY':'CLICK TO PLAY';sp.classList.add('rdy');BOOT.done=true;
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  const go=()=>{sp.onclick=null;removeEventListener('keydown',key);if(touch&&!app)goFull();try{BOOT.tap()}catch(e){}sp.style.opacity=0;sp.style.pointerEvents='none';setTimeout(()=>sp.remove(),450)},key=e=>{if(e.code==='Enter'||e.code==='Space')go()};
  sp.onclick=go;addEventListener('keydown',key)})();
 </script>

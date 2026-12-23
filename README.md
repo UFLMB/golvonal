@@ -35,6 +35,9 @@ A játék nyelve angol. A játék a Pitch11 folytatása. Alap stadion: SDG Stadi
 ## Irányítás (gépen)
 WASD mozgás · Shift sprint · E passz/szerelés · Space lövés/becsúszás · R mélységi/váltás · F ívelés/kísérgetés · C csel (lövés közben: finesse) · Q váltás · Esc/P szünet
 
+## Offline mód és hibanapló
+Az első megnyitás után net nélkül is elindul (`sw.js`). A 3D motor (Three.js r128, MIT) és a betűk (Barlow Condensed, OFL) a `vendor` mappában vannak. Ha új fájl kerül a játékba, a `sw.js` CORE listájába is fel kell venni, és a `C` verziót növelni. SETTINGS → COPY DIAGNOSTICS: a telefon adatai, az FPS és a hibák a vágólapra.
+
 ## Teljes képernyő
 A töltés végén a TAP TO PLAY érintés kapcsolja be (a böngészők csak érintésre engedik). Telepítve (böngésző menü → Hozzáadás a kezdőképernyőhöz) rögtön teljes képernyőn, fekvő nézetben indul.
 

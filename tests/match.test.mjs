@@ -4,12 +4,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 
 const ROOT = new URL('../', import.meta.url);
-const THREE_JS = new URL('./node_modules/three/build/three.min.js', import.meta.url);
 const SEEDS = Array.from({ length: Number(process.env.MECCSEK) || 6 }, (_, i) => i + 1);
-const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg' };
+const TYPES = { html: 'text/html; charset=utf-8', jpg: 'image/jpeg', js: 'text/javascript', png: 'image/png', woff2: 'font/woff2', webmanifest: 'application/manifest+json' };
 let browser, touchPage, results, pageErrors = [];
 
 async function openedHtml() {
@@ -59,7 +59,6 @@ before(async () => {
     await page.addInitScript(() => { let r = 1; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; window.requestAnimationFrame = () => 0; });
     await page.route('**/*', async route => {
       const u = new URL(route.request().url());
-      if (u.pathname.endsWith('/three.min.js')) return route.fulfill({ path: THREE_JS.pathname, contentType: 'text/javascript' });
       if (u.host !== 'pitch11.test') return route.abort();
       if (u.pathname === '/') return route.fulfill({ body: html, contentType: TYPES.html });
       try { return await route.fulfill({ body: await readFile(new URL('.' + u.pathname, ROOT)), contentType: TYPES[u.pathname.split('.').pop()] || 'text/plain' }); }
@@ -267,4 +266,24 @@ test('teljesítmény: kevés rajzolás távolról, részletes modell közelről,
   console.log('Teljesítmény:', JSON.stringify(r));
   assert.ok(r.calls < 450 && r.tri < 900000, 'túl sok rajzolás'); assert.ok(r.far && r.near && r.hide, 'LOD'); assert.ok(Math.abs(r.leak) <= 2, 'szivárgás');
   assert.ok(Math.abs(r.f60 - 60) <= 2 && r.f120 >= 118, 'FPS-korlát'); assert.deepEqual(pageErrors, []);
+});
+
+test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül', async () => {
+  const r = await touchPage.evaluate(() => {
+    localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
+    let bad = 3, ran = 0; update = d => { if (bad-- > 0) throw new Error('próbahiba'); ran++; u(d); }; go(10); out.resumed = ran; out.row = errRow;
+    bad = 40; go(41); out.kick = state !== 'menu'; bad = 1e9; go(95); out.menu = state === 'menu'; update = u; go(3); out.ok = errRow === 0;
+    const L = JSON.parse(localStorage.getItem('pitch11_log')); out.log = [L.length, L[0].m, L[0].n > 100]; out.diag = /PITCH11 v0/.test(diag()) && /próbahiba/.test(diag()); localStorage.removeItem('pitch11_log'); state = 'menu'; return out;
+  });
+  assert.deepEqual(r, { resumed: 7, row: 0, kick: true, menu: true, ok: true, log: [1, 'próbahiba', true], diag: true });
+});
+
+test('offline mód: első megnyitás után net nélkül is elindul, külső kérés nélkül', { timeout: 120000 }, async () => {
+  const srv = createServer(async (q, s) => { const p = decodeURIComponent(new URL(q.url, 'http://x').pathname); try { const b = await readFile(new URL('.' + (p === '/' ? '/index.html' : p), ROOT)); s.writeHead(200, { 'content-type': TYPES[p === '/' ? 'html' : p.split('.').pop()] || 'text/plain' }); s.end(b); } catch { s.writeHead(404); s.end(); } });
+  await new Promise(r => srv.listen(0, '127.0.0.1', r)); const url = `http://localhost:${srv.address().port}/`, ctx = await browser.newContext(), p = await ctx.newPage(), ext = [], errs = [];
+  ctx.on('request', q => { if (!q.url().startsWith(url) && !q.url().startsWith('data:') && !q.url().startsWith('blob:')) ext.push(q.url()); }); p.on('pageerror', e => errs.push(String(e)));
+  const ready = () => p.waitForFunction(() => window.BOOT?.done, null, { polling: 100, timeout: 60000 });
+  await p.goto(url); await ready(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { polling: 100, timeout: 20000 });
+  await new Promise(r => { srv.closeAllConnections(); srv.close(r); }); await ctx.setOffline(true); await p.reload(); await ready();
+  assert.ok(await p.evaluate(async () => { await document.fonts.load("800 20px 'Barlow Condensed'"); return document.fonts.check("800 20px 'Barlow Condensed'") && THREE.REVISION === '128'; })); assert.deepEqual([ext, errs], [[], []]); await ctx.close();
 });
