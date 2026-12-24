@@ -362,7 +362,7 @@ test('edzés: mind a 8 gyakorlat végigjátszható, pontoz, ment, és utána a s
   const r = await touchPage.evaluate(() => {
     localStorage.removeItem('pitch11_train'); { let r = 3 * 7919; Math.random = () => (r = (r * 16807) % 2147483647) / 2147483647; } const out = { d: {} }, iv = inputVec, vis = () => STADX.filter(o => o.visible).length; cine = null; TR = null; state = 'menu'; tab('home'); const v0 = vis(); tab('train'); out.hidden = vis(); out.cards = $('trG').children.length;
     const step = () => { update(1 / 60); updCam(1 / 60); };
-    for (const d of DRILLS) { trStart(d.id); let n = 0, w = 0, bad = 0; const L = d.free ? 1800 : 60 * 150; let seen = -1;
+    for (const d of DRILLS.flatMap(d => d.id === 'keep' ? [d, d, d] : [d])) { if (out.d[d.id] && out.d[d.id][2] > 0) continue; trStart(d.id); let n = 0, w = 0, bad = 0; const L = d.free ? 1800 : 60 * 150; let seen = -1;
       while (state !== 'trend' && n < L) { n++; const t = TR, u = user; inputVec = iv;
         if (d.id === 'pass') { if (ball.owner && ball.owner === u && u === t.own && ++w > 25) { w = 0; faceTo(u, t.tg.pos.x, t.tg.pos.z); passTo(u, t.tg, 'g'); } }
         else if (d.id === 'drib') { const g = t.g[t.i], gx = g ? g.x + 0.9 : 46, gz = g ? g.z : 0, dx = gx - u.pos.x, dz = gz - u.pos.z, l = Math.hypot(dx, dz) || 1; inputVec = () => ({ x: dx / l, z: dz / l }); keys.ShiftLeft = 1; if (!g && ball.owner === u && u.pos.x > 38) shoot(u, 0.6, true, false, false, ''); }
@@ -392,6 +392,23 @@ test('keret: húzásos és gombos csere, legjobb 11, formáció, mentés, arcké
     cine = null; cineQ.length = 0; SQS = {}; if (key) localStorage.setItem('pitch11_sq', key); else localStorage.removeItem('pitch11_sq'); formKey = f0; $('sf').value = f0; state = 'menu'; menuTeams(); out.reset = nm() === a0; tab('home'); ren.render = R0; return out;
   });
   console.log('Keret:', JSON.stringify(r)); assert.equal(r.cards[0], 11); assert.ok(r.cards[1] && r.cards[2] >= 12, 'arcképek'); assert.deepEqual(r.sub, [true, true, true, 22, 0]); for (const k of ['oop', 'gk', 'btn', 'kept', 'best', 'stable', 'form', 'tunnel', 'match', 'refs', 'solo', 'reset']) assert.ok(r[k], k); assert.deepEqual(pageErrors, []);
+});
+
+test('karrier-keret: ugyanaz a tábla; húzásos csere, sérült és kapus szabálya, formáció, mentés, a meccs ezzel indul', async () => {
+  const r = await touchPage.evaluate(() => {
+    const out = {}, f0 = formKey, C0 = CA, L0 = localStorage.getItem(CAK), R0 = ren.render; ren.render = () => {}; let now = last; const step = n => { for (let i = 0; i < n; i++) { now += 1000 / 60; frame(now); } };
+    cine = null; cineQ.length = 0; state = 'menu'; $('menu').style.display = 'flex'; carNew(0); cine = null; cineQ.length = 0; state = 'menu'; $('menu').style.display = 'flex'; tab('career'); caP = 'squad'; caMsg = ''; carDraw(); step(60);
+    const q = i => document.querySelector(`.sqcar .mc[data-i="${i}"]`), mid = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, ev = (k, p, el) => el.dispatchEvent(new PointerEvent(k, { bubbles: true, clientX: p[0], clientY: p[1], pointerId: 9 }));
+    const drag = (a, b) => { const A = q(a), p = mid(A), z = mid(q(b)); ev('pointerdown', p, A); ev('pointermove', [(p[0] + z[0]) / 2, (p[1] + z[1]) / 2], document.body); ev('pointermove', z, document.body); ev('pointerup', z, document.body); }, same = () => teams[0].map(p => p.name).join() === CA.xi.map(i => caGet(i).n).join();
+    out.n = [document.querySelectorAll('.sqcar .sqGrid .mc').length, document.querySelectorAll('.sqcar .sqb').length === caSq().length - 11, scn];
+    const res = r => caSq().find(p => !CA.xi.includes(p.i) && p.r === r && !p.j), x = CA.xi[6], b = res('M').i; drag(x, b); out.sub = CA.xi[6] === b && !CA.xi.includes(x) && same();
+    const k = CA.xi.join(); drag(CA.xi[0], CA.xi[9]); out.gk = CA.xi.join() === k; caGet(x).j = 2; carDraw(); drag(CA.xi[6], x); out.inj = CA.xi.join() === k; caGet(x).j = 0; carDraw();
+    out.forms = Object.keys(FN).map(() => { document.querySelector('.sqcar [data-q="f+"]').click(); return CA.xi.length === 11 && new Set(CA.xi).size === 11 && same() && teams[0].filter(p => p.role === 'F').length === FORMS[CA.form].filter(s => s[0] === 'F').length; }).every(Boolean);
+    document.querySelector('.sqcar [data-q="f+"]').click(); out.saved = JSON.parse(localStorage.getItem(CAK)).form === CA.form; document.querySelector('.sqcar [data-q="best"]').click(); out.best = CA.xi.every((i, n) => caGet(i).r === MSLOT(n)) && same();
+    const w = CA.xi.map(i => caGet(i).n).join(); carPlay(); cine = null; cineQ.length = 0; out.match = teams[0].map(p => p.name).join() === w && formKey === CA.form;
+    COMP.car = false; carLate = null; CP.cur = CP.keep; carWorld(false); CA = C0; if (L0) localStorage.setItem(CAK, L0); else localStorage.removeItem(CAK); caP = 'hub'; formKey = f0; $('sf').value = f0; state = 'menu'; $('menu').style.display = 'flex'; menuTeams(); tab('home'); out.after = !sqActor && scn === 'home'; ren.render = R0; return out;
+  });
+  console.log('Karrier-keret:', JSON.stringify(r)); assert.deepEqual(r.n, [11, true, 'squad']); for (const k of ['sub', 'gk', 'inj', 'forms', 'saved', 'best', 'match', 'after']) assert.ok(r[k], k); assert.deepEqual(pageErrors, []);
 });
 
 test('menük mögött is élnek: dekázás, szabadrúgás, pislogás; a láb sehol sem csavarodik ki', { timeout: 200000 }, async () => {

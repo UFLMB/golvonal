@@ -95,7 +95,6 @@ body{font-family:'Barlow Condensed',system-ui,sans-serif}
 .hint{margin-top:auto;padding-top:12px;font:700 15px 'Barlow Condensed',system-ui,sans-serif;opacity:.7;letter-spacing:.05em}.help{max-width:640px;opacity:.75;font-size:15px}
 @media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:110px}.tile.big h2{font-size:40px}.team{width:42vw}.team img{width:70px;height:70px}}
 #pb{left:auto!important;right:18px;top:50px!important}#snd{left:auto!important;right:66px;top:50px!important}
-#sqGrid{max-width:58vw}
 .fcm{background:linear-gradient(90deg,#03070dee 0%,#03070da0 38%,#03070d10 70%),linear-gradient(0deg,#03070dcc,#0000 35%)!important}
 .tile{background:#0a121ccc!important;border:1px solid #ffffff14!important;border-radius:2px!important;box-shadow:none;padding:16px 18px!important;display:flex!important;flex-direction:column;justify-content:flex-end}
 .tile:hover,.tile:focus-visible{transform:translateY(-2px)!important;border-color:#fff!important;background:#122030e6!important}
