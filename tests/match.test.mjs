@@ -502,6 +502,29 @@ test('félidő és meccs vége: saját képernyő, élő háttér, elemzés, cse
   console.log('Félidő és vége:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.deepEqual(pageErrors, []);
 });
 
+test('öltöző és sajtóterem: csak belülről rajzolódik, kevés rajzolás, csapatváltáskor nem szivárog a memória, a szereplők elől kitérnek', { timeout: 200000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { bad: [] }, B = (c, n) => { if (!c) o.bad.push(n); }, R0 = ren.render, at = (x, y, z, lx, ly, lz) => { cam.position.set(x, y, z); cam.lookAt(lx, ly, lz); cam.updateMatrixWorld(); roomTick(0.016); return RMS.map(q => +q.g.visible).join(''); };
+    state = 'menu'; menuTeams(); tab('home');
+    B(at(0, 14, 30, 0, 0, 0) === '000', 'pályáról egyik sem'); B(at(-6, 1.6, -DZ, -10, 1.5, -DZ) === '100', 'hazai'); B(at(6, 1.6, -DZ, 10, 1.5, -DZ) === '010', 'vendég'); B(at(0, 1.6, -(TZ1 + 1), 0, 1.3, -(TZ1 + 7)) === '001', 'sajtó');
+    for (const R of RMS) { B(R.ok && R.g.children.length <= 3, 'összevont háló'); for (const m of R.g.children) { const p = m.geometry.attributes.position.array; B(p.length > 0 && p.every(Number.isFinite) && m.geometry.attributes.uv.array.every(v => v >= -0.001 && v <= 1.001), 'ép háló'); } }
+    o.tri = RMS.map(R => R.g.children.reduce((a, m) => a + m.geometry.index.count / 3, 0)); const t0 = performance.now(); for (const R of RMS) R.ok = false; at(-6, 1.6, -DZ, -10, 1.5, -DZ); o.ms = Math.round(performance.now() - t0);
+    const look = () => { at(-6, 1.6, -DZ, -10, 1.5, -DZ); ren.render(scene, cam); }; look(); const g0 = ren.info.memory.geometries, x0 = ren.info.memory.textures; for (let i = 0; i < 3; i++) { RMS[0].ok = false; look(); } o.mem = [ren.info.memory.geometries - g0, ren.info.memory.textures - x0]; B(o.mem[0] <= 0 && o.mem[1] <= 0, 'szivárgás');
+    const c = coaches[0], q = c.pos.clone(); c.pos.set(0.5, 0, -(TZ1 + 4.4)); RML.z = 99; at(0.5, 1.5, -(TZ1 + 0.6), 0, 1.2, -(TZ1 + 4.4)); B(RMP.uA.value.z > 1, 'szék kitér'); B(RMP.uH.value.some(v => v) && RMP.uH.value.some(v => !v), 'útban ülők'); c.pos.copy(q);
+    shirtMake('Teszt', 7, kits[0]); B(shirtM.geometry.attributes.position.count > 500, 'szabott mez'); shirtM.visible = false; tab('home'); return o; });
+  console.log('Termek:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.ok(r.tri.every(t => t < 80000));
+});
+test('gesztusok: a kéz nem megy a test mögé, nem ugrik mozdulatváltáskor és a végén, ülve nem tapsolnak, a semmivel nem fognak kezet', { timeout: 200000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { bad: [], max: 0 }; state = 'menu'; menuTeams(); tab('squad'); const p = scP[0]; const H = i => { p.g.updateMatrixWorld(true); return p.g.worldToLocal(p.elbows[i].localToWorld(V3(0, -0.31, 0))); };
+    const run = (n, set) => { p.pose = p.pk = null; p.poseT = p.acT = p.pxT = 0; p.vel.set(0, 0, 0); p.want.set(0, 0, 0); for (let q = 0; q < 40; q++) { animate(p, 1 / 60); applyPose(p, 1 / 60, q / 60); } let L = [H(0), H(1)]; for (let q = 0; q < 140; q++) { if (q < 90) set(q); animate(p, 1 / 60); applyPose(p, 1 / 60, 5 + q / 60); for (const i of [0, 1]) { const h = H(i), v = h.distanceTo(L[i]) * 60; L[i] = h; if (q < 2) continue; o.max = Math.max(o.max, v); if (v > 13) o.bad.push(n + ' ugrik ' + v.toFixed(0) + '@' + q); if (h.y > 0.95 && h.z < -0.25 && Math.abs(h.x) < 0.7) o.bad.push(n + ' hátul'); } } };
+    const J = ['crossed', 'hips', 'fist', 'chest', 'talk', 'claps', 'aim', 'wave', 'head', 'cup', 'armsout', 'calm', 'point']; for (const a of J) for (const b of J) if (a !== b) run(a + '>' + b, q => setPose(p, q < 45 ? a : b, 0.3));
+    for (const k of ['clap', 'talk', 'order', 'stretch', 'plead', 'no', 'nod', 'headh']) run(k, q => { if (!q) act1(p, k, 1.4); });
+    p.acT = 0; act1(p, 'stretch', 0.3); p.acT = 0.1; const a0 = p.acT; act1(p, 'stretch', 0.3); if (p.acT !== a0) o.bad.push('újraindul'); // ugyanaz a mozdulat nem indul újra minden képkockában
+    let near = 9; p.i = 0; for (let T = 0; T < 24; T += 1 / 30) { setPose(p, 'sit', 0.4); applyPose(p, 1 / 30, T); if (T > 1) { const a = H(0), b = H(1); o.lx = o.lx === undefined ? a.x : o.lx; near = Math.min(near, a.distanceTo(b)); if (Math.abs(a.x - o.lx) * 30 > 1.2) o.bad.push('ülve tapsol'); o.lx = a.x; } } o.near = near;
+    tab('home'); o.bad = [...new Set(o.bad)].slice(0, 12); return o; });
+  console.log('Gesztusok:', JSON.stringify(r)); assert.deepEqual(r.bad, []);
+});
 test('kapus-karrier: készítés, vetődés húzással, lassítás és gyorsítás, tizenegyes, kirúgás, napló, kupakapus, fejlődés, díjak, visszaállás', { timeout: 300000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], m: [] }, B = (c, n) => { if (!c && !o.bad.includes(n)) o.bad.push(n); }, mr = Math.random, keep = JSON.stringify(CP), LS = ['pitch11_car', 'pitch11_pcar', 'pitch11_carm', 'pitch11_hof'], old = LS.map(k => localStorage.getItem(k)), C0 = CA, R0 = ren.render; ren.render = () => {}; let s = 777; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647;

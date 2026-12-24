@@ -37,6 +37,7 @@ function gripApply(){if(!refs.length)return;const c=cam.position,nr=p=>p&&p.g.vi
   else if(o&&nr(o)){if(state==='set'&&setType==='thr'&&o===setTaker)add(o,'ball',{at:1});else if(inHands(o)&&state==='play')add(o,o.thr?'ball1':'ball')}}
  if(cardM&&cardM.visible&&nr(refs[0])&&refs[0].pose==='card')add(refs[0],'card');
  if(board4&&board4.visible){const p=L.find(q=>q.pose==='board'&&hyp(q.pos.x-board4.position.x,q.pos.z-board4.position.z)<1.6);if(p)add(p,'board',{m:board4})}
+ for(const p of L)if(p.pose==='fist'&&p.elbows&&!GR.has(p)){grSave(p,1);curl(p,1,1.45,1.5,0.9)}
  let n=0;for(const p of L)if(p.pose==='note'&&p.age>0.15&&n<4&&!GR.has(p)){let m=noteP[n];if(!m){m=noteP[n]=boxM(0.1,0.145,0.008,0x20242c);const w=boxM(0.09,0.132,0.002,0xf7f5ec);w.position.z=0.005;m.add(w);const e=new THREE.Mesh(new THREE.CylinderGeometry(0.0042,0.003,0.14,8),Mt(0x1d3fae));m.add(e);m.userData.pen=e;scene.add(m)}n++;add(p,'note',{m})}for(let i=n;i<noteP.length;i++)noteP[i].visible=false;
  if(glasP)glasP.visible=false;if(camrP)camrP.visible=false;
  for(const[p,g]of GR)if(nr(p)&&p.elbows){axOf(p);GK2[g.k](p,g.o)}shakeAll(L);touchAll(L)}

@@ -28,21 +28,14 @@ const photogs=[],phM=Mt(0x2a3140),phS=Mt(0xd9a77a),phB=Mt(0x0a0a0a),phG=new THRE
  q(phG,phM,0,0.56,0,0.2,0.3,0.15,0.2);for(const s of[-1,1]){q(phC,phB,s*0.13,0.34,0.14,0.07,0.38,0.07,-1.25,0,s*0.15);q(phC,phB,s*0.15,0.17,0.3,0.055,0.34,0.055,0.12);q(phC,phM,s*0.17,-0.12,0.13,0.045,0.3,0.045,-0.75,h,s*0.35);q(phC,phS,s*0.1,-0.03,0.27,0.035,0.22,0.035,-1.35,h,-s*0.4)}
  q(phG,phS,0,0.1,0,0.1,0.125,0.11,0,h);q(phG,phB,0,0.16,-0.02,0.108,0.08,0.108,0,h);q(phC,phB,0,0.08,0.34,0.045,0.34,0.045,Math.PI/2,h);h.position.y=0.86;g.add(h);g.position.set(sd*(HW+3.2),0,z);g.rotation.y=-sd*Math.PI/2;scene.add(g);photogs.push({g,h,f:i*1.3+sd});photoPts.push([sd*(HW+3.2),1.1,z,sd])}
 // Játékos alagút, öltözők, sajtóterem
-const sleeveM=new THREE.MeshLambertMaterial({color:0x1f5fd1,side:THREE.DoubleSide}),TZ0=HH+7.8,TZ1=HH+24,DZ=HH+19,roomDecor=[],roomFloors=[],extras=[];let kids=[],mascot=null,coaches=[];
+const sleeveM=new THREE.MeshLambertMaterial({color:0x1f5fd1,side:THREE.DoubleSide}),TZ0=HH+7.8,TZ1=HH+24,DZ=HH+19,roomDecor=[],extras=[];let kids=[],mascot=null,coaches=[];
 const tileC=document.createElement('canvas');tileC.width=tileC.height=256;{const g=tileC.getContext('2d');g.fillStyle='#2b2f37';g.fillRect(0,0,256,256);g.fillStyle='#e9ecef';g.fillRect(0,110,256,146);g.strokeStyle='#b8bec6';g.lineWidth=2;for(let x=0;x<=256;x+=32)for(let y=110;y<256;y+=24)g.strokeRect(x,y,32,24);g.fillStyle='#3ad16b';g.fillRect(0,96,256,14)}
 const tileT=new THREE.CanvasTexture(tileC);tileT.wrapS=THREE.RepeatWrapping;
 const bxx=(w,h,d,x,y,z,m,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||scene).add(o);return o};
 function txtTex(t,w,h,bg,fg,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`bold ${fs}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2);return new THREE.CanvasTexture(c)}
 function plq(w,h,tex,x,y,z,ry,par){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry||0;(par||scene).add(m);return m}
-// Szék: ülőlap, háttámla, lábak; d = merre néz (1: a terem felé). A csípő a (x,z) pont fölött van
-const chL=[];function chairAt(x,z,d,c){const l=0x8b9099,B=(...a)=>chL.push(a);B(0.48,0.06,0.46,x,0.37,z+d*0.06,c);B(0.46,0.48,0.05,x,0.74,z-d*0.235,c);for(const s of[-1,1]){B(0.035,0.74,0.035,x+s*0.21,0.37,z-d*0.235,l);B(0.035,0.35,0.035,x+s*0.21,0.175,z+d*0.25,l)}}
-function chairsMake(){const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),chL.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();chL.forEach((a,i)=>{m.setMatrixAt(i,M.compose(new THREE.Vector3(a[3],a[4],a[5]),q,new THREE.Vector3(a[0],a[1],a[2])));m.setColorAt(i,c.setHex(a[6]))});m.frustumCulled=false;scene.add(m)}
-function mkRoom(cx,cz,w,d,side,wallC,floorC,gw){const G=new THREE.Group(),h=3.2,wm=Mt(wallC);scene.add(G);
- const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshPhongMaterial({color:floorC,shininess:30}));fl.rotation.x=-Math.PI/2;fl.position.set(cx,0.02,cz);G.add(fl);bxx(w,0.2,d,cx,h+0.1,cz,Mt(0x30343c),G);
- for(const[ax,sg]of[['x',-1],['x',1],['z',-1],['z',1]]){const len=ax==='x'?d:w,px=ax==='x'?cx+sg*w/2:cx,pz=ax==='z'?cz+sg*d/2:cz,X=ax==='x';
-  if(side===ax+(sg>0?'+':'-')){const seg=(len-gw)/2;for(const s2 of[-1,1]){const o=s2*(gw/2+seg/2);X?bxx(0.2,h,seg,px,h/2,pz+o,wm,G):bxx(seg,h,0.2,px+o,h/2,pz,wm,G)}X?bxx(0.2,h-2.3,gw,px,2.3+(h-2.3)/2,pz,wm,G):bxx(gw,h-2.3,0.2,px,2.3+(h-2.3)/2,pz,wm,G)}
-  else X?bxx(0.2,h,len,px,h/2,pz,wm,G):bxx(len,h,0.2,px,h/2,pz,wm,G)}
- for(let i=-1;i<=1;i++)bxx(w*0.6,0.05,0.25,cx,h-0.03,cz+i*d/3.2,stripM,G);return fl.material}
+// Az öltözők és a sajtóterem tartója: a tartalmat a rooms.js építi meg, amikor először odanéz a kamera
+const roomG=[0,1,2].map(()=>{const g=new THREE.Group();g.visible=false;scene.add(g);return g});
 {const L=TZ1-TZ0,zc=-(TZ0+L/2),T=new THREE.Group();scene.add(T);
  bxx(6.4,0.8,L,0,3.8,zc,concM,T);
  for(const sx of[-1,1]){for(const[s0,s1]of[[TZ0,DZ-0.8],[DZ+0.8,TZ1]]){const len=s1-s0,t=tileT.clone();t.needsUpdate=true;t.repeat.set(len/3,1);bxx(0.6,4.2,len,sx*2.9,2.1,-(s0+len/2),new THREE.MeshLambertMaterial({map:t}),T)}
@@ -55,27 +48,14 @@ function mkRoom(cx,cz,w,d,side,wallC,floorC,gw){const G=new THREE.Group(),h=3.2,
  const st=txtTex('SDG STADIUM',1024,128,'#0b1a10','#3ad16b',64);for(const sx of[-1,1])plq(7,0.9,st,sx*2.58,2.3,-(TZ0+4.5),-sx*Math.PI/2,T);
  bxx(6.4,1,0.6,0,3.7,-(TZ0-0.1),concM,T);plq(4.2,0.55,st,0,3.65,-(TZ0-0.42),0,T);glow(0,2,-(TZ0+0.3),5,T);
  const sl=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,5.4,20,1,true,-Math.PI/2,Math.PI),sleeveM);sl.rotation.x=-Math.PI/2;sl.position.set(0,0,-(HH+5.1));T.add(sl);
- for(const z of[-(HH+2.5),-(HH+5.1),-(HH+7.7)]){const r=new THREE.Mesh(new THREE.TorusGeometry(2.32,0.05,6,24,Math.PI),Mt(0xffffff));r.position.set(0,0,z);T.add(r)}
- const woodM=Mt(0x8a6a48);for(const sx of[-1,1]){roomFloors.push(mkRoom(sx*7.05,-DZ,8,8,sx<0?'x+':'x-',0xdfe3e8,0x1d3f7a,1.6));bxx(0.5,0.45,7,sx*10.6,0.22,-DZ,woodM);for(const zs of[-1,1])bxx(6.4,0.45,0.5,sx*7.4,0.22,-DZ+zs*3.55,woodM)}
- const PZ=TZ1+4;mkRoom(0,-PZ,12,8,'z+',0x16223a,0x262b33,2.2);
- const bc=document.createElement('canvas');bc.width=1024;bc.height=256;{const g=bc.getContext('2d'),ads=['PITCH11','WINDMILL ENERGY','MOONLIGHT BANK','STARDUST TV'];g.fillStyle='#f2f4f7';g.fillRect(0,0,1024,256);g.font='bold 26px system-ui';g.textAlign='center';for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=(r+c)%2?'#0d2a66':'#0b6b3a';g.fillText(ads[(r+c)%4],c*256+128+(r%2)*64-32,r*64+40)}}
- plq(11.6,3,new THREE.CanvasTexture(bc),0,1.6,-(TZ1+7.88),0);bxx(4,0.75,1,0,0.375,-(TZ1+6.3),Mt(0x0d2a66));
- for(const sx of[-1,1]){chairAt(sx*0.9,-(TZ1+7.15),1,0x1a1d23);bxx(0.03,0.2,0.03,sx*0.9,0.85,-(TZ1+6.05),Mt(0x222222));const mb=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),Mt(0x333333));mb.scale.setScalar(0.04);mb.position.set(sx*0.9,0.97,-(TZ1+6.05));scene.add(mb);
-  bxx(0.03,1.4,0.03,sx*4.6,0.7,-(TZ1+1),Mt(0x222222));bxx(0.3,0.25,0.5,sx*4.6,1.5,-(TZ1+1),Mt(0x111111))}
- for(let r=0;r<4;r++)for(let i=0;i<6;i++)chairAt(-3.75+i*1.5,-(TZ1+1.9+r*0.9),-1,0x3a4152);chairsMake()}
+ for(const z of[-(HH+2.5),-(HH+5.1),-(HH+7.7)]){const r=new THREE.Mesh(new THREE.TorusGeometry(2.32,0.05,6,24,Math.PI),Mt(0xffffff));r.position.set(0,0,z);T.add(r)}}
 function crestTex(k){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),K=kits[k],a=hex(K.c),b2=hex(K.sh===K.c?K.num:K.sh),h=[...K.n].reduce((x,y)=>x+y.charCodeAt(0),0)%4;
  g.beginPath();g.moveTo(40,20);g.lineTo(216,20);g.lineTo(216,120);g.quadraticCurveTo(216,200,128,240);g.quadraticCurveTo(40,200,40,120);g.closePath();g.save();g.clip();g.fillStyle=a;g.fillRect(0,0,256,256);g.fillStyle=b2;
  if(h===0)for(let x=56;x<216;x+=48)g.fillRect(x,0,24,256);else if(h===1)g.fillRect(128,0,128,256);else if(h===2){g.beginPath();g.moveTo(40,60);g.lineTo(90,20);g.lineTo(216,170);g.lineTo(170,215);g.closePath();g.fill()}else g.fillRect(0,96,256,40);
  g.restore();g.beginPath();g.moveTo(40,20);g.lineTo(216,20);g.lineTo(216,120);g.quadraticCurveTo(216,200,128,240);g.quadraticCurveTo(40,200,40,120);g.closePath();g.lineWidth=10;g.strokeStyle=hex(K.num);g.stroke();g.fillStyle=hex(K.num);g.strokeStyle=a;g.lineWidth=6;g.font='bold 62px system-ui';g.textAlign='center';g.textBaseline='middle';g.strokeText(K.s,128,118);g.fillText(K.s,128,118);return new THREE.CanvasTexture(c)}
 function slots(k){const sx=k?1:-1,r=[];for(let i=0;i<5;i++)r.push([sx*10.93,-DZ-2.8+i*1.4,sx>0?-Math.PI/2:Math.PI/2]);for(const zs of[-1,1])for(let i=0;i<3;i++)r.push([sx*(9.2-i*1.6),-DZ+zs*3.88,zs<0?0:Math.PI]);return r}
-function buildDecor(){roomDecor.forEach(o=>o.parent&&o.parent.remove(o));roomDecor.length=0;const add=o=>{roomDecor.push(o);return o};
- [0,1].forEach(k=>{const sx=k?1:-1,K=kits[k];roomFloors[k].color.setHex(K.c).multiplyScalar(0.45);
-  slots(k).forEach(([x,z,ry],i)=>{const p=teams[k][i];if(!p)return;const c=document.createElement('canvas');c.width=96;c.height=112;const g=c.getContext('2d');g.fillStyle=hex(i===0?(k?0xff8a1c:0x2bd46b):K.c);g.beginPath();[[20,8],[76,8],[96,30],[80,42],[78,110],[18,110],[16,42],[0,30]].forEach(([a,b],j)=>j?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill();
-   g.fillStyle=hex(i===0?0x111111:K.num);g.textAlign='center';g.font='bold 11px system-ui';g.fillText(p.name.toUpperCase(),48,36);g.font='bold 44px system-ui';g.fillText(p.num,48,86);add(plq(0.62,0.72,new THREE.CanvasTexture(c),x,1.65,z,ry))});
-  add(plq(1.4,1.4,crestTex(k),sx*2.53,2.2,-(HH+13.5),-sx*Math.PI/2));add(plq(1,1,crestTex(k),sx*3.27,1.9,-DZ-2.4,sx*Math.PI/2));
-  add(plq(1.6,0.32,txtTex(`${k?'AWAY':'HOME'} DRESSING ROOM · ${K.s}`,512,100,'#0b1a10','#fff',46),sx*2.58,2.62,-DZ+1.3,-sx*Math.PI/2));
-  const tb=document.createElement('canvas');tb.width=256;tb.height=160;const g=tb.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,160);g.strokeStyle='#2a8a3a';g.lineWidth=3;g.strokeRect(10,10,236,140);g.beginPath();g.moveTo(128,10);g.lineTo(128,150);g.stroke();
-  g.fillStyle=hex(K.c);[['GK',-50,0],...FORMS[K.form||'433']].forEach(([r,x,z])=>{g.beginPath();g.arc(128+x*2.2,80+z*1.9,6,0,7);g.fill()});g.font='bold 14px system-ui';g.fillText(FN[K.form||'433'],40,28);add(plq(2,1.25,new THREE.CanvasTexture(tb),sx*3.27,1.8,-DZ+2.4,sx*Math.PI/2))})}
+function buildDecor(){roomDecor.forEach(o=>{if(o.parent)o.parent.remove(o);o.geometry.dispose();o.material.map.dispose();o.material.dispose()});roomDecor.length=0;const add=o=>{roomDecor.push(o);return o};for(const r of RMS)r.ok=false;
+ [0,1].forEach(k=>{const sx=k?1:-1,K=kits[k];add(plq(1.4,1.4,K.cr?new THREE.CanvasTexture(ocCrest(K).v):crestTex(k),sx*2.53,2.2,-(HH+13.5),-sx*Math.PI/2));add(plq(1.6,0.32,txtTex(`${k?'AWAY':'HOME'} DRESSING ROOM · ${K.s}`,512,100,'#0b1a10','#fff',46),sx*2.58,2.62,-DZ+1.3,-sx*Math.PI/2))})}
 function resetExtras(){coaches.forEach((c,k)=>{c.pos.set(k?7.5:-7.5,0,-(HH+1.2));c.g.rotation.y=0});if(mascot){mascot.pos.set(4.4,0,-(HH+1.6));mascot.g.rotation.y=-0.3}}
 function kidsClear(){kids.forEach(k=>scene.remove(k.g));kids=[]}
 function kidsMake(){kidsClear();teams.forEach((tm,t)=>act(tm).forEach(p=>{const R=buildRig({h:+rnd(1.15,1.35).toFixed(2),bd:0.78,sk:Math.floor(Math.random()*6),hs:Math.floor(Math.random()*7),hc:Math.floor(Math.random()*6),bp:0,bt:1},{c:0xffffff,sh:kits[t].c,so:0xffffff,num:kits[t].c},false,'','',false),g=new THREE.Group();g.add(R.b);scene.add(g);R.arms[0].rotation.z=-0.55;kids.push({g,R,p})}))}
