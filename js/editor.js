@@ -8,7 +8,7 @@ $('ecl').innerHTML='<option value="-1">None (interactive / random)</option>'+CEL
 const edP=()=>teams[0][edIdx];
 function edShow(){bm.visible=false;const p=edP();players.forEach(q=>q.g.visible=q===p);p.pos.set(0,0,0);p.g.rotation.y=0.4}
 function openEd(){edClub=+$('sh').value;edAway=+$('sa').value;if(edAway===edClub)edAway=(edClub+1)%CLUBS.length;formKey=$('sf').value;sqOff=true;if(edIdx>10)edIdx=9;buildTeams(edClub,edAway);
- $('menu').style.display='none';$('ed').style.display='flex';state='edit';$('ep').innerHTML=teams[0].map((p,i)=>`<option value="${i}">${p.num} ${p.name} (${p.role})</option>`).join('');$('ep').value=edIdx;edLoad()}
+ $('menu').style.display='none';$('ed').style.display='flex';state='edit';$('ep').innerHTML=teams[0].map((p,i)=>`<option value="${i}">${p.num} ${esc(p.name)} (${p.role})</option>`).join('');$('ep').value=edIdx;edLoad()}
 function edLoad(){const p=edP(),L=p.look;$('eclub').textContent=p.club?`Real club: ${p.club} · ${p.st.ovr}`:`${p.st.ovr}`;$('en').value=p.name;$('eh').value=L.h;$('eb').value=L.bd;$('es').value=L.sk;$('ehs').value=L.hs;$('ehc').value=L.hc;$('ebp').value=L.bp;$('ebt').value=L.bt;$('ec').checked=!!L.cap;$('ecl').value=L.cel??-1;$('ehv').textContent=L.h.toFixed(2)+' m';edShow()}
 function store(i,p){(LOOKS[CLUBS[edClub].n]=LOOKS[CLUBS[edClub].n]||{})[i]={...p.look,nm:p.name};saveLooks()}
 function rebuildP(old,L,nm){const t=old.team,i=teams[t].indexOf(old),p=makeP(t,old.role,old.base,old.st,nm||old.name,old.num,old.i,Math.random,L);p.name0=old.name0;p.club=old.club;p.pos.copy(old.pos);scene.remove(old.g);teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;return p}

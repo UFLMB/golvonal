@@ -21,7 +21,7 @@ const FORMS={'433':[['D',-35,-22],['D',-37,-8],['D',-37,8],['D',-35,22],['M',-22
 '352':[['D',-37,-14],['D',-38,0],['D',-37,14],['M',-22,-26],['M',-24,-10],['M',-26,0],['M',-24,10],['M',-22,26],['F',-6,-7],['F',-6,7]],
 '532':[['D',-33,-26],['D',-37,-12],['D',-38,0],['D',-37,12],['D',-33,26],['M',-22,-14],['M',-24,0],['M',-22,14],['F',-6,-7],['F',-6,7]]},AIF=['433','442','4231','352','532'];
 const FN={'433':'4-3-3','442':'4-4-2','4231':'4-2-3-1','352':'3-5-2','532':'5-3-2'};
-const formOf=k=>FORMS[k];
+const formOf=k=>FORMS[k]||FORMS['433'];
 CLUBS.forEach((c,i)=>{const o=`<option value="${i}">${c.n} (${c.ovr})</option>`;$('sh').insertAdjacentHTML('beforeend',o);$('sa').insertAdjacentHTML('beforeend',o)});$('sa').value=1;
 for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').insertAdjacentHTML('beforeend',o)}
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;

@@ -37,7 +37,7 @@ function gkHandle(u,dt,setMode){const att=ball.owner===u,v=inputVec(),vl=hyp(v.x
   if(edge.b1&&ball.owner===u)userPass(u,'g');if(edge.b3&&ball.owner===u)userPass(u,'lob');if(edge.b4&&ball.owner===u)userPass(u,'lob');
   if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up&&ball.owner===u){gkLong(u,Math.max(0.25,charge),v);charge=0;shotK=''}}
  GKM.sw=null;gkBar(u,ball.owner===u,mate);$('pw').style.display=sh&&att?'block':'none';$('pwi').style.width=charge*100+'%'}
-function gkBar(u,att,mate){if(touch)btnLabels(att?'gkb':mate?'gkc':'gkd');const pl=`<b>${u.st.ovr}</b><em>${u.name}</em><span class="sb"><i style="width:${Math.round(u.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
+function gkBar(u,att,mate){if(touch)btnLabels(att?'gkb':mate?'gkc':'gkd');const pl=`<b>${u.st.ovr}</b><em>${esc(u.name)}</em><span class="sb"><i style="width:${Math.round(u.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 Object.assign(ICO,{DIVE:'<path d="M3 17c4 0 6-3 9-6l6-4"/><circle cx="19.500" cy="6" r="2"/><path d="M4 21h16"/>',SPREAD:'<path d="M12 9v6M12 11L4 7M12 11l8-4M12 15l-5 6M12 15l5 6"/><circle cx="12" cy="5" r="2.200"/>','RUSH OUT':ICO.DASH,THROW:ICO.PASS,KICK:ICO.SHOOT,LONG:ICO['T-PASS'],'PUSH UP':'<path d="M12 20V6M6 11l6-6 6 6"/>',SPRINT:ICO.DASH});
 LBL.gkd={b1:'PRESS',b2:'DIVE',b3:'SPREAD',b5:'RUSH OUT'};LBL.gkc={b1:'CALL',b2:'DIVE',b3:'PUSH UP',b5:'RUSH OUT'};LBL.gkb={b1:'THROW',b2:'KICK',b3:'LONG',b5:'SPRINT'};
 // Helyezkedés: a labda és a két kapufa szögfelezőjén, távolság szerint kijjebb

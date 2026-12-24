@@ -106,7 +106,7 @@ function handleUser(dt,setMode){slBan=ball.owner&&ball.owner.team===0?0.35:slBan
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
  if(PLK);else if(!setMode&&user===uu)autoSwitch(uu,dt);else if(swT>0)swT-=dt;
  if(touch)btnLabels(PLK===uu?plLab(uu,att):att||hdAir(uu)?'att':!ball.owner&&!setMode?'free':'def');
- const pl=`<b>${user.st.ovr}</b><em>${user.name}</em><span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
+ const pl=`<b>${user.st.ovr}</b><em>${esc(user.name)}</em><span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 // ---- Csak az a gomb látszik, ami abban a helyzetben tényleg csinál valamit ----
 function ctxOn(){const u=user,o=ball.owner;if(!u)return'';if(state==='set'){if(setTaker!==u||ball.owner!==u)return'';return setType==='pen'?'b2':setType==='thr'||setType==='kick'?u.role==='GK'&&gkMine()?'b1b2b3':'b1b3':'b1b2b3'}
  const d=hyp(ball.pos.x-u.pos.x,ball.pos.z-u.pos.z),pl=PLK===u;if(ball.pen&&!o)return'';
