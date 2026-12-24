@@ -15,7 +15,7 @@ const armSide=(r,x,z)=>{const a=r.g.rotation.y;return(x-r.pos.x)*Math.cos(a)-(z-
 // Futás előre, hátra, oldalazva + kar a jelzés szerint; edzők, negyedik bíró is ezt használja
 function refAnim(r,dt,T){const v=r.vel,s=hyp(v.x,v.z),a=r.g.rotation.y,dx=Math.sin(a),dz=Math.cos(a),fw=s>0.25?(v.x*dx+v.z*dz)/s:1,sd=s>0.25?(v.x*dz-v.z*dx)/s:0;r.ph+=(fw<-0.3?-1:1)*Math.PI*2/stride(s)*s*dt;
  const q=gait(r.ph,s),ca=Math.max(0.3,Math.abs(fw)),f=1-Math.exp(-dt*22),st=s<0.25,L=(o,k,x,g=f)=>{o[k]+=(x-o[k])*g},zs=Math.abs(sd)>0.4?Math.sin(r.ph)*0.36*Math.abs(sd)*Math.min(1,s/2)*Math.sign(sd):0,w=st?Math.sin(T*0.7+r.pos.x)*0.03:0;
- const po=r.pose;if(!po||!LEGP.has(po))for(const i of[0,1]){L(r.legs[i].rotation,'x',q.h[i]*ca+(i?w:-w));L(r.legs[i].rotation,'z',i?zs+0.03:-zs-0.03);if(r.knees)L(r.knees[i].rotation,'x',q.k[i]+(st&&(i?w>0.012:w<-0.012)?0.1:0))}
+ const po=r.pose;if(!po||po==='down'||!LEGP.has(po))for(const i of[0,1]){L(r.legs[i].rotation,'x',q.h[i]*ca+(i?w:-w));L(r.legs[i].rotation,'z',i?zs+0.03:-zs-0.03);if(r.knees)L(r.knees[i].rotation,'x',q.k[i]+(st&&(i?w>0.012:w<-0.012)?0.1:0))}
  const ac=((v.x-(r.ovx||0))*dx+(v.z-(r.ovz||0))*dz)/Math.max(dt,1e-3);r.ovx=v.x;r.ovz=v.z;if(!po){L(r.b.rotation,'x',(fw<-0.3?-0.03:0.035)+0.016*s*Math.max(0,fw)+clamp(ac*0.018,-0.14,0.14),1-Math.exp(-dt*8));L(r.b.rotation,'z',0,f);L(r.b.position,'y',q.y,f);L(r.b.position,'z',0,f);L(r.b.position,'x',0,f)}
  // jelzés léptetése
  let g=r.sg;if(g&&(g.t+=dt)>g.d)g=r.sg=null;if(!g&&r.sq&&r.sq.length){const n=r.sq.shift();g=r.sg={k:n[0],d:n[1],x:n[2]||0,y:n[3]||0,z:n[4]||0,t:0};if(r.ar&&g.k[0]==='f'&&g.k!=='fup')r.fh=armSide(r,g.x,g.z)}

@@ -46,4 +46,4 @@ function tutDraw(t,ok){const s=TSTEP[t.i],e=$('tut');e.style.display='block';e.c
 function tutOff(){$('tut').style.display='none';document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'))}
 function tutEnd(){tutOff();state='trend';mark();try{localStorage.setItem('pitch11_tut','1')}catch(e){}$('tutB').style.display='none';trCard('<h1>YOU’RE READY!</h1><p>That’s the basics. Every move is listed under HELP.</p>',[['match','PLAY A MATCH'],['exit','TRAINING MENU'],['help','ALL CONTROLS']])}
 $('tut').onclick=e=>{if(e.target.closest('button')&&TR&&TR.d.tut&&state!=='paused'){TR.w=0;TUT.adv(TR)}};
-$('tutB').onclick=$('tutT').onclick=$('tutH').onclick=()=>trStart('tut');{let d=null;try{d=localStorage.getItem('pitch11_tut')}catch(e){}if(d)$('tutB').style.display='none'}
+$('tutB').onclick=$('tutT').onclick=$('tutH').onclick=()=>ldGo('train',()=>trStart('tut'),{t:'TUTORIAL',sub:'Three minutes to learn it all',col:'#0f5a34'});{let d=null;try{d=localStorage.getItem('pitch11_tut')}catch(e){}if(d)$('tutB').style.display='none'}

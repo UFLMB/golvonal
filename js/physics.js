@@ -15,7 +15,7 @@ function bodyHit(A,B,nx,nz,imp,vA,vB){ // nx,nz: A-ból B felé; imp: közeledé
  knock(V,sx,sz,full);if(own)offEv('adv',V.team);if(own)say(full?`${H.name} knocks ${V.name} to the ground. Play on!`:`${H.name} shoulders ${V.name} off the ball.`,true)}
 function separate(){const C=0.78;for(let i=0;i<players.length;i++){const A=players[i];if(A.out)continue;for(let j=i+1;j<players.length;j++){const B=players[j];if(B.out)continue;
  const a=A.pos,b=B.pos,dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);if(d>=C||d<0.001)continue;
- const nx=dx/d,nz=dz/d,q=C-d,hA=ball.owner===A&&inHands(A),hB=ball.owner===B&&inHands(B),mA=kg(A)*(A.shT>0?1.6:1),mB=kg(B)*(B.shT>0?1.6:1),oa=hA?0:hB?q:q*mB/(mA+mB),ob=hB?0:hA?q:q*mA/(mA+mB);
+ const nx=dx/d,nz=dz/d,q=C-d,hA=ball.owner===A&&inHands(A),hB=ball.owner===B&&inHands(B),st=p=>state==='cine'&&hyp(p.want.x,p.want.z)<0.1?8:1,mA=kg(A)*(A.shT>0?1.6:1)*st(A),mB=kg(B)*(B.shT>0?1.6:1)*st(B),oa=hA?0:hB?q:q*mB/(mA+mB),ob=hB?0:hA?q:q*mA/(mA+mB);
  a.x-=nx*oa;a.z-=nz*oa;b.x+=nx*ob;b.z+=nz*ob;
  const vA=A.vel.x*nx+A.vel.z*nz,vB=B.vel.x*nx+B.vel.z*nz,vn=vA-vB;
  if(vn>0&&!hA&&!hB&&!(A.slideT>0)&&!(B.slideT>0)){const J=1.08*vn/(1/mA+1/mB)*(A.team===B.team?0.5:1);A.vel.x-=nx*J/mA;A.vel.z-=nz*J/mA;B.vel.x+=nx*J/mB;B.vel.z+=nz*J/mB}

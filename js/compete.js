@@ -46,7 +46,7 @@ function cpRound(q){const c=CP.cur,f=cpMine(),R=c.fx[c.r],ko=c.k==='cup';if(f)cp
  if(s&&!c.done){c.done=s;if(s===1&&!COMP.car)CP.hon.push({k:c.k,c:c.me,n:c.n,r:c.fx.length})}if(!COMP.car)cpSave()}
 const cpName=()=>{const c=CP.cur;return c.nm&&c.k==='lg'?`${c.nm} · Matchday ${c.r+1}/${c.fx.length}`:c.k==='cup'?(c.nm?'Cup · ':'PITCH11 Cup · ')+RND(c.fx[c.r].length*2).toLowerCase().replace(/^./,x=>x.toUpperCase()):`PITCH11 League · Matchday ${c.r+1}/${c.fx.length}`};
 const compName=()=>COMP.on&&CP.cur&&CP.cur.fx[CP.cur.r]?cpName():'Friendly',drawNow=()=>CHX?'end':COMP.on?CP.cur.k==='cup'?'et':'end':drawMode;
-function compPlay(){const f=cpMine();if(!f)return;const o=f[0]===CP.cur.me?f[1]:f[0],a=cpI(CP.cur.me),b=cpI(o);if(a<0||b<0)return;$('sh').value=a;$('sa').value=b;COMP.pend=true;start()}
+function compPlay(){const f=cpMine();if(!f)return;const o=f[0]===CP.cur.me?f[1]:f[0],a=cpI(CP.cur.me),b=cpI(o);if(a<0||b<0)return;$('sh').value=a;$('sa').value=b;COMP.pend=true;ldMatch(CP.cur.n||'')}
 // Lefújáskor: eredmény a sorozatba; ha ezzel eldőlt a kupa vagy a bajnokság, jön a serlegátadó
 function compRecord(){COMP.title=null;if(!COMP.on||COMP.rec)return;COMP.rec=true;const c=CP.cur,f=cpMine();if(!f)return;const me=f[0]===c.me?0:1,o=v=>me?[v[1],v[0]]:[...v],fin=c.k==='cup'&&c.fx[c.r].length===1;
  for(const t of[0,1])for(const p of teams[t])cpRate(f[t===0?me:1-me],p.name,rating(p));

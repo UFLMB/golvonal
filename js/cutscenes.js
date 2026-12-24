@@ -37,21 +37,24 @@ function poseNow(p,k,t=0.5){setPose(p,k,t);p.age=1;p.pk=k;p.pxT=0;poseRaw(p,0,pe
 // Van-e valaki karnyújtásnyira, akivel kezet foghat, pacsizhat vagy ölelkezhet
 function mateBy(p,r=1.7){const f=o=>o!==p&&!o.out&&o.g.visible&&Math.abs(o.pos.x-p.pos.x)<r&&hyp(o.pos.x-p.pos.x,o.pos.z-p.pos.z)<r;return players.some(f)||extras.some(f)||refs.some(f)||scP.some(f)}
 function poseSnap(p,key='pq'){const s=p[key]||(p[key]={a:[new THREE.Quaternion(),new THREE.Quaternion()],e:[0,0],l:[],k:[],r:[0,0,0],o:[0,0,0],hx:0}),b=p.b;for(const i of[0,1]){s.a[i].copy(p.arms[i].quaternion);if(p.elbows)s.e[i]=p.elbows[i].rotation.x;if(p.legs)s.l[i]=[p.legs[i].rotation.x,p.legs[i].rotation.z];if(p.knees)s.k[i]=p.knees[i].rotation.x}s.r=[wrapA(b.rotation.x),b.rotation.y,wrapA(b.rotation.z)];s.o=[b.position.x,b.position.y,b.position.z];if(p.head)s.hx=p.head.rotation.x}
+const SITP=new Set(['grass','sit','slide','meditate','dive','pushup']);
 const pmV=new THREE.Quaternion(),pmW=new THREE.Quaternion();
 function poseMix(p,w,lg){const s=p.pq,b=p.b,L=(o,k,v)=>{o[k]=v+(o[k]-v)*w};for(const i of[0,1]){ik_q.copy(p.arms[i].quaternion);const a=p.arms[i].quaternion;if(!s.v)s.v=[0,0];if(p.age<0.03)s.v[i]=s.a[i].angleTo(ik_q)>2.3?1:0;if(s.v[i]&&w>0&&w<1){pmV.setFromEuler(ik_e.set(-1.25,0,i?0.2:-0.2));pmW.copy(pmV).slerp(ik_q,w);a.copy(s.a[i]).slerp(pmV,w).slerp(pmW,w)}else a.copy(s.a[i]).slerp(ik_q,w); // nagy fordulatnál elöl viszi át a karját
   if(p.elbows)L(p.elbows[i].rotation,'x',s.e[i]);if(lg&&p.legs){L(p.legs[i].rotation,'x',s.l[i][0]);L(p.legs[i].rotation,'z',s.l[i][1])}if(lg&&p.knees)L(p.knees[i].rotation,'x',s.k[i])}['x','y','z'].forEach((k,i)=>{L(b.rotation,k,s.r[i]);L(b.position,k,s.o[i])});if(p.head)L(p.head.rotation,'x',s.hx)}
-function applyPose(p,dt,T){if(!p.pose){if(p.pxT>0){p.pxT-=dt;const u=clamp(1-p.pxT/0.45,0,1),w=u*u*(3-2*u),end=p.pxT<=0,s=p.pq,b=p.b,N=p.role===undefined,k=end?(N?0:1):0.88,L=(o,x,v)=>{o[x]=v+(o[x]*k-v)*w}; // a mozdulat vége: lassan ereszti le a karját, nem rántja
+function applyPose(p,dt,T){if(!p.pose){if(p.pk){const z=p.pz;if(z&&z.T<=T&&T-z.T<0.12&&!cutNow()&&(state==='cine'||state==='menu')){const q=p.pq;p.pq=z;p.pz=q;p.pxL=SITP.has(p.pk);p.pxT=p.pxL?0.8:0.45;poseMix(p,0,p.pxL)}p.pk=null} // a jelenet félbehagyta a mozdulatot
+ if(p.pxT>0){p.pxT-=dt;const u=clamp(1-p.pxT/(p.pxL?0.8:0.45),0,1),w=u*u*(3-2*u),end=p.pxT<=0,s=p.pq,b=p.b,N=p.role===undefined,k=end?(N?0:1):0.88,L=(o,x,v)=>{o[x]=v+(o[x]*k-v)*w}; // a mozdulat vége: lassan ereszti le a karját, nem rántja
   for(const i of[0,1]){ik_q.setFromEuler(ik_e.set(0,0,i?0.15:-0.15));const a=p.arms[i].quaternion;if(!end||N)a.slerp(ik_q,end?1:0.25);ik_q.copy(a);a.copy(s.a[i]).slerp(ik_q,w);if(p.elbows)L(p.elbows[i].rotation,'x',s.e[i])}
-  L(b.rotation,'x',s.r[0]);L(b.rotation,'z',s.r[2]);L(b.position,'x',s.o[0]);L(b.position,'z',s.o[2]);if(!p.vel||end)b.position.y*=end?0:Math.exp(-dt*13)}return}
+  L(b.rotation,'x',s.r[0]);L(b.rotation,'z',s.r[2]);L(b.position,'x',s.o[0]);L(b.position,'z',s.o[2]);if(p.pxL&&p.legs&&!N){for(const i of[0,1])if(s.l[i]){L(p.legs[i].rotation,'x',s.l[i][0]);L(p.legs[i].rotation,'z',s.l[i][1]);if(p.knees)L(p.knees[i].rotation,'x',s.k[i])}L(b.position,'y',s.o[1])}else if(!p.vel||end)b.position.y*=end?0:Math.exp(-dt*13)}return} // ülésből, térdelésből fokozatosan áll fel
  const fresh=p.pz&&p.pz.T<=T&&T-p.pz.T<0.12,last=()=>{if(fresh){const q=p.pq;p.pq=p.pz;p.pz=q}else poseSnap(p)};const end=p.poseT-dt<=0;if(end||!p.age||p.pk!==p.pose){last();p.pk=p.pose}const k=p.pose;poseRaw(p,dt,T);
- if(end){p.pk=null;p.pxT=0.45;poseMix(p,0,false)}else if(p.age<0.32)poseMix(p,ez(p.age/0.32),LEGP.has(k));poseSnap(p,'pz');p.pz.T=end?-9:T}
+ if(end){p.pk=null;p.pxL=SITP.has(k);p.pxT=p.pxL?0.8:0.45;poseMix(p,0,false)}else if(cutNow())p.age=Math.max(p.age,0.33);else if(p.age<0.32)poseMix(p,ez(p.age/0.32),LEGP.has(k));poseSnap(p,'pz');p.pz.T=end?-9:T}
 function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbows,Lg=p.legs,K=p.knees,e=(i,x)=>{if(E)E[i].rotation.x=x},kx=(i,x)=>{if(K)K[i].rotation.x=x},h0=0.94*(p.h||1.8)/1.8,S=Math.sin(T*7);
  if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.set(0,0,0);A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);if(E)E.forEach(q=>q.rotation.x=0);if(Lg)Lg.forEach(q=>{q.rotation.y=q.rotation.z=0});if(p.head)p.head.rotation.x=0;return}
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
   case'fist':A[0].rotation.set(0,0,-0.15);A[1].rotation.set(-2.05+Math.sin(T*9)*0.28,0,0.16);e(0,-0.35);e(1,-1.15-Math.sin(T*9)*0.25);break;
   case'head':hd(p,0,-0.1,1.73,0.03,-1,0.25,0.1);hd(p,1,0.1,1.73,0.03,1,0.25,0.1);b.rotation.x=0.06+0.03*Math.sin(T*1.7);if(p.head)p.head.rotation.x=0.18;break;
-  case'down':hunch(p,0.5);A[0].rotation.set(0.15,0,-0.12);A[1].rotation.set(0.15,0,0.12);e(0,-0.3);e(1,-0.3);if(p.head)p.head.rotation.x=0.35;break;
+  case'down':{const v=p.vel&&hyp(p.vel.x,p.vel.z)>0.35?1:0,w=p.dnW=p.age<0.05||p.dnW===undefined?v:p.dnW+(v-p.dnW)*Math.min(1,dt*7),l=Lg&&w>0?[...Lg,...(K||[])].map(q=>q.rotation.x):null;hunch(p,0.5);b.rotation.x=0.5-0.3*w;b.position.y*=1-w;b.position.z*=1-w;if(l)[...Lg,...(K||[])].forEach((q,i)=>q.rotation.x+=(l[i]-q.rotation.x)*w)} // járás közben a láb tovább lép
+   A[0].rotation.set(0.15,0,-0.12);A[1].rotation.set(0.15,0,0.12);e(0,-0.3);e(1,-0.3);if(p.head)p.head.rotation.x=0.35;break;
   case'slide':A[0].rotation.set(0,0,-2.6);A[1].rotation.set(0,0,2.6);e(0,-0.2);e(1,-0.2);b.rotation.x=-0.3+0.03*Math.sin(T*2.2+(p.num||0));b.rotation.z=0.03*Math.sin(T*1.7+(p.num||0)*1.3);b.position.y=-0.42;if(Lg){Lg[0].rotation.set(-0.05,0,-0.2);Lg[1].rotation.set(-0.05,0,0.2)}kx(0,2);kx(1,2);break;
   case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;break;
   case'card':A[1].rotation.set(-2.95+0.035*Math.sin(T*3.1),0,0.06+0.03*Math.sin(T*2.3));e(1,-0.05);A[0].rotation.set(0.05,0,-0.15);if(p.head)p.head.rotation.x=0.05*Math.sin(T*2);break;
@@ -99,13 +102,16 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
 function toTunnel(p){const x=p.team?0.9:-0.9;if(p.pos.z>-(HH+1.5)&&hyp(p.pos.x-x,p.pos.z+HH+1)>1.2)steer(p,x,-(HH+1),3);else steer(p,x,-(HH+24),2.2)}
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
 function playCine(shots,end,min=5){for(const q of shots)if(!q.cam)q.cam=()=>[cam.position.clone(),camLook.clone()];const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
- cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden'}
+ cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden';cineCut()}
+// Vágás: az új beállítás első képkockája már az új kamerából, a helyükön álló szereplőkkel látszik
+function cineCut(){const c=cine;if(!c||c.sub)return;c.sub=1;c.cut=true;cineTick(0.002);if(cine===c){c.sub=0;const f=p=>{if(p.out||p.pose||p.acT>0||!p.st||!p.vel||!p.knees||p.dvA>0||p.spA>0||p.kickT>0||p.fallT>0||p.slideT>0)return;p.pk=null;p.pxT=0;for(let i=0;i<8;i++)animate(p,0.03)};players.forEach(f);extras.forEach(f)}}
+const cutNow=()=>state==='cine'&&cine&&cine.t<0.045;
 function shotStart(q){for(const c of coaches)if(c.vel)c.vel.set(0,0,0);if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
 function cineTick(dt){const c=cine,sh=c.shots[c.i],dt0=dt;c.t+=dt;c.T+=dt;if(sh.slow)dt*=sh.slow(c.t);sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
  if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<(sh.all?200:60)){restless(p,dt);animate(p,dt)}
  const[P,L]=sh.cam(c.t);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
  cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);if(sh.after)sh.after(dt0,c.t);
- if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else shotStart(c.shots[c.i])}}
+ if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{shotStart(c.shots[c.i]);if(cine===c)cineCut()}}}
 function endCine(){gripOff();if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
 function faceTo(p,x,z){const dx=x-p.pos.x,dz=z-p.pos.z,l=hyp(dx,dz);if(l>0.05)p.dir.set(dx/l,0,dz/l)}
 // Véletlen gesztusok: kb. 1-2 másodpercenként egy, beszédnél a száj is mozog

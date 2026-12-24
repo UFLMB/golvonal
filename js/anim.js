@@ -147,17 +147,17 @@ function headPose(p,dt){const b=p.b,H=p.h||1.8;let w=0,c=null;
 function act1(p,k,d){if(p.acK===k&&p.acT>0&&Math.abs(p.acD-d)<0.01)return;p.acK=k;p.acD=p.acT=d}
 function trick(p,k,d){p.trK=k;p.trD=p.trT=d}
 // Menüben és átvezetőben nem pördül meg egy kocka alatt: természetes tempóban fordul; vágásnál azonnal jó irányban áll
-function yawSoft(p,dt){const a=Math.atan2(p.dir.x,p.dir.z),q=state==='menu'||state==='cine',cut=p.ywF===undefined||hyp(p.pos.x-p.ywX,p.pos.z-p.ywZ)>0.8||state==='cine'&&cine&&cine.t<0.05;let y=a;if(q&&!cut){const d=wrapA(a-p.ywF);y=p.ywF+clamp(d*Math.min(1,dt*7),-dt*4.2,dt*4.2);if(Math.abs(d)>0.5&&hyp(p.vel.x,p.vel.z)<0.4)p.ph+=dt*4}p.ywF=wrapA(y);p.ywX=p.pos.x;p.ywZ=p.pos.z;return p.ywF}
+function yawSoft(p,dt){const a=Math.atan2(p.dir.x,p.dir.z),q=state==='menu'||state==='cine',cut=p.ywF===undefined||hyp(p.pos.x-p.ywX,p.pos.z-p.ywZ)>0.8||state==='cine'&&cine&&cine.t<0.01;let y=a;if(q&&!cut){const d=wrapA(a-p.ywF);y=p.ywF+clamp(d*Math.min(1,dt*7),-dt*4.2,dt*4.2);if(Math.abs(d)>0.5&&hyp(p.vel.x,p.vel.z)<0.4)p.ph+=dt*4}p.ywF=wrapA(y);p.ywX=p.pos.x;p.ywZ=p.pos.z;return p.ywF}
 function move(p,dt){slipTick(p,dt);if(p.stT>0||p.stCd>0)stumble(p,dt);if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
  if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
  {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
  if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt,pa=clamp(dx*ux+dz*uz,-gr,acc*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
  else{const l=hyp(dx,dz),m=acc*1.5*dt;if(l>m){dx*=m/l;dz*=m/l}p.vel.x+=dx;p.vel.z+=dz}}
  const lz=state==='cine'||state==='menu'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
- const ws=hyp(p.want.x,p.want.z);
+ const ws=hyp(p.want.x,p.want.z),flip=(x,z)=>{const c=p.dir.x*x+p.dir.z*z;if(c<-0.85){const s=p.dir.x*z-p.dir.z*x<0?-1:1,q=0.5*s;p.dir.set(p.dir.x-p.dir.z*q,0,p.dir.z+p.dir.x*q);const l=hyp(p.dir.x,p.dir.z);p.dir.x/=l;p.dir.z/=l}}; // pont hátrafelé is elindul a fordulás
  if(p.slideT>0){p.dir.set(p.sdx,0,p.sdz)}
- else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){const f=Math.min(1,dt*10);p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
- else if(ws<=0.3&&ball.owner!==p){const E=p.eye||ball.pos,dx=E.x-p.pos.x,dz=E.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*4);p.dir.x+=(dx/l-p.dir.x)*f;p.dir.z+=(dz/l-p.dir.z)*f;const m=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=m;p.dir.z/=m}
+ else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){flip(p.want.x/ws,p.want.z/ws);const f=Math.min(1,dt*10);p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
+ else if(ws<=0.3&&ball.owner!==p){const E=p.eye||ball.pos,dx=E.x-p.pos.x,dz=E.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*4);flip(dx/l,dz/l);p.dir.x+=(dx/l-p.dir.x)*f;p.dir.z+=(dz/l-p.dir.z)*f;const m=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=m;p.dir.z/=m}
  if(p.role==='GK'&&state!=='cine'&&ball.owner!==p&&(p.dvA>0||(rushT<=0||p.team)&&Math.abs(p.pos.x+AD[p.team]*HW)<9)){const ad=AD[p.team],dv=p.dvA>0,dx=dv?ad:ball.pos.x-p.pos.x,dz=dv?0:ball.pos.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*(dv?22:9));let x=p.dir.x+(dx/l-p.dir.x)*f,z=p.dir.z+(dz/l-p.dir.z)*f;const m=hyp(x,z)||1;p.dir.set(x/m,0,z/m)} // a kapus oldalazva, a labdával szemben mozog
  if(p.spA>0)p.dir.set(p.spX,0,p.spZ);
  p.g.rotation.y=yawSoft(p,dt);animate(p,dt);
