@@ -3,7 +3,7 @@ const DRB={T:0,o:null,vx:0,vz:0,t:0,n:0,mx:0};
 function dribble(o,dt){const b=ball.pos,D=DRB,s=hyp(o.vel.x,o.vel.z),dx=o.dir.x,dz=o.dir.z,fr=0.46,X=o.pos.x+dx*fr,Z=o.pos.z+dz*fr;ball.sn=null;if(o.rbT>0){o.rbT-=dt;const k=Math.exp(-dt*1.6);o.vel.x*=k;o.vel.z*=k;rbBall(o,clamp(1-o.trT/RB.D,0,RB.go));D.o=null;D.t=0;if(o.rbT<=0||!(o.trT>0)){o.rbT=0;if(state==='play')rbGo(o)}return}if(o.hhT>0){o.hhT-=dt;hhBall(o,clamp(1-o.trT/HH2.D,0,1));D.o=o;D.t=0;D.vx=o.vel.x;D.vz=o.vel.z;if(o.hhT<=0||!(o.trT>0)){o.hhT=0;o.psT=0.7;o.psG=1;o.boostT=0.4;o.bdx=dx;o.bdz=dz}return}let rx=b.x-o.pos.x,rz=b.z-o.pos.z,d=hyp(rx,rz);
  if(o.psT>0){o.psT-=dt;if(o.psG){o.psG=0;D.o=o;D.vx=dx*(s+3.7);D.vz=dz*(s+3.7);D.t=0}}
  if(d>2.7||state!=='play'){b.set(X,R,Z);D.o=o;D.vx=o.vel.x;D.vz=o.vel.z;D.t=0;rx=X-o.pos.x;rz=Z-o.pos.z;d=fr}
- if(D.o!==o){D.o=o;D.vx=o.vel.x;D.vz=o.vel.z;D.t=0}
+ if(D.o!==o){if(!(D.vy>0))D.vy=0;D.o=o;D.vx=o.vel.x;D.vz=o.vel.z;D.t=0}
  D.t+=dt;const v0=hyp(D.vx,D.vz),dec=(s>6?4.6:s>3?3.6:2.8)*(0.6+0.4*rollK());if(v0>0.01){const k=Math.max(0,v0-dec*dt)/v0;D.vx*=k;D.vz*=k}
  b.x+=D.vx*dt;b.z+=D.vz*dt;rx=b.x-o.pos.x;rz=b.z-o.pos.z;const al=rx*dx+rz*dz,la=-rx*dz+rz*dx,dri=o.st.dri??o.st.pas??70,close=!(o.psT>0)&&(o===user&&(btn.b2||charge>0)||o.stT>0||nearestOpp(o).d<1.9);
  const imp=(x,z,m)=>{const T=D.T=0.2+0.012*s;let u=(x-b.x)/T,w=(z-b.z)/T;const k=Math.min(1,(m||6.5)/(hyp(u,w)||1));D.vx=o.vel.x+u*k;D.vz=o.vel.z+w*k;o.tch={t:0,i:la>0?1:0,x:b.x,z:b.z};D.t=0;D.n++};
@@ -18,4 +18,4 @@ function dribble(o,dt){const b=ball.pos,D=DRB,s=hyp(o.vel.x,o.vel.z),dx=o.dir.x,
    if(d<0.86){if(D.t>0.17){const e=0.2+s*0.05;imp(X+dx*e,Z+dz*e,8)}} // kanyarban egy-egy külön érintés (belső, külső, talp), köztük egyenesen gurul
    else if(m>0.5&&!(o.psT>0)){go(Math.max(s,Math.min(m,5)));if(D.t>0.6&&d<1.2)imp(X,Z)}} // kanyarban, fékezésnél talppal, belsővel visszahúzza
  }
- b.y=b.y>R+0.01?Math.max(R,b.y-dt*4.5):R;b.x=clamp(b.x,-HW-R*0.9,HW+R*0.9);b.z=clamp(b.z,-HH-R*0.9,HH+R*0.9);D.mx=Math.max(D.mx,hyp(b.x-o.pos.x,b.z-o.pos.z));ball.vel.set(D.vx,0,D.vz);ball.w.set(D.vz/R,0,-D.vx/R);spinVis(dt)}
+ if(b.y>R+0.01||D.vy>0){D.vy=(D.vy||0)-G*dt;b.y+=D.vy*dt;if(b.y<=R){b.y=R;D.vy=D.vy<-1.6?-D.vy*0.35:0}}else{b.y=R;D.vy=0}b.x=clamp(b.x,-HW-R*0.9,HW+R*0.9);b.z=clamp(b.z,-HH-R*0.9,HH+R*0.9);D.mx=Math.max(D.mx,hyp(b.x-o.pos.x,b.z-o.pos.z));ball.vel.set(D.vx,0,D.vz);ball.w.set(D.vz/R,0,-D.vx/R);spinVis(dt)}

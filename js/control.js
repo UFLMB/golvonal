@@ -1,12 +1,13 @@
 // PITCH11 – Gépi döntések, játékosváltás, autoplay, a játékos irányítása
-function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;
+function ownerAI(p,dt){const ad=AD[p.team],gx=ad*HW;p.think-=dt;if(p.wuT>0){p.wuT-=dt;const near=hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)<1.25;if(p.wuT<=0&&!near&&p.wuT>-0.5)p.wuT=0.001;else if(p.wuT<=0){p.wuT=0;shoot(...p.wuA)}return}
  if(p.role==='GK'){if(p.thr){p.want.set(0,0,0);return}if((p.pos.x+gx)*ad<6)p.want.set(ad*2.5,0,0);else p.want.set(0,0,0);p.hold+=dt;const near=nearestOpp(p).d;if(p.hold>(p.bp?(near<9?0.15:0.7):near<14?4:2)){if((near<14&&Math.random()<0.5)||!gkBuild(p))gkPunt(p)}return}
  if(p.boostT>0){p.boostT-=dt;const s=spd(p,true)*1.2;p.want.set(p.bdx*s,0,p.bdz*s);return}
  const dG=hyp(gx-p.pos.x,p.pos.z),o=nearestOpp(p);
+ if(p.holdT>0&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)>1.5)p.holdT=Math.max(p.holdT,dt*2);
  if(p.holdT>0){p.holdT-=dt;if(o.p&&o.d<3){shield(p,o.p,dt);p.want.set(0,0,0);if(p.holdT<=0)aiPass(p);return}p.holdT=0}
- if(p.think<=0&&ball.protect<=0){p.think=D.think;
+ if(p.think<=0&&ball.protect<=0&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)<1.5){p.think=D.think;
   const clear=D.smart<2||!laneBlocked(p.pos,{x:gx,z:0},p.team)||dG<12;
-  if(dG<(TR?24:27)&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:(dG<18?0.8:dG<23?0.42:0.18)*(1+0.35*ment(p.team)))){const K=teams[1-p.team][0],kd=hyp(K.pos.x-p.pos.x,K.pos.z-p.pos.z);if(dG>8&&kd<dG*0.72&&kd>2.5&&Math.random()<0.25){shoot(p,0.5,false,false,false,'u');return}shoot(p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35);return}
+  if(dG<(TR?24:27)&&(clear||(dG<16&&Math.random()<0.3))&&Math.random()<(dG<14?0.95:(dG<18?0.8:dG<23?0.42:0.18)*(1+0.35*ment(p.team)))){const K=teams[1-p.team][0],kd=hyp(K.pos.x-p.pos.x,K.pos.z-p.pos.z);if(dG>8&&kd<dG*0.72&&kd>2.5&&Math.random()<0.25){p.wuT=0.17;p.wuA=[p,0.5,false,false,false,'u'];return}p.wuT=0.17;p.wuA=[p,rnd(0.5,0.9),false,dG<22&&Math.random()<0.35];return}
   const X=p.pos.x*ad,M=ment(p.team);
   if(X>HW-25&&Math.abs(p.pos.z)>11&&Math.random()<(X>HW-13?0.8:0.38)&&crossBall(p))return;
   if(X<-HW+27&&o.d<2.4&&p.role!=='F'&&Math.random()<0.3-0.1*M){clearBall(p);return}

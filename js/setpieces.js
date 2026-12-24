@@ -26,7 +26,7 @@ function setPiece(t,x,z,type){if(LAW.miss){missEnd();return}if(type!=='kick'||st
  let dx=gx-x,dz=-z;if(type==='thr'||type==='gk'){dx=ad*20;dz=-z*0.5}if(type==='kick'){dx=-ad;dz=0.01}
  const l=hyp(dx,dz)||1;tk.dir.set(dx/l,0,dz/l);setDir0={x:dx/l,z:dz/l};setCam=type==='pen'?'behind':(type==='corner'||type==='fk')&&Math.random()<0.6?'behind':'tv';tk.pos.set(x-tk.dir.x*0.7,0,z-tk.dir.z*0.7);
  ball.owner=tk;ball.lastTouch=t;ball.last=tk;tk.hold=0;setTaker=tk;ball.noOff=type==='thr'||type==='corner'||type==='gk';
- for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=p.rbT=p.hhT=p.ftT=p.psT=0;p.stun=0;p.stT=0;p.path=null}
+ for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=p.rbT=p.wuT=p.jgT=p.dqT=p.airT=p.hhT=p.ftT=p.psT=0;p.stun=0;p.stT=0;p.path=null}
  boxG=null;if(type==='gk')goalKickSetup(t,ad);
  if(type==='corner')cornerSetup(t,tk,ad,Math.sign(z)||1);
  if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&(!PLK||PLK.role==='GK'))gk.guess=0;tk.lean=Math.random()<0.5?-1:1;
