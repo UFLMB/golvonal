@@ -33,7 +33,7 @@ function warmSet(){kickoffPlace();bm.visible=false;ball.owner=null;ball.pos.set(
  for(let i=0;i<50;i++){warmTick(1/30);for(const p of players)if(!p.out)move(p,1/30)} // mire a kép megjelenik, már mindenki mozgásban van
  shCount=shCount||crowdFar.count;crowdFar.count=Math.floor(shCount*0.5)}
 function cineWarm(done){const u=(dt,tt,T)=>{warmTick(dt);crowd(0.03);if(shCount)crowdFar.count=Math.floor(shCount*(0.5+T*0.03))},k=Math.random()<0.6?0:1,s=1-k,G1=()=>shDrill.find(g=>g.k==='p'&&g.team===k&&!g.pair),G2=()=>shDrill.find(g=>g.k==='p'&&g.team===s&&g.pair),v=Math.random()<0.5;
- playCine(vary('warm',[{dur:2.7,start:()=>{warmSet();ovl(`<h3>WARM-UP</h3>${kits[0].n} – ${kits[1].n} · SDG Stadium`)},upd:u,cam:t=>v?[V3(-24+t*7,17-t*2.2,40-t*2),V3(-8+t*5,0,-4)]:[V3(6-t*4,6+t*3,41),V3(0,0.5,-6)]},
+ playCine(vary('warm',[{dur:2.7,start:()=>{warmSet();ovl(`<h3>WARM-UP</h3>${kits[0].n} – ${kits[1].n} · ${esc(stadName())}`)},upd:u,cam:t=>v?[V3(-24+t*7,17-t*2.2,40-t*2),V3(-8+t*5,0,-4)]:[V3(6-t*4,6+t*3,41),V3(0,0.5,-6)]},
   {dur:2.4,upd:u,cam:t=>{const g=G1(),a=0.9+t*0.28;return[V3(g.c[0]+Math.cos(a)*8.2,1.55,g.c[1]+Math.sin(a)*8.2),V3(g.c[0],0.95,g.c[1])]}},
   {dur:2.6,upd:u,cam:t=>v?[V3(shX(k,-3.6),2.2,(k?-1:1)*(3-t*0.25)),V3(shX(k,12),0.7,(k?-1:1)*-0.6)]:[V3(shX(k,21-t*0.5),1.7,(k?-3:3)*2.6),V3(shX(k,5),1,0)]},
   {dur:2.3,start:()=>{const p=G2().star;ovl(`<h3>ONE TO WATCH</h3>${crest(s)}#${p.num} ${p.name} · ${p.role} ${p.st.ovr}`)},upd:u,cam:t=>{const p=G2().star,q=G2().P[1],dx=p.pos.x-q.pos.x,dz=p.pos.z-q.pos.z,l=hyp(dx,dz)||1;return[V3(p.pos.x-dx/l*3.3+dz/l*(1.5-t*0.2),1.55,p.pos.z-dz/l*3.3-dx/l*(1.5-t*0.2)),V3(p.pos.x,1.2,p.pos.z)]}}],{u,k}),()=>{ovlOff();showOff();done()},10)}

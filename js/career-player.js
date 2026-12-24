@@ -1,7 +1,7 @@
 // PITCH11 – Játékos-karrier: a saját focistád útja. Bizalom, kezdőhely, tapasztalat, képességek, rivális, szerződés, élet a pályán kívül, díjak
 const PCK='pitch11_pcar',caRead=k=>{try{const q=JSON.parse(localStorage.getItem(k)||'null');return q&&q.v===1?q:null}catch(e){return null}};
 let caPg='',plD=null;
-try{if(localStorage.getItem('pitch11_carm')==='p'){const q=caRead(PCK);if(q)CA=q}}catch(e){}
+try{{const m=localStorage.getItem('pitch11_carm'),q=m==='p'?caRead(PCK):m==='o'?caRead('pitch11_ccar'):null;if(q)CA=q}}catch(e){}
 const caMode=m=>{try{localStorage.setItem('pitch11_carm',m)}catch(e){}};
 const plP=()=>caGet(CA.pl.i)||caSq().find(p=>p.pl),plCash=k=>k>=1000?`€${(k/1000).toFixed(k>=1e4?1:2)}M`:`€${Math.round(k)}K`,plFans=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+'K':Math.round(n);
 // Posztonként mi számít az összesített erőben

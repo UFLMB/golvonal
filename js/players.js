@@ -30,7 +30,7 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
   const sh=new THREE.Group();sh.position.set(sd*0.24*bd,hy+0.53*k,0);sh.rotation.z=sd*0.15;b.add(sh);const el=new THREE.Group();el.position.y=-0.29*k;sh.add(el);arms.push(sh);elbows.push(el);const G=(x,y,z,q)=>{const g=new THREE.Group();g.position.set(x,y,z);q.add(g);return g},f1=G(0,-0.308*k,0.012,el),f2=G(0,-0.034*k,0.007,f1);fing.push([f1,f2,G(-sd*0.004,-0.258*k,0.028,el)])}
  if(num!==''){const nc=document.createElement('canvas');nc.width=nc.height=256;const n2=nc.getContext('2d');n2.fillStyle=hex(kit.num);n2.textAlign='center';let fs=38;const nm0=(name||'').toUpperCase();do{n2.font=`700 ${fs}px 'Barlow Condensed',system-ui`;fs-=2}while(n2.measureText(nm0).width>216&&fs>16);n2.fillText(nm0,128,54);n2.font="800 176px 'Barlow Condensed',system-ui";n2.fillText(num,128,214);
   const tx=new THREE.CanvasTexture(nc);tx.anisotropy=4;const g=new THREE.PlaneGeometry(0.3*bd,0.32*k,8,6),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/k+1.32,rx=(y>1.4?0.198:0.168+0.03*clamp((y-1.2)/0.2,0,1))*bd,rz=y>1.42?0.122-0.2*(y-1.45):y<1.25?0.121:0.129;q.setZ(i,rz*Math.sqrt(Math.max(0.05,1-(x/rx)**2))-0.002+0.004)}g.computeVertexNormals(); // a hát ívére simul
-  const nm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));nm.position.set(0,1.32*k,0);nm.rotation.y=Math.PI;b.add(nm)}
+  const nm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));nm.position.set(0,1.32*k,0);nm.rotation.y=Math.PI;b.add(nm)}if(kit.cr)kitFront(kit,b,bd,k,gk);
  const _d={b,det,on:true,rig:{fing,legs,knees,arms,elbows,head,face},body:{L,kit,gk,cap},m:null,hi:null,lo:null};DETS.push(_d);lodF=5;b.userData.det=_d;if(DETS.length>500)DETS=DETS.filter(d=>{let o=d.b;while(o.parent)o=o.parent;return o===scene});
  return{b,legs,knees,arms,elbows,head,eyes,mouth}}
 // LOD: közelről részletes, távolról egyszerűbb háló; mindkettő egyetlen rajzolás
@@ -43,13 +43,13 @@ let DETS=[],lodF=0;function lodTick(){for(const d of DETS)if(d.m)d.m.visible=sho
  {const M=DR.q==='low'?7:DR.q==='med'?10:14,Q=[];for(const d of DETS){const e=d.b.matrixWorld.elements;d.q=(e[12]-cx)**2+(e[13]-cy)**2+(e[14]-cz)**2;if(d.q<lim)Q.push(d.q)}if(Q.length>M)lim=Q.sort((a,b)=>a-b)[M]} // tömegben csak a legközelebbiek kapnak részletes testet
  for(const d of DETS){if(!inScene(d.b)){if(d.seen||d.m){bodyDrop(d);d.dead=gone=true}continue}d.seen=true;const on=d.q<lim;if(d.m&&on===d.on)continue;bodyShow(d,on)}
  if(gone)DETS=DETS.filter(d=>!d.dead)}
-function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),_fv=L.fv=name+num,R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:(k.so??k.c),num:gk?0x111111:k.num,band:gk?null:k.band,full:gk?0:k.full},gk,num,name,L.cap);
+function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),_fv=L.fv=name+num,R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:(k.so??k.c),num:gk?0x111111:k.num,band:gk?null:k.band,full:gk?0:k.full,pt:gk?0:k.pt,c2:k.c2,...(k.cr&&k.own?{cr:k.cr,sp:k.sp,s:k.s,fy:k.fy}:{})},gk,num,name,L.cap);
  g.add(R.b);scene.add(g);g.position.set(base.x,0,base.z);
  return{g,b:R.b,pos:g.position,legs:R.legs,knees:R.knees,arms:R.arms,elbows:R.elbows,eyes:R.eyes,mouth:R.mouth,head:R.head,look:L,h:L.h,team:t,role,i,name,num,st,base:{...base},vel:new THREE.Vector3(),want:new THREE.Vector3(),dir:new THREE.Vector3(AD[t],0,0),ph:Math.random()*6,stun:0,think:0,hold:0,react:7,slideT:0,boostT:0,immune:0,skillCd:0,yc:0,out:false,guess:0,sta:100,jumpT:0,trT:0,acT:0,idT:0,callT:Math.random()*6,hitCd:0,shT:0,fallT:0,duel:0,holdT:0,foot:L.foot??((num*7+i)%4===0?0:1)}}
 function applyForm(t,k){formOf(k).forEach(([role,x,z],j)=>{const p=teams[t][j+1];if(!p)return;p.role=role;p.base={x:x*AD[t],z:z*AD[t]}})}
 function buildTeams(hi,ai){subClear();players.forEach(p=>scene.remove(p.g));players=[];teams=[[],[]];benches=[[],[]];subsLeft=[5,5];aiSubStage=0;
- const hc=CLUBS[hi],acl=CLUBS[ai],cd=(a,b)=>Math.abs((a>>16)-(b>>16))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255));
- const away=cd(hc.c,acl.c)<150?{c:hc.c===0xf2f2f2?0x252525:0xf2f2f2,sh:hc.c===0xf2f2f2?0x252525:0xf2f2f2,num:acl.c===0xf2f2f2?0x111111:acl.c}:acl;
+ const hc=ocKit(CLUBS[hi]),acl=CLUBS[ai],cd=(a,b)=>Math.abs((a>>16)-(b>>16))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255));
+ const away=cd(hc.c,acl.c)<150?{pt:0,c:hc.c===0xf2f2f2?0x252525:0xf2f2f2,sh:hc.c===0xf2f2f2?0x252525:0xf2f2f2,num:acl.c===0xf2f2f2?0x111111:acl.c}:acl;
  kits=[{...hc,ci:hi,form:formKey},{...acl,...away,n:acl.n,s:acl.s,ci:ai,form:AIF[ai%5]}];
  [hi,ai].forEach((ci,t)=>{const r=rng(ci*977+13),club=CLUBS[ci];F.forEach(([role,x,z],i)=>{
   const R0=club.roster&&club.roster[i],st=R0?{...R0.st}:mkStats(r,club.ovr,role),g0=SUR[Math.floor(r()*SUR.length)],name=R0?R0.name:g0,LK=club.car?{}:LOOKS[club.n]||{},sv=LK[i],look=celIdx(sv?{...sv}:{...genLook(rng(ci*131+i*7+5),role),...(R0?R0.look:{})});if(!sv&&!(R0&&'cap'in R0.look))look.cap=i===6&&!Object.values(LK).some(v=>v.cap)&&!(club.roster&&club.roster.some(q=>q.look.cap));const p=makeP(t,role,{x:x*AD[t],z:z*AD[t]},st,sv&&sv.nm?sv.nm:name,R0?R0.num:NUMS[i],i,r,look);p.name0=name;p.club=R0&&R0.club||'';players.push(p);teams[t].push(p)});
@@ -58,7 +58,7 @@ function buildTeams(hi,ai){subClear();players.forEach(p=>scene.remove(p.g));play
   if(!t)sqApply(club,F);applyForm(t,t?AIF[ai%5]:formKey);if(!t)sqPenalty()});
  $('hn').textContent=kits[0].s;$('an').textContent=kits[1].s;
  $('hc').style.background=hex(kits[0].c);$('ac').style.background=hex(kits[1].c);
- recolorCrowd();sbS='';buildDecor()}
+ stadFor();recolorCrowd();sbS='';buildDecor()}
 function doSub(t,i,j){const old=teams[t][i],b=benches[t][j];if(!old||old.out||!b||subsLeft[t]<=0)return false;benches[t].splice(j,1);
  const p=makeP(t,old.role,old.base,b.st,b.name,b.num,i,Math.random,b.look);p.pos.copy(old.pos);p.dir.copy(old.dir);p.yc=0;if(refs.length){old.g.visible=false;subG.push(old)}else scene.remove(old.g);
  p.club=b.club||'';p.nr=b.role;p.oi=b.oi;pzEv('s',t,b.name,'for '+old.name);p.in0=clock;teams[t][i]=p;players[players.indexOf(old)]=p;if(user===old)setUser(p);if(ball.owner===old)ball.owner=p;if(setTaker===old)setTaker=p;if(ball.target===old)ball.target=null;if(ball.last===old)ball.last=p;

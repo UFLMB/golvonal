@@ -145,7 +145,7 @@ function startReplay(){if(rpBuf.length>40){state='replay';rpG=Math.min(rpG,rpBuf
 // Felvezetés és levezetés (intro, outro)
 let ST={};const crest=k=>`<span class="cr" style="background:${hex(kits[k].c)};color:${hex(kits[k].num)}">${kits[k].s}</span>`;
 function ovl(h){const e=$('ovl');e.innerHTML=h;e.classList.add('show')}function ovlOff(){$('ovl').classList.remove('show')}
-function matchCard(){return`<h3>${crest(0)}${kits[0].n} – ${kits[1].n}${crest(1).replace('margin-right:6px','margin-left:6px')}</h3>SDG Stadium · ${compName()} · ${wxText()}<br>Overall: ${CLUBS[kits[0].ci].ovr} – ${CLUBS[kits[1].ci].ovr} · Difficulty: ${D.n}`}
+function matchCard(){return`<h3>${crest(0)}${kits[0].n} – ${kits[1].n}${crest(1).replace('margin-right:6px','margin-left:6px')}</h3>${esc(stadName())} · ${compName()} · ${wxText()}<br>Overall: ${CLUBS[kits[0].ci].ovr} – ${CLUBS[kits[1].ci].ovr} · Difficulty: ${D.n}`}
 function lineup(k){const tm=teams[k];return`<h3>${crest(k)}${kits[k].n} · ${FN[kits[k].form]}</h3><div class="g2">${tm.map(p=>`<span>${p.num} ${p.name} <small>${p.role} ${p.st.ovr}</small></span>`).join('')}</div>`}
 function placeBases(){for(const p of players)if(!p.out){p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.g.rotation.y=Math.atan2(AD[p.team],0);p.vel.set(0,0,0)}}
 function motmPick(){let b=null,bs=-1;for(const p of players){if(p.out)continue;const v=rating(p)+(p.goals||0)*0.01+p.st.ovr/1e4;if(v>bs){bs=v;b=p}}return b}

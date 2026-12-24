@@ -5,7 +5,7 @@ const sbC=document.createElement('canvas');sbC.width=512;sbC.height=224;const sb
 for(const sx of[-1,1]){const X=sx*(HW+4),Z=-(HH+30),m=new THREE.Mesh(new THREE.PlaneGeometry(18,7.9),new THREE.MeshBasicMaterial({map:sbT}));m.position.set(X,31,Z);m.rotation.y=Math.atan2(-X,-Z);scene.add(m);
  const fr=new THREE.Mesh(new THREE.BoxGeometry(19,8.8,0.6),wallM);fr.position.copy(m.position);fr.rotation.y=m.rotation.y;fr.translateZ(-0.35);scene.add(fr)}
 function drawSB(){if(!kits[1])return;const t=`${kits[0].s} ${score[0]} – ${score[1]} ${kits[1].s}|${SO.on||SO.w>=0?'PENS '+soTxt():minute()+"'"}`;if(t===sbS)return;sbS=t;const g=sbX;
- g.fillStyle='#05070c';g.fillRect(0,0,512,224);g.fillStyle='#3ad16b';g.font='bold 26px system-ui';g.textAlign='center';g.fillText('SDG STADIUM',256,40);
+ g.fillStyle='#05070c';g.fillRect(0,0,512,224);g.fillStyle='#3ad16b';g.font='bold 26px system-ui';g.textAlign='center';g.fillText(stadName().toUpperCase(),256,40);
  g.fillStyle=hex(kits[0].c);g.fillRect(24,70,150,90);g.fillStyle=hex(kits[1].c);g.fillRect(338,70,150,90);
  g.font='bold 44px system-ui';g.fillStyle=hex(kits[0].num);g.fillText(kits[0].s,99,130);g.fillStyle=hex(kits[1].num);g.fillText(kits[1].s,413,130);
  g.fillStyle='#fff';g.font='bold 72px system-ui';g.fillText(`${score[0]}-${score[1]}`,256,140);g.font='bold 30px system-ui';g.fillStyle='#ffd400';g.fillText(t.split('|')[1],256,200);sbT.needsUpdate=true}
@@ -104,7 +104,7 @@ const confN=300,conf=new THREE.InstancedMesh(new THREE.PlaneGeometry(0.14,0.09),
 function confStart(t){const sd=Math.sign(ball.pos.x)||1;cD.forEach((d,i)=>{d.p.set(sd*(HW+rnd(6,22)),rnd(16,26),rnd(-30,30));d.r=Math.random()*6;conf.setColorAt(i,_c.setHex(Math.random()<0.5?kits[t].c:0xffffff))});conf.instanceColor.needsUpdate=true;conf.visible=true;confT=7}
 function confTick(dt,t){if(confT<=0)return;confT-=dt;cD.forEach((d,i)=>{d.p.y=Math.max(0.5,d.p.y-dt*1.6);d.p.x+=Math.sin(t*2+d.r)*dt*0.8;_q.setFromEuler(_e.set(t*3+d.r,t*2+d.r,0));conf.setMatrixAt(i,_m.compose(d.p,_q,_s.set(1,1,1)))});conf.instanceMatrix.needsUpdate=true;if(confT<=0)conf.visible=false}
 function applyQ(q){if(DR.q!==q){DR.q=q;DR.lite=false}DR.cap=Math.min(devicePixelRatio,q==='low'?1.4:q==='med'?2:3);DR.min=Math.min(DR.cap,q==='low'?1:1.5);DR.pr=DR.cap;DR.cool=3;ren.setPixelRatio(DR.pr);const sh=q!=='low'&&!DR.lite;if(ren.shadowMap.enabled!==sh){ren.shadowMap.enabled=sh;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true})}
- const fr=q==='low'?0.35:q==='med'?0.7:1;crowdFar.count=Math.floor(crowdFar.userData.n*fr);shafts.forEach(m=>m.visible=q==='high'&&!tgOn&&!!WS.shaft);wxVis();flags.forEach(f=>f.g.visible=q!=='low'&&!tgOn);resize()}
+ const fr=q==='low'?0.35:q==='med'?0.7:1;crowdFar.count=Math.floor(crowdFar.userData.n*fr);shafts.forEach(m=>m.visible=q==='high'&&!tgOn&&!!WS.shaft);wxVis();flags.forEach(f=>f.g.visible=q!=='low'&&!tgOn&&stadAt(f.g.position));resize()}
 function chanceBuzz(){exc[2]=Math.max(exc[2],0.25)}
 // Esti stadion: a négy sarokreflektor négy halvány, elnyúló árnyékot vet minden szereplőnek, a talpuk alatt sötétebb folttal. Egyetlen rajzolás.
 const LSH=(()=>{const cv=document.createElement('canvas');cv.width=128;cv.height=64;const g=cv.getContext('2d'),d=g.createImageData(128,64);for(let y=0;y<64;y++)for(let x=0;x<128;x++){const u=x/127,v=(y/63-0.5)*2,w=0.34+0.3*Math.sin(Math.min(1,u*1.5)*Math.PI*0.8)*(u<0.75?1:0.8),a=Math.max(0,1-(Math.abs(v)/w)**2)*(1-u)**0.7*Math.min(1,u*14);d.data[(y*128+x)*4+3]=a*255}g.putImageData(d,0,0);

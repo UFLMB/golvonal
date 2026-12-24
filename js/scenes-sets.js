@@ -36,7 +36,7 @@ function stEnd(){stShow(null);hemi.groundColor.setHex(stGc);if(mascot)mascot.g.v
 const offP=p=>{p.g.visible=false;scene.remove(p.g);const d=p.b.userData.det;if(d&&d.m)scene.remove(d.m)};
 // ---- Szereplők ----
 const CASU=[{c:0x23262e,sh:0x2c4468,so:0xf2f2f2},{c:0xe9e6df,sh:0x2a2d33,so:0x222222},{c:0x2f5d50,sh:0x3a3f49,so:0xffffff},{c:0x7a2f3a,sh:0x23262e,so:0xffffff},{c:0x3c5a99,sh:0x54483c,so:0xffffff},{c:0xc79a3e,sh:0x2c4468,so:0xffffff}].map(k=>({...k,num:k.c,full:1}));
-const casOf=n=>CASU[hsh(n)%CASU.length],withK=(k,f)=>{const o=kits[0];kits[0]={...o,band:null,...k};try{return f()}finally{kits[0]=o}};
+const casOf=n=>CASU[hsh(n)%CASU.length],withK=(k,f)=>{const o=kits[0];kits[0]={...o,band:null,pt:0,cr:null,...k};try{return f()}finally{kits[0]=o}};
 function gst(seed,kit,look={}){const p=withK(kit||CASU[seed%CASU.length],()=>makeP(0,'M',{x:0,z:0},{...mkStats(()=>.5,75,'M'),dri:75,phy:75},'Guest '+seed,'',seed%11,Math.random,celIdx({...genLook(rng(seed*37+5),'M'),...look})));p.fresh=1;p.ph=seed;extras.push(p);stTmp.push(p);return p}
 // Séta a díszletben: a pálya határai itt nem érvényesek
 function gw(p,x,z,sp,dt){const dx=x-p.pos.x,dz=z-p.pos.z,l=hyp(dx,dz);if(l<.05){p.vel.set(0,0,0);return true}const s=Math.min(sp,l*3+.15);p.dir.set(dx/l,0,dz/l);p.vel.set(p.dir.x*s,0,p.dir.z*s);p.pos.x+=p.vel.x*dt;p.pos.z+=p.vel.z*dt;return false}

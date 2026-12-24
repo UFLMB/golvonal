@@ -53,7 +53,7 @@ function compRecord(){COMP.title=null;if(!COMP.on||COMP.rec)return;COMP.rec=true
  const q={s:o(score),p:SO.w>=0?o([soG(0),soG(1)]):null,et:half>2?1:0,g:GL.map(g=>({t:me?1-g.t:g.t,n:g.n,a:g.a,m:g.m}))};cpRound(q);if(COMP.car)carRecord(f,q,me);
  if(fin)COMP.title={k:'cup',w:wnr()};else if(c.k==='lg'&&cpState()===1)COMP.title={k:'lg',w:0};COMP.view=c.k==='cup'?'next':'res'}
 // ---- Felület ----
-const cpImg=(n,s=26)=>{const c=cpC(n);if(!c)return'';const m=cpImg.m||(cpImg.m={});return`<img width="${s}" height="${s}" alt="" src="${m[n+c.c]||(m[n+c.c]=crestURL(c))}">`},cpS=n=>esc((cpC(n)||{s:'—'}).s);
+const cpImg=(n,s=26)=>{const c=cpC(n);if(!c)return'';const m=cpImg.m||(cpImg.m={});return`<img width="${s}" height="${s}" alt="" src="${c.cr?ocCrest(c).u:m[n+c.c]||(m[n+c.c]=crestURL(c))}">`},cpS=n=>esc((cpC(n)||{s:'—'}).s);
 const cpRes=q=>q?`${q.s[0]}–${q.s[1]}${q.p?`<small>(${q.p[0]}–${q.p[1]}p)</small>`:q.et?'<small>aet</small>':''}`:'v';
 const cpTop=(M,fmt,n=9,min=0)=>Object.entries(M).filter(e=>!min||e[1][1]>=min).map(([k,v])=>[k.split('|'),typeof v==='number'?v:v[0]/v[1]]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([[c,p],v],i)=>`<div class="${c===CP.cur.me?'me':''}"><i>${i+1}</i>${cpImg(c,20)}<span>${esc(p)}</span><b>${fmt(v)}</b></div>`).join('')||'<p>No matches played yet.</p>';
 const cpRow=f=>`<div class="fx ${f[0]===CP.cur.me||f[1]===CP.cur.me?'me':''}" title="${f[2]?esc(f[2].g.map(g=>`${g.n||'OG'} ${g.m}'`).join(', ')):''}"><span>${esc(f[0])}</span>${cpImg(f[0],20)}<b>${cpRes(f[2])}</b>${cpImg(f[1],20)}<span>${esc(f[1])}</span></div>`;

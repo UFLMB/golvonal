@@ -68,7 +68,7 @@ const crowdNear=(()=>{const P=[],N=[],A=[],I=[],M4=new THREE.Matrix4(),add=(geo,
 let nearT=0;const nearD=[];
 // Negyedmásodpercenként kiválasztja a kamera előtti legközelebbi nézőket a részletes változathoz
 function crowdLod(dt){CU.uP.value.copy(cam.position);if((nearT-=dt)>0||!crowdFar.visible)return;nearT=0.2;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z,e=cam.matrixWorld.elements,fx=-e[8],fz=-e[10],mx=crowdFar.count,R2=DR.q==='low'?15:DR.q==='med'?20:26;nearD.length=0;
- if(Math.abs(cx)>HW-R2||Math.abs(cz)>HH-R2)for(let i=0;i<mx;i++){const p=PEOPLE[i],dx=p.x-cx,dy=p.y-cy,dz=p.z-cz,d=dx*dx+dy*dy+dz*dz;if(d<R2*R2&&dx*fx+dz*fz>-1.5)nearD.push([d,i])}
+ if(Math.abs(cx)>HW-R2||Math.abs(cz)>HH-R2)for(let i=0;i<mx;i++){const p=PEOPLE[i];if(p.off)continue;const dx=p.x-cx,dy=p.y-cy,dz=p.z-cz,d=dx*dx+dy*dy+dz*dz;if(d<R2*R2&&dx*fx+dz*fz>-1.5)nearD.push([d,i])}
  nearD.sort((a,b)=>a[0]-b[0]);const n=Math.min(NCAP,nearD.length),K=crowdNear.geometry.attributes.aK,c=new THREE.Color();CU.uN.value=n?(n<nearD.length?Math.sqrt(nearD[n][0])-1e-3:R2):0;
  for(let j=0;j<n;j++){const i=nearD[j][1],p=PEOPLE[i];crowdNear.setMatrixAt(j,p.m);crowdFar.getColorAt(i,c);crowdNear.setColorAt(j,c);K.setXY(j,p.k,p.q)}
  crowdNear.count=n;crowdNear.instanceMatrix.needsUpdate=crowdNear.instanceColor.needsUpdate=K.needsUpdate=true}
@@ -79,4 +79,4 @@ function crowdLive(dt,t){CU.uT.value=t%2000;for(let k=0;k<3;k++){exc[k]=Math.max
 function recolorCrowd(){const col=new THREE.Color();PEOPLE.forEach((p,j)=>{const c=p.c;crowdFar.setColorAt(j,col.setHex(c===0?(Math.random()<0.7?kits[0].c:kits[0].sh):c===1?(Math.random()<0.7?kits[1].c:kits[1].sh):c))});crowdFar.instanceColor.needsUpdate=true;nearT=0;sleeveM.color.setHex(kits[0].c);
  flags.forEach(f=>f.fl.material.color.setHex(Math.random()<0.6?kits[f.k].c:kits[f.k].sh));
  banners.forEach((b,k)=>{if(!b)return;const g=b.cv.getContext('2d'),K=kits[k];g.fillStyle=hex(K.c);g.fillRect(0,0,1024,200);g.fillStyle=hex(K.num);g.fillRect(0,0,1024,20);g.fillRect(0,180,1024,20);g.font='bold 92px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(K.n.toUpperCase(),512,104);b.tt.needsUpdate=true})}
-for(const sx of[-1,1])for(const sz of[-1,1]){const cb=new THREE.Mesh(new THREE.BoxGeometry(16,24,16),towM);cb.position.set(sx*(HW+24),12,sz*(HH+24));cb.rotation.y=Math.PI/4;scene.add(cb);glow(sx*(HW+21),32,sz*(HH+19),16)}
+for(const sx of[-1,1])for(const sz of[-1,1]){const cb=new THREE.Mesh(new THREE.BoxGeometry(16,24,16),towM);cb.position.set(sx*(HW+24),12,sz*(HH+24));cb.rotation.y=Math.PI/4;scene.add(cb);cb.userData.sp={si:9,ti:2};STPART.push(cb);glow(sx*(HW+21),32,sz*(HH+19),16)}
