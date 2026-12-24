@@ -11,13 +11,13 @@ function netMake(sd){const idx=new Map(),P=[],pin=[],E=[],V=[],UV=[],T=[],key=(i
  const m=new THREE.Mesh(geo,netM);m.frustumCulled=false;scene.add(m);const N={sd,p:Float32Array.from(P),o:Float32Array.from(P),r:Float32Array.from(P),pin,L:Float32Array.from(L),V,geo,on:0,in:false};for(let i=0;i<150;i++)netStep(N,null);netPut(N);return N}
 const netPut=N=>{const a=N.geo.attributes.position,A=a.array,p=N.p,V=N.V;for(let i=0;i<V.length;i++){const q=V[i]*3;A[i*3]=p[q];A[i*3+1]=p[q+1];A[i*3+2]=p[q+2]}a.needsUpdate=true};
 // Egy lépés: tehetetlenség, enyhe súly, a zsinórok hossza, végül a labda kinyomja maga elől
-function netStep(N,b){const{p,o,r,pin,L}=N,n=pin.length;let mv=0;for(let i=0;i<n;i++){const w=pin[i];if(w===1)continue;const q=i*3;for(let k=0;k<3;k++){const x=p[q+k],v=(x-o[q+k])*0.955;o[q+k]=x;p[q+k]=x+v+(k===1?-0.0011:0);if(w)p[q+k]+=(r[q+k]-p[q+k])*w}}
- for(let it=0;it<5;it++)for(let e=0;e<L.length;e+=3){const a=L[e]*3,c=L[e+1]*3,x=p[c]-p[a],y=p[c+1]-p[a+1],z=p[c+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z)||1e-5;if(d<=L[e+2])continue;const wa=pin[L[e]]===1?0:1,wc=pin[L[e+1]]===1?0:1;if(!wa&&!wc)continue;const f=(d-L[e+2])/d/(wa+wc)*0.9;p[a]+=x*f*wa;p[a+1]+=y*f*wa;p[a+2]+=z*f*wa;p[c]-=x*f*wc;p[c+1]-=y*f*wc;p[c+2]-=z*f*wc}
- if(b){const s=N.in?1:-1,sd=N.sd;for(let i=0;i<n;i++){if(pin[i]===1)continue;const q=i*3,dx=p[q]-b.x,dy=p[q+1]-b.y,dz=p[q+2]-b.z;if(Math.abs(dx)>1.2||Math.abs(dy)>1.2||Math.abs(dz)>1.2)continue;const i0=Math.abs(r[q]-sd*(HW+0.05+ND))<0.01,top=r[q+1]>GH-0.01,sz=Math.abs(r[q+2])>GW-0.01;
+function netStep(N,b){const{p,o,r,pin,L}=N,n=pin.length;let mv=0;for(let i=0;i<n;i++){const w=pin[i];if(w===1)continue;const q=i*3;for(let k=0;k<3;k++){const x=p[q+k],v=(x-o[q+k])*0.976;o[q+k]=x;p[q+k]=x+v+(k===1?-0.0011:0);if(w)p[q+k]+=(r[q+k]-p[q+k])*w}}
+ for(let it=0;it<4;it++)for(let e=0;e<L.length;e+=3){const a=L[e]*3,c=L[e+1]*3,x=p[c]-p[a],y=p[c+1]-p[a+1],z=p[c+2]-p[a+2],d=Math.sqrt(x*x+y*y+z*z)||1e-5;if(d<=L[e+2])continue;const wa=pin[L[e]]===1?0:1,wc=pin[L[e+1]]===1?0:1;if(!wa&&!wc)continue;const f=(d-L[e+2])/d/(wa+wc)*0.62;p[a]+=x*f*wa;p[a+1]+=y*f*wa;p[a+2]+=z*f*wa;p[c]-=x*f*wc;p[c+1]-=y*f*wc;p[c+2]-=z*f*wc}
+ if(b){const s=N.in?1:-1,sd=N.sd;for(let i=0;i<n;i++){if(pin[i]===1)continue;const q=i*3,dx=p[q]-b.x,dy=p[q+1]-b.y,dz=p[q+2]-b.z;if(Math.abs(dx)>1.5||Math.abs(dy)>1.5||Math.abs(dz)>1.5)continue;const i0=Math.abs(r[q]-sd*(HW+0.05+ND))<0.01,top=r[q+1]>GH-0.01,sz=Math.abs(r[q+2])>GW-0.01;
    // melyik lapon van: hátul (x), tető (y), oldal (z); kúpos kinyomás a labda körül
-   const cone=h=>R+0.03-Math.max(0,h-R*0.7)*0.62;if(i0){const h=Math.hypot(dy,dz),g=b.x+sd*s*cone(h);if((g-p[q])*sd*s>0&&h<0.95)p[q]=g}
-   else if(top){const h=Math.hypot(dx,dz),g=b.y+s*cone(h);if((g-p[q+1])*s>0&&h<0.95)p[q+1]=g}
-   if(sz){const e=Math.sign(r[q+2]),h=Math.hypot(dx,dy),g=b.z+e*s*cone(h);if((g-p[q+2])*e*s>0&&h<0.95)p[q+2]=g}}}
+   const cone=h=>R+0.03-Math.max(0,h-R*0.7)*0.52;if(i0){const h=Math.hypot(dy,dz),g=b.x+sd*s*cone(h);if((g-p[q])*sd*s>0&&h<1.25)p[q]=g}
+   else if(top){const h=Math.hypot(dx,dz),g=b.y+s*cone(h);if((g-p[q+1])*s>0&&h<1.25)p[q+1]=g}
+   if(sz){const e=Math.sign(r[q+2]),h=Math.hypot(dx,dy),g=b.z+e*s*cone(h);if((g-p[q+2])*e*s>0&&h<1.25)p[q+2]=g}}}
  for(let i=0;i<n*3;i+=7)mv=Math.max(mv,Math.abs(p[i]-o[i]));return mv}
 // Kapufák egyetlen hálóban, mögötte a feszítőoszlopok és a kötelek
 const NETS=[-1,1].map(sd=>{const gx=sd*HW,W=[],D=[],tube=(L,a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),l=A.distanceTo(B),g=new THREE.CylinderGeometry(r,r,l,r>0.04?18:6),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.applyMatrix4(new THREE.Matrix4().compose(A.add(B).multiplyScalar(0.5),q,new THREE.Vector3(1,1,1)));L.push(g)};
@@ -30,8 +30,8 @@ let netA=0;function netTick(dt){const b=ball.pos,vis=bm.visible;netA=Math.min(0.
  for(const N of NETS){const ix=(b.x-N.sd*HW)*N.sd,near=vis&&ix>-0.4&&ix<ND+1.4&&Math.abs(b.z)<GW+1.2&&b.y<GH+1.2;if(!near)N.in=false;else if(N.px===undefined||N.px<=0)N.in=Math.abs(b.z)<GW&&b.y<GH;else if(!N.nr)N.in=Math.abs(b.z)<GW&&b.y<GH;N.nr=near;N.px=ix;if(near&&ix>0)N.on=1.2;if(!(N.on>0)||!k)continue;for(let i=0;i<k;i++)if(netStep(N,near&&ix>0?b:null)>0.0016)N.on=Math.max(N.on,0.3);N.on-=k/60;netPut(N)}}
 // A labda oldala: a háló a sebességgel arányosan fékez, rugalmasan enged, aztán alig löki vissza
 function netForce(h){const b=ball.pos,v=ball.vel,sd=Math.sign(b.x),ix=(b.x-sd*HW)*sd;if(ix<=0){ball.nI=Math.abs(b.z)<GW&&b.y<GH;return}if(ix>ND+1.3||Math.abs(b.z)>GW+1.2||b.y>GH+1)return;
- const hit=(ax,s,e)=>{if(e<=0)return 0;const u=v[ax]*s;if(u>0){const k=1/(1+(5+e*7)*u*h);v[ax]=u*k*s;v[ax]-=s*55*e*h}else{v[ax]-=s*22*e*h;if(-v[ax]*s>1.3)v[ax]=-1.3*s}const t=Math.exp(-7*h);for(const o of'xyz')if(o!==ax)v[o]*=o==='y'?Math.exp(-2.5*h):t;ball.w.multiplyScalar(t);return 1};
- if(ball.nI){hit('x',sd,ix+R-ND-0.05);hit('y',1,b.y+R-GH);hit('z',Math.sign(b.z),Math.abs(b.z)+R-GW);if(ix>ND+1)b.x=sd*(HW+ND+1)}
+ const hit=(ax,s,e)=>{if(e<=0)return 0;const u=v[ax]*s;if(u>0){const k=1/(1+(2.4+e*4.5)*u*h);v[ax]=u*k*s;v[ax]-=s*42*e*h}else{v[ax]-=s*34*e*h;if(-v[ax]*s>1.9)v[ax]=-1.9*s}const t=Math.exp(-7*h);for(const o of'xyz')if(o!==ax)v[o]*=o==='y'?Math.exp(-2.5*h):t;ball.w.multiplyScalar(t);return 1};
+ if(ball.nI){hit('x',sd,ix+R-ND-0.05);hit('y',1,b.y+R-GH);hit('z',Math.sign(b.z),Math.abs(b.z)+R-GW);if(ix>ND+1.15)b.x=sd*(HW+ND+1.15)}
  else if(ix<ND+0.05+R){const s=Math.sign(b.z),ez0=GW+R-Math.abs(b.z),ey=GH+R-b.y;if(ez0>0&&ey>0){if(ey<ez0&&ey<0.7)hit('y',-1,ey);else if(ez0<0.9)hit('z',-s,ez0)}}}
 // ---- Csóva a lövések mögött (Beállítások: Shot trail) ----
 let trlOn=true;try{trlOn=localStorage.getItem('pitch11_trail')!=='off'}catch(e){}

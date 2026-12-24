@@ -12,7 +12,7 @@ function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;
 let CHX=null; // a futó kihívás
 let PLK=null,PM=null; // játékos-karrier: a zárolt focista és a meccsnaplója
 function setUser(p){user=PLK&&!PLK.out&&state!=='menu'&&teams[0].includes(PLK)?PLK:p}
-function give(p){if(offTouch(p))return;ball.offs=null;if(ball.ind&&ball.ind.k!==p)ball.ind=null;asTouch(p);p.wuT=0;if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team){p.sv=(p.sv||0)+1;pzHit(1-p.team,'s')}
+function give(p){if(offTouch(p))return;ball.offs=null;if(ball.ind&&ball.ind.k!==p)ball.ind=null;asTouch(p);p.wuT=0;DRB.o=null;if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team){p.sv=(p.sv||0)+1;pzHit(1-p.team,'s')}
  const wasShot=ball.shot;p.thr=null;if(p.role==='GK')p.bp=ball.lastTouch===p.team&&!!ball.last&&ball.last!==p&&!ball.hd&&state==='play'&&ball.kicker===ball.last;ball.owner=p;ball.dfl=null;ball.lastTouch=p.team;ball.last=p;ball.target=null;ball.offside=null;{const h=inHands(p),s=hyp(p.vel.x,p.vel.z),f=0.5+s*0.05;ball.sn=state==='play'?V3(clamp(ball.pos.x-p.pos.x-(h?AD[p.team]*0.4:p.dir.x*f),-1.6,1.6),clamp(ball.pos.y-(h?1.05:R),0,1.5),clamp(ball.pos.z-p.pos.z-(h?0:p.dir.z*f),-1.6,1.6)):null}ball.w.set(0,0,0);ball.vel.set(0,0,0);ball.kicker=null;ball.shot=false;ball.pen=false;p.hold=0;p.handT=0;p.think=0.2;
  if(p.role==='GK'&&wasShot){say(pick([`Great save, ${p.name}!`,`${p.name} holds the shot comfortably.`,`Keeper ${p.name} is right there!`]));ball.protect=1.2}
  if(p.team===0)setUser(p)}
