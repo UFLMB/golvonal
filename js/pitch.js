@@ -56,17 +56,7 @@ const white=Mt(0xffffff),netC=document.createElement('canvas');netC.width=netC.h
 const netT=new THREE.CanvasTexture(netC);netT.wrapS=netT.wrapT=THREE.RepeatWrapping;
 const netM=new THREE.MeshLambertMaterial({map:netT,alphaMap:netT,transparent:true,alphaTest:0.03,depthWrite:false,side:THREE.DoubleSide,color:0xf4f4f4});
 function netPlane(w,h){const g=new THREE.PlaneGeometry(w,h),uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*w/0.16,uv.getY(i)*h/0.16);return new THREE.Mesh(g,netM)}
-for(const sd of[-1,1]){const g=new THREE.Group(),gx=sd*HW,pg=new THREE.CylinderGeometry(0.07,0.07,GH,8);
- for(const z of[-GW,GW]){const p=new THREE.Mesh(pg,white);p.position.set(gx,GH/2,z);p.castShadow=true;g.add(p)}
- const cb=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,GW*2,8),white);cb.rotation.x=Math.PI/2;cb.position.set(gx,GH,0);g.add(cb);
- const TD=1.1,BD=2.2,bl=Math.hypot(BD-TD,GH);
- {const t2=netPlane(GW*2,TD);t2.rotation.x=-Math.PI/2;t2.rotation.z=Math.PI/2;t2.position.set(gx+sd*TD/2,GH,0);g.add(t2)}
- {const bk=netPlane(GW*2,bl);bk.rotation.order='YXZ';bk.rotation.y=sd>0?-Math.PI/2:Math.PI/2;bk.rotation.x=Math.atan2(BD-TD,GH)*(1);bk.position.set(gx+sd*(TD+BD)/2,GH/2,0);g.add(bk)}
- for(const z of[-GW,GW]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(BD,0);sh.lineTo(TD,GH);sh.lineTo(0,GH);sh.closePath();const geo=new THREE.ShapeGeometry(sh),uv=geo.attributes.uv,ps=geo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,ps.getX(i)/0.16,ps.getY(i)/0.16);
-  const m=new THREE.Mesh(geo,netM);m.position.set(gx,0,z);if(sd<0){m.scale.x=-1}g.add(m);
-  const sp=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,bl,6),white);sp.position.set(gx+sd*(TD+BD)/2,GH/2,z);sp.rotation.z=-sd*Math.atan2(BD-TD,GH);g.add(sp);
-  const tp=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,TD,6),white);tp.rotation.z=Math.PI/2;tp.position.set(gx+sd*TD/2,GH,z);g.add(tp)}
- scene.add(g);
+for(const sd of[-1,1]){const gx=sd*HW; // a kapu a net.js-ben
  for(const zs of[-1,1]){const f=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,1.5,6),white);f.position.set(gx,0.75,zs*HH);scene.add(f);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(0.4,0.3),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));fl.position.set(gx,1.35,zs*HH+0.2);fl.rotation.y=Math.PI/2;scene.add(fl);
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,32,8),Mt(0x666a70));pole.position.set(sd*(HW+22),16,zs*(HH+20));scene.add(pole);STADX.push(pole);

@@ -36,7 +36,7 @@ function physics(dt){const n=Math.ceil(dt/0.004),h=dt/n,b=ball.pos,v=ball.vel,w=
   b.addScaledVector(v,h);
   if(b.y<=R){b.y=R;ball.kn=0;if(v.y<-0.8){v.y=-v.y*EB;contact(0.6)}else{v.y=0;contact(h*12);w.y*=1-2*h;const s=hyp(v.x,v.z);if(s>0){const d=Math.min(s,(ROLL*rollK()+0.03*s)*h);v.x-=v.x/s*d;v.z-=v.z/s*d;if(s-d<0.05)w.set(0,0,0)}}}
   else w.multiplyScalar(1-0.25*h);
-  collideGoal()}
+  collideGoal();if(Math.abs(b.x)>HW-0.6)netForce(h)}
  ball.cz=CM*(w.x*v.y-w.y*v.x);spinVis(dt)}
 const G=9.81,kd=s=>0.011+0.011/(1+Math.exp((s-11)/2)),CM=0.0055,EB=0.62,ROLL=1.4,PR=0.06,tmpV=new THREE.Vector3();
 function contact(f){const v=ball.vel,w=ball.w;f=Math.min(1,f);const cx=v.x+R*w.z,cz=v.z-R*w.x,dvx=-cx*0.4*f,dvz=-cz*0.4*f;v.x+=dvx;v.z+=dvz;w.x-=dvz*1.5/R;w.z+=dvx*1.5/R}
@@ -44,10 +44,9 @@ function spinVis(dt){const w=ball.w,l=w.length();if(l>0.01){tmpV.copy(w).divideS
 function segHit(ax,ay,az,bx,by,bz){const b=ball.pos,v=ball.vel,dx=bx-ax,dy=by-ay,dz=bz-az,L=dx*dx+dy*dy+dz*dz,t=clamp(((b.x-ax)*dx+(b.y-ay)*dy+(b.z-az)*dz)/L,0,1),cx=ax+dx*t,cy=ay+dy*t,cz=az+dz*t,nx=b.x-cx,ny=b.y-cy,nz=b.z-cz,d=Math.sqrt(nx*nx+ny*ny+nz*nz);
  if(d>=R+PR||d<1e-4)return;const ux=nx/d,uy=ny/d,uz=nz/d,vn=v.x*ux+v.y*uy+v.z*uz;b.set(cx+ux*(R+PR),cy+uy*(R+PR),cz+uz*(R+PR));
  if(vn<0){v.x-=1.7*vn*ux;v.y-=1.7*vn*uy;v.z-=1.7*vn*uz;ball.w.multiplyScalar(0.5);if(-vn>1.5)VAR.hitT=performance.now(),sndPost(Math.min(1,-vn/18));if(ball.shot&&!ball.ps&&-vn>6){sndEv('post',ball.lastTouch);ball.ps=1;banner('POST!',1);if(ball.shooter)pzClip(ball.shooter.name,5,'POST');say(pick(['Off the post! So close.','The crossbar saves the keeper!','It rattles the woodwork!']))}}}
-function collideGoal(){const b=ball.pos,v=ball.vel;if(Math.abs(Math.abs(b.x)-HW)>2.5)return;const sd=Math.sign(b.x),gx=sd*HW;
+function collideGoal(){const b=ball.pos,v=ball.vel;if(Math.abs(Math.abs(b.x)-HW)>3.6)return;const sd=Math.sign(b.x),gx=sd*HW;
  segHit(gx,0,-GW,gx,GH,-GW);segHit(gx,0,GW,gx,GH,GW);segHit(gx,GH,-GW,gx,GH,GW);
- const ix=(b.x-gx)*sd;if(ix>0&&Math.abs(b.z)<GW&&b.y<GH){if(ix>2-R){b.x=gx+sd*(2-R);v.x*=-0.1;v.z*=0.4;v.y*=0.4;ball.w.multiplyScalar(0.2)}
-  if(b.y>GH-R&&v.y>0){b.y=GH-R;v.y*=-0.1}if(Math.abs(b.z)>GW-R){b.z=Math.sign(b.z)*(GW-R);v.z*=-0.1}}}
+ }
 function simGround(v0,va){let v=v0,s=0;const h=0.02,rk=ROLL*rollK();for(let t=0;t<12&&v>va;t+=h){v-=(rk+0.03*v+kd(v)*v*v)*h;s+=v*h}return s}
 function solveGround(d,va){let lo=va+0.1,hi=45;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(simGround(m,va)<d)lo=m;else hi=m}return(lo+hi)/2}
 function simAir(v0,th,w){let x=0,y=0,vx=v0*Math.cos(th),vy=v0*Math.sin(th);const h=0.01;for(let t=0;t<8;t+=h){const s=hyp(vx,vy),KD=kd(s);vx+=(-KD*s*vx-CM*w*vy)*h;vy+=(-KD*s*vy+CM*w*vx-G)*h;x+=vx*h;y+=vy*h;w*=1-0.25*h;if(y<0&&vy<0)return x}return x}

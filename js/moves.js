@@ -31,12 +31,19 @@ function rbowPose(p){const t=clamp(1-p.trT/p.trD,0,1),b=p.b,c=Math.cos(p.g.rotat
  const F=at(0.2,-0.05),K=at(o[0]-0.13,0.05);legTo(p,0,F[0],F[1],0.07,w);legTo(p,1,K[0],K[1],Math.max(0.08,o[2]-0.02),w);
  legW(p,0,h,[-0.05,-0.97,0.12],[0,0.12,-1]);legW(p,1,h*0.6,[0.08,-0.95,0.3],[0,-0.8,-0.6]);
  armW(p,0,0.7*q,-0.85,-0.35,-0.35,-0.45);armW(p,1,0.7*q,0.85,-0.35,-0.35,-0.45);if(p.head){p.head.rotation.x+=(t<RB.go?0.15:-0.55)*q;p.head.rotation.y+=0.55*w}}
-// Sarkas csel: a láb túllép a labdán, a sarok a támaszláb mögött oldalra vágja, a test kis szökkenéssel fordul
-function heelPose(p){const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),e=p.trE||1,i=e>0?0:1,b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),over=ez(t/0.2),chop=ez((t-0.2)/0.2),w=ez(t/0.1)*(1-ez((t-0.48)/0.24)),lz=0.3+0.34*over-0.42*chop,lx=-e*0.12+e*0.3*chop;
- b.rotation.x+=(0.26-b.rotation.x)*0.7*q;b.rotation.z+=(-e*0.24-b.rotation.z)*0.7*q;b.rotation.y+=-e*0.2*Math.sin(clamp(t/0.5,0,1)*Math.PI);b.position.y+=0.07*Math.sin(clamp((t-0.12)/0.5,0,1)*Math.PI)-0.05*q;
- legTo(p,i,p.pos.x+n*lz+c*lx,p.pos.z+c*lz-n*lx,0.1+0.14*Math.sin(over*Math.PI)*(1-chop),w);
- armW(p,0,0.6*q,-0.9,-0.3,0.1,-0.45);armW(p,1,0.6*q,0.9,-0.3,0.1,-0.45);if(p.head)p.head.rotation.x+=0.25*q*(1-chop)}
+// Saroktól sarokig: az elöl lévő láb túllép a labdán és a sarkával visszahúzza, a hátsó láb belsővel azonnal előrelöki, ő pedig kilő
+const HH2={D:0.52};
+function hhAt(t){const a=ez((t-0.26)/0.2),b=ez((t-0.5)/0.34);return[0.44-0.66*a+1.12*b,0.03-0.02*a]}
+function hhBall(p,t){const o=hhAt(t),n=p.dir.x,c=p.dir.z;ball.pos.set(p.pos.x+n*o[0]+c*o[1],R,p.pos.z+c*o[0]-n*o[1])}
+function heelPose(p){const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),o=hhAt(t),at=(z,x)=>[p.pos.x+n*z+c*x,p.pos.z+c*z-n*x];
+ const over=ez(t/0.22),back=ez((t-0.24)/0.2),w1=ez(t/0.1)*(1-ez((t-0.5)/0.2)),K=at(0.26+0.44*over-0.62*back,0.07-0.02*over); // elülső láb: át a labda fölött, sarokkal vissza
+ legTo(p,1,K[0],K[1],0.09+0.17*Math.sin(over*Math.PI)*(1-back),w1);
+ const w0=ez((t-0.08)/0.14)*(1-ez((t-0.8)/0.2)),P=t<0.48?at(-0.42,-0.06):at(o[0]-0.17,-0.03);legTo(p,0,P[0],P[1],t<0.48?0.1:0.09+0.1*ez((t-0.7)/0.2),w0);if(t>0.42&&t<0.85)p.legs[0].rotateY(-0.6*Math.sin((t-0.42)/0.43*Math.PI));
+ b.rotation.x+=((t<0.5?0.1:0.4)-b.rotation.x)*0.6*q;b.rotation.y+=(0.22*Math.sin(t*Math.PI*2)-b.rotation.y*0.4)*0.5*q;b.position.y-=0.05*q;
+ armW(p,0,0.6*q,-0.75,-0.5,0.35-0.8*back,-0.6);armW(p,1,0.6*q,0.75,-0.5,-0.45+0.8*back,-0.6);if(p.head)p.head.rotation.x+=0.28*q}
 // Elhúzás: külsővel messzire löki, aztán mélyen, váll előre, nagy karmunkával sprintel utána
 function pushPose(p){const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),k=ez(t/0.12)*(1-ez((t-0.28)/0.2)),b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),z=0.3+0.5*ez((t-0.05)/0.3);legTo(p,1,p.pos.x+n*z+c*0.05,p.pos.z+c*z-n*0.05,0.09+0.1*ez((t-0.2)/0.2),k);if(k>0.01)p.legs[1].rotateY(-0.3*k);
  b.rotation.x+=(0.46-b.rotation.x)*0.8*q;b.position.y-=0.04*q;armW(p,0,0.7*k,-0.35,-0.5,0.75,-1.2);armW(p,1,0.7*k,0.4,-0.55,-0.75,-1)}
-function movesTick(p,dt){if(!p.knees)return;touchLeg(p,dt);feintPose(p);if(p.trT>0){if(p.trK==='r')rbowPose(p);else if(p.trK==='l')heelPose(p);else if(p.trK==='u')pushPose(p)}blockPose(p);slidePose(p,dt);if(p.ftT>0&&(p.ftT-=dt)<=0){p.ftT=0;if(ball.owner===p&&state==='play'){p.dir.set(p.bdx,0,p.bdz);p.boostT=0.36;p.immune=Math.max(p.immune,0.5);DRB.t=9;if(p.trK==='l'){const v=hyp(p.vel.x,p.vel.z)+1.2;DRB.vx=p.bdx*v;DRB.vz=p.bdz*v}}}}
+// Rúgás: a lengő láb a labda valódi helyét találja el, a támaszláb mellette áll
+function strikePose(p){const K=p.kp;if(!K||!(p.kickT>0)||K[1]>1.1||p.kK==='head')return;const t=clamp(1-p.kickT/(p.kD||0.3),0,1),w=t<0.34?1-ez((t-0.12)/0.22)*1:0;if(w<=0)return;const i=p.foot!==0?1:0,d=hyp(K[0]-p.pos.x,K[2]-p.pos.z);if(d>1.35)return;const f=p.kK==='pass'?0.1:0.14,l=d||1;legTo(p,i,K[0]-(K[0]-p.pos.x)/l*f,K[2]-(K[2]-p.pos.z)/l*f,Math.max(0.09,K[1]),w)}
+function movesTick(p,dt){if(!p.knees)return;strikePose(p);touchLeg(p,dt);feintPose(p);if(p.trT>0){if(p.trK==='r')rbowPose(p);else if(p.trK==='l')heelPose(p);else if(p.trK==='u')pushPose(p)}blockPose(p);slidePose(p,dt);if(p.ftT>0&&(p.ftT-=dt)<=0){p.ftT=0;if(ball.owner===p&&state==='play'){p.dir.set(p.bdx,0,p.bdz);p.boostT=0.36;p.immune=Math.max(p.immune,0.5);DRB.t=9;}}}
