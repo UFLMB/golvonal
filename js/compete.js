@@ -6,7 +6,7 @@ const buzz=(...a)=>{if(vibOn&&!autoOn&&navigator.vibrate)try{navigator.vibrate(a
 const AS={f:null,to:null};let GL=[];
 const asPass=(p,m)=>{AS.f=p;AS.to=m},asTouch=p=>{if(AS.f&&(p===AS.f||p.team!==AS.f.team))AS.f=AS.to=null;else if(AS.f)AS.to=p};
 function glAdd(t,sc,og){const a=!og&&AS.f&&AS.f!==sc&&AS.f.team===t&&AS.to===sc?AS.f:null;if(a)a.ast=(a.ast||0)+1;GL.push({t,n:og?'':sc.name,a:a?a.name:'',m:Math.max(1,minute())});AS.f=AS.to=null;return a}
-function rating(p){const w=wnr(),t=p.team,c=score[1-t],h=[...p.name].reduce((a,q)=>a+q.charCodeAt(0)*7,0)%10/20,bk=p.role==='GK'||p.role==='D',late=p.in0?clamp((Math.max(90,clock)-p.in0)/90,0.15,1):1;
+function rating(p){if(PM&&PM.p===p)return plRt(COMP.rec);const w=wnr(),t=p.team,c=score[1-t],h=[...p.name].reduce((a,q)=>a+q.charCodeAt(0)*7,0)%10/20,bk=p.role==='GK'||p.role==='D',late=p.in0?clamp((Math.max(90,clock)-p.in0)/90,0.15,1):1;
  let v=6.1+h+(p.goals||0)*1.1+(p.ast||0)*0.7+Math.min(1.2,(p.tkl||0)*0.16)+Math.min(0.8,(p.ps||0)*0.035)+(p.sv||0)*0.32+(w===t?0.35:w===1-t?-0.25:0)-(p.yc?0.4:0)-(p.out?1.6:0);if(bk)v+=(c?-0.22*c:p.role==='GK'?0.7:0.5)*late;return Math.round(clamp(v,3,10)*10)/10}
 const rtC=v=>v>=8?'a':v>=7?'b':v>=6?'c':'d';
 function ratingsHtml(t){return[...teams[t]].map(p=>[p,rating(p)]).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div><u class="${rtC(v)}">${v.toFixed(1)}</u><span>${esc(p.name)}</span><em>${'⚽'.repeat(Math.min(4,p.goals||0))}${(p.ast||0)?'🅰':''}${p.out?'🟥':p.yc?'🟨':''}</em></div>`).join('')}

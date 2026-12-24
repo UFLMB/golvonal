@@ -22,13 +22,14 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
  else if(type==='pen'||(type==='fk'&&hyp(gx-x,z)<30))tk=[...A].sort((a,b)=>b.st.sho-a.st.sho)[0];
  else if(type==='corner'||type==='fk')tk=[...A].sort((a,b)=>b.st.pas-a.st.pas)[0];
  else tk=[...A].sort((a,b)=>hyp(a.pos.x-x,a.pos.z-z)-hyp(b.pos.x-x,b.pos.z-z))[0];
+ if(PLK&&t===0&&plTakes(type))tk=PLK;
  let dx=gx-x,dz=-z;if(type==='thr'||type==='gk'){dx=ad*20;dz=-z*0.5}if(type==='kick'){dx=-ad;dz=0.01}
  const l=hyp(dx,dz)||1;tk.dir.set(dx/l,0,dz/l);setDir0={x:dx/l,z:dz/l};setCam=type==='pen'?'behind':(type==='corner'||type==='fk')&&Math.random()<0.6?'behind':'tv';tk.pos.set(x-tk.dir.x*0.7,0,z-tk.dir.z*0.7);
  ball.owner=tk;ball.lastTouch=t;ball.last=tk;tk.hold=0;setTaker=tk;ball.noOff=type==='thr'||type==='corner'||type==='gk';
  for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=0;p.stun=0;p.stT=0;p.path=null}
  boxG=null;if(type==='gk')goalKickSetup(t,ad);
  if(type==='corner')cornerSetup(t,tk,ad,Math.sign(z)||1);
- if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn)gk.guess=0;
+ if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&!PLK)gk.guess=0;
   for(const p of players)if(!p.out&&p!==tk&&p!==gk&&p.pos.x*ad>HW-19)p.pos.x=ad*(HW-rnd(19.5,24))}
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
  if(t===0)setUser(tk);
@@ -42,7 +43,7 @@ function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  else if(!aiPass(tk,false)&&!aiPass(tk,true)){kick(tk,ad*16,rnd(-4,4),setType==='gk'?8:0.3)}}
 
 function inputVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y++;if(keys.KeyS||keys.ArrowDown)y--;
- x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}return{x,z:-y}}
+ x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}if(PLK&&plPro)return{x:AD[0]*y,z:AD[0]*x};return{x,z:-y}}
 function steer(p,tx,tz,sp){const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz);if(d<0.4){p.want.set(0,0,0);return d}const s=Math.min(sp,d*2);p.want.set(dx/d*s,0,dz/d*s);return d}
 function possTeam(){return ball.owner?ball.owner.team:-1}
 function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*ad,bA0=p.base.x*ad,bz=p.base.z,att=pt===t||(pt<0&&ball.lastTouch===t),sm=D.smart>=1,M=TR?0:ment(t);let A,z;
@@ -58,11 +59,12 @@ function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*a
  return[clamp(A*ad,-HW+2,HW-2),clamp(z,-HH+2,HH-2)]}
 const offLine=[HW,HW],support=new Map();
 const chase=new Set();
+const usX=()=>PLK?(humT<0.5?PLK:null):user; // zárolva a többiek nem számítanak rád, amíg te irányítasz
 function pickChasers(){chase.clear();support.clear();const b=ball.pos;
  for(const t of[0,1]){const a=act(teams[1-t]).map(o=>o.pos.x*AD[t]).sort((x,y)=>y-x);offLine[t]=a[1]??HW}
- const o=ball.owner;if(o&&D.smart>=1){const ad=AD[o.team];act(teams[o.team]).filter(m=>m!==o&&(m!==user||autoNow)&&m.role!=='GK').map(m=>[m,hyp(m.pos.x-o.pos.x,m.pos.z-o.pos.z)]).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([m],k)=>{
+ const o=ball.owner;if(o&&D.smart>=1){const ad=AD[o.team];act(teams[o.team]).filter(m=>m!==o&&(m!==usX()||autoNow)&&m.role!=='GK').map(m=>[m,hyp(m.pos.x-o.pos.x,m.pos.z-o.pos.z)]).sort((x,y)=>x[1]-y[1]).slice(0,2).forEach(([m],k)=>{
   const sz=k?-1:1,tx=clamp(o.pos.x+ad*9,-HW+2,HW-2),tz=clamp(o.pos.z+sz*10,-HH+2,HH-2),fx=clamp(Math.min(tx*ad,Math.max(offLine[o.team],o.pos.x*ad)-0.8)*ad,-HW+2,HW-2);support.set(m,[fx,tz])})}for(const t of[0,1]){if(ball.owner&&ball.owner.team===t)continue;
- if(!ball.owner&&ball.target&&ball.target.team===t&&(ball.target!==user||autoNow)&&!ball.target.out){chase.add(ball.target);continue}
- const C=act(teams[t]).filter(p=>p.role!=='GK'&&(p!==user||autoNow)&&p.stun<=0).map(p=>[p,hyp(p.pos.x-b.x,p.pos.z-b.z)]).sort((a,b)=>a[1]-b[1]);if(!C.length)continue;
- if(t===1||!user||autoNow){chase.add(C[0][0]);if((D.smart>=2||(!TR&&D.smart>=1&&(pressing(t)||ment(t)>0.5)))&&ball.owner&&C[1]&&C[1][1]<11)chase.add(C[1][0])}
+ if(!ball.owner&&ball.target&&ball.target.team===t&&(ball.target!==usX()||autoNow)&&!ball.target.out){chase.add(ball.target);continue}
+ const C=act(teams[t]).filter(p=>p.role!=='GK'&&(p!==usX()||autoNow)&&p.stun<=0).map(p=>[p,hyp(p.pos.x-b.x,p.pos.z-b.z)]).sort((a,b)=>a[1]-b[1]);if(!C.length)continue;
+ if(t===1||!user||PLK||autoNow){chase.add(C[0][0]);if((D.smart>=2||(!TR&&D.smart>=1&&(pressing(t)||ment(t)>0.5)))&&ball.owner&&C[1]&&C[1][1]<11)chase.add(C[1][0])}
  else{const ud=hyp(user.pos.x-b.x,user.pos.z-b.z);if((!ball.owner&&C[0][1]<ud-2)||(ball.owner&&C[0][1]<12))chase.add(C[0][0])}}}

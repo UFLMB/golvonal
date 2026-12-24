@@ -22,7 +22,7 @@ const hbA=new THREE.Vector3(),hbB=new THREE.Vector3();
 function heldBall(o){const k=-o.elbows[0].position.y/0.29;o.g.position.copy(o.pos);o.g.updateMatrixWorld(true);o.elbows[0].localToWorld(hbA.set(0,-0.33*k,0.05));o.elbows[1].localToWorld(hbB.set(0,-0.33*k,0.05));return[(hbA.x+hbB.x)/2,clamp((hbA.y+hbB.y)/2,R+0.02,2.7),(hbA.z+hbB.z)/2]}
 // Tizenegyes ellened: te választod, merre vetődjön a kapusod (húzás, botkormány vagy nyilak; képernyő szerinti irány)
 let penSel=null,penUI='';
-const penDef=()=>ball.pen&&setType==='pen'&&!!setTaker&&setTaker.team===1&&!autoOn&&(state==='set'||(state==='play'&&ball.shot&&!ball.owner));
+const penDef=()=>ball.pen&&setType==='pen'&&!!setTaker&&setTaker.team===1&&!autoOn&&!PLK&&(state==='set'||(state==='play'&&ball.shot&&!ball.owner));
 function penPick(x){if(!penDef())return;const k=teams[0][0];if(k.dvA>0)return;penSel=x;k.guess=x*Math.sign(setDir0.x)}
 function penTick(){const on=penDef();if(on){const x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);if(x)penPick(x);else if(keys.KeyS||keys.ArrowDown)penPick(0)}
  const h=on?`<small>${penSel===null?(touch?'SWIPE TO CHOOSE YOUR DIVE':'← ↓ → CHOOSE YOUR DIVE'):'KEEPER'}</small><div>${[[-1,'◀ LEFT'],[0,'STAY'],[1,'RIGHT ▶']].map(([v,l])=>`<b class="${penSel===v?'on':''}">${l}</b>`).join('')}</div>`:'';if(h!==penUI){penUI=h;const e=$('pdv');e.innerHTML=h;e.style.display=on?'block':'none'}}

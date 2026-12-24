@@ -9,7 +9,8 @@ const tackleWin=(t,o)=>{const dx=t.pos.x-o.pos.x,dz=t.pos.z-o.pos.z,l=hyp(dx,dz)
 const minute=()=>Math.min(HL[half],Math.floor(clock));
 function banner(t,s,col){const e=$('ban');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>e.style.opacity=0,(s||1.4)*1000)}
 function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;lastSay=now;const e=$('com');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,3200)}
-function setUser(p){user=p}
+let PLK=null,PM=null; // játékos-karrier: a zárolt focista és a meccsnaplója
+function setUser(p){user=PLK&&!PLK.out&&state!=='menu'&&teams[0].includes(PLK)?PLK:p}
 function give(p){if(ball.offside===p){offsideCall(p);return}asTouch(p);if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team)p.sv=(p.sv||0)+1;
  const wasShot=ball.shot;p.thr=null;if(p.role==='GK')p.bp=ball.lastTouch===p.team&&!!ball.last&&ball.last!==p&&!ball.hd&&state==='play'&&ball.kicker===ball.last;ball.owner=p;ball.dfl=null;ball.lastTouch=p.team;ball.last=p;ball.target=null;ball.offside=null;{const h=inHands(p),s=hyp(p.vel.x,p.vel.z),f=0.5+s*0.05;ball.sn=state==='play'?V3(clamp(ball.pos.x-p.pos.x-(h?AD[p.team]*0.4:p.dir.x*f),-1.6,1.6),clamp(ball.pos.y-(h?1.05:R),0,1.5),clamp(ball.pos.z-p.pos.z-(h?0:p.dir.z*f),-1.6,1.6)):null}ball.w.set(0,0,0);ball.vel.set(0,0,0);ball.kicker=null;ball.shot=false;ball.pen=false;p.hold=0;p.handT=0;p.think=0.2;
  if(p.role==='GK'&&wasShot){say(pick([`Great save, ${p.name}!`,`${p.name} holds the shot comfortably.`,`Keeper ${p.name} is right there!`]));ball.protect=1.2}
@@ -39,7 +40,7 @@ function pickMate(p,type){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(
 function userPass(p,type){if(TR)TR.ev=type;const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,best=pickMate(p,type);
  if(best)passTo(p,best,type);else{const air=/lob/.test(type),s=air?12:type==='drv'?20:14;kick(p,dir.x/l*s,dir.z/l*s,air?6:0.3);ball.noOff=false}}
 function aiPass(p,long){const ad=AD[p.team],M=ment(p.team),ctr=counter(p.team);let best=null,bs=-1e9,bt='g';for(const m of teams[p.team]){if(m===p||m.out||m.role==='GK')continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);if(d<6||d>(long?60:38)||(state==='play'&&isOff(p,m)&&Math.random()<0.6))continue;
- const free=nearestOpp(m).d;let s=dx*ad*((p.pos.x*ad>-12?0.62:0.42)+0.2*M+(ctr?0.35:0))-d*0.1+Math.min(free,8),t=d>30?'lob':'g';const rk=passRisk(p,m.pos.x+m.vel.x*0.5,m.pos.z+m.vel.z*0.5,13);
+ const free=nearestOpp(m).d;let s=(m===PLK?2.5+CA.pl.per3.team*0.05:0)+dx*ad*((p.pos.x*ad>-12?0.62:0.42)+0.2*M+(ctr?0.35:0))-d*0.1+Math.min(free,8),t=d>30?'lob':'g';const rk=passRisk(p,m.pos.x+m.vel.x*0.5,m.pos.z+m.vel.z*0.5,13);
  if(rk>0.5){if(D.smart>=1&&d>16&&free>3.5){t='lob';s-=9}else s-=18*rk}else s-=11*rk;if(Math.abs(m.pos.z)>HH-3)s-=1.5;else if(Math.abs(m.pos.z)>HH-12&&free>3)s+=3;
  if(D.smart>=1&&dx*ad>5&&free>3&&m.role!=='D'&&Math.random()<(ctr?0.75:0.6)&&passRisk(p,clamp(m.pos.x+m.vel.x*0.8+ad*7,-HW,HW),m.pos.z+m.vel.z*0.8,15)<0.45){t='thr';s+=ctr?5:3.5}
  if(s>bs){bs=s;best=m;bt=t}}
