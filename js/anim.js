@@ -39,7 +39,7 @@ function lifeOn(dt,T){lifeL.length=0;const f=(h,i,sta)=>{const b=h.b;if(!b)retur
  let i=0;for(const p of players)if(!p.out&&p.g.visible)f(p,i++,p.sta??90);for(const r of refs)f(r,i++,85);for(const x of extras)f(x,i++,90);for(const k of kids)f({b:k.R.b,legs:null,arms:k.R.arms,head:k.R.head},i++,90)}
 // Talajfogás: aki közelről látszik, annak a legalsó pontja (talp, térd, csípő, váll, fej, kéz) nem süllyed a fűbe; földön fekvő, térdelő test pontosan ráfekszik
 const gndL=[],LOWP=new Set(['grass','slide','down','meditate','dive','pushup']);
-function groundOn(){gndL.length=0;for(const p of players)if(p.b){const d=p.b.userData.det;if(d)d.low=state!=='replay'&&(p.fallT>0||p.slideT>0||p.dvA>0.56||(p.spA>0&&p.spK==='block')||(p.poseT>0&&LOWP.has(p.pose)))}
+function groundOn(){gndL.length=0;for(const p of players)if(p.b){const d=p.b.userData.det;if(d)d.low=state!=='replay'&&(p.fallT>0||p.slideT>0||p.dvA>(p.dvH<0.7?0.42:0.62)||(p.spA>0&&p.spK==='block')||(p.poseT>0&&LOWP.has(p.pose)))}
  for(const d of DETS){if(!d.on||!d.m||!d.m.visible||!d.b.parent)continue;const g=d.b.parent,k=d.body.L.h/1.8,r=d.rig;g.updateMatrixWorld(true);if(Math.abs(g.matrixWorld.elements[13])>0.2)continue;let lo=9,hn=9;const P=(o,x,y,z,s)=>{const e=o.matrixWorld.elements;return(e[1]*x+e[5]*y+e[9]*z)*k+e[13]-s*k},q=v=>{if(v<lo)lo=v};
   for(const i of[0,1]){const n=r.knees[i],s=i?1:-1;q(P(n,0,-0.47,-0.06,0.015));q(P(n,0,-0.47,0.17,0.015));q(P(n,0,0,0.01,0.055));q(P(d.b,s*0.1,0.95,-0.09,0.03));q(P(d.b,s*0.1,0.95,0.08,0.03));q(P(d.b,s*0.2,1.44,0,0.075));q(P(d.b,s*0.155,0.93,0,0.035));q(P(d.b,s*0.09,1.32,0.115,0.02));q(P(n,s*0.05,-0.45,0.03,0.03));q(P(r.elbows[i],0,0,0,0.04));hn=Math.min(hn,P(r.elbows[i],0,-0.37,0,0.02))}
   q(P(r.head,0,0,0,0.115));const y=lo<-0.012?-lo-0.006:d.low&&lo>0.012?-Math.min(lo,0.3):0,h=hn+y<0?Math.min(0.3,-hn-y):0;if(y+h){d.b.position.y+=y+h;gndL.push(d.b,y+h)}}}
@@ -56,7 +56,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  if(Math.abs(sd)>0.4){const q=Math.sin(p.ph)*0.38*Math.abs(sd)*Math.min(1,s/2);z0=-q*Math.sign(sd);z1=q*Math.sign(sd)} // oldalazás
  if(s<0.4){a0=Math.sin(T*1.7)*0.04;a1=-a0;const q=Math.sin(T*0.6)*0.03;h0-=q;h1+=q}
  const ax=(p.vel.x-(p.lvx||0))/Math.max(dt,1e-3),az=(p.vel.z-(p.lvz||0))/Math.max(dt,1e-3);p.lvx=p.vel.x;p.lvz=p.vel.z;
- lean+=clamp((ax*dx+az*dz)*0.022,-0.2,0.2);let roll=-clamp((ax*dz-az*dx)*0.035,-0.32,0.32)+(p.duel||0),rf=1-Math.exp(-dt*7);p.duel=(p.duel||0)*Math.exp(-dt*5);
+ const cx=inSpring(p,'inF',clamp((ax*dx+az*dz)*0.03,-0.3,0.27),dt),cz=inSpring(p,'inS',clamp((ax*dz-az*dx)*0.045,-0.42,0.42),dt);lean+=cx;let roll=-cz+(p.duel||0),rf=1-Math.exp(-dt*16);p.inX=ax;p.inZ=az;p.duel=(p.duel||0)*Math.exp(-dt*5);
  const hands=ball.owner===p&&inHands(p),near=hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z);
  if(hands){a0=a1=-0.5;e0=e1=-0.95;w0=0.2;w1=-0.2}
  else if((p.role==='GK'&&near<32&&s<2.5&&!(p.diveT>0))||p.jock){const q=p.role==='GK'?1:0.8;h0-=0.72*q;h1-=0.72*q;k0+=0.95*q;k1+=0.95*q;z0-=0.16;z1+=0.16;by-=0.1*q;lean+=0.08*q;a0=a1=-0.45;e0=e1=-0.8;w0=-0.5;w1=0.5} // készenléti állás
@@ -151,16 +151,17 @@ function yawSoft(p,dt){const a=Math.atan2(p.dir.x,p.dir.z),q=state==='menu'||sta
 function move(p,dt){slipTick(p,dt);if(p.stT>0||p.stCd>0)stumble(p,dt);if(p.spA>0)p.want.multiplyScalar(0.2);if(p.dvA>0.55)p.want.multiplyScalar(p.dvA<1.15?0:0.35); // földön fekszik, aztán feltápászkodik
  if(p.slideT>0){p.slideT-=dt;p.want.set(p.sdx*10,0,p.sdz*10);p.vel.copy(p.want);slideCheck(p);if(p.slideT<=0)p.stun=0.6}
  {let dx=p.want.x-p.vel.x,dz=p.want.z-p.vel.z;const s=hyp(p.vel.x,p.vel.z),acc=(3+p.st.pac*0.04)*(ball.owner===p?0.85:1);
- if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt,pa=clamp(dx*ux+dz*uz,-gr,acc*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
+ if(s>0.5){const ux=p.vel.x/s,uz=p.vel.z/s,gr=9*gripK()*dt;let pa=clamp(dx*ux+dz*uz,-gr,acc*(state==='play'?clamp(1.2-0.06*s,0.65,1.2):1)*dt),pp=clamp(-dx*uz+dz*ux,-gr,gr);{const q=hyp(pa,pp)/(gr*1.12);if(q>1&&state==='play'){pa/=q;pp/=q}} // tempónál lassabban gyorsul; a fékezés és a fordulás közös tapadásból jut
+ p.vel.x+=ux*pa-uz*pp;p.vel.z+=uz*pa+ux*pp}
  else{const l=hyp(dx,dz),m=acc*1.5*dt;if(l>m){dx*=m/l;dz*=m/l}p.vel.x+=dx;p.vel.z+=dz}}
  const lz=state==='cine'||state==='menu'?HH+26:HH+1.5;p.pos.x=clamp(p.pos.x+p.vel.x*dt,-HW-2,HW+2);p.pos.z=clamp(p.pos.z+p.vel.z*dt,-lz,lz);if(boxG&&(state==='play'||state==='set'))boxRule(p,dt);
  const ws=hyp(p.want.x,p.want.z),flip=(x,z)=>{const c=p.dir.x*x+p.dir.z*z;if(c<-0.85){const s=p.dir.x*z-p.dir.z*x<0?-1:1,q=0.5*s;p.dir.set(p.dir.x-p.dir.z*q,0,p.dir.z+p.dir.x*q);const l=hyp(p.dir.x,p.dir.z);p.dir.x/=l;p.dir.z/=l}}; // pont hátrafelé is elindul a fordulás
  if(p.slideT>0){p.dir.set(p.sdx,0,p.sdz)}
- else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){flip(p.want.x/ws,p.want.z/ws);const f=Math.min(1,dt*10);p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
+ else if(ws>0.3&&!(ball.owner===p&&((p===user&&!autoNow)||p.boostT>0))&&!p.jock){flip(p.want.x/ws,p.want.z/ws);const v=hyp(p.vel.x,p.vel.z),f=Math.min(1,dt*(state!=='play'?10:v>3&&(p.vel.x*p.want.x+p.vel.z*p.want.z)<-0.2*v*ws?3.5:10-0.35*v));p.dir.x+=(p.want.x/ws-p.dir.x)*f;p.dir.z+=(p.want.z/ws-p.dir.z)*f;const l=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=l;p.dir.z/=l}
  else if(ws<=0.3&&ball.owner!==p){const E=p.eye||ball.pos,dx=E.x-p.pos.x,dz=E.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*4);flip(dx/l,dz/l);p.dir.x+=(dx/l-p.dir.x)*f;p.dir.z+=(dz/l-p.dir.z)*f;const m=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=m;p.dir.z/=m}
  if(p.role==='GK'&&state!=='cine'&&ball.owner!==p&&(p.dvA>0||(rushT<=0||p.team)&&Math.abs(p.pos.x+AD[p.team]*HW)<9)){const ad=AD[p.team],dv=p.dvA>0,dx=dv?ad:ball.pos.x-p.pos.x,dz=dv?0:ball.pos.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*(dv?22:9));let x=p.dir.x+(dx/l-p.dir.x)*f,z=p.dir.z+(dz/l-p.dir.z)*f;const m=hyp(x,z)||1;p.dir.set(x/m,0,z/m)} // a kapus oldalazva, a labdával szemben mozog
  if(p.spA>0)p.dir.set(p.spX,0,p.spZ);
- p.g.rotation.y=yawSoft(p,dt);animate(p,dt);
+ p.g.rotation.y=yawSoft(p,dt);if(p.plY){p.b.position.y+=p.plY;p.plY=0}animate(p,dt);plantTick(p,dt,p.inX,p.inZ);
  if(p.diveT>0){p.diveT-=dt;if(p.diveT>0.54)p.pos.z+=p.diveDir*dt*4}if(p.dvA>0)divePose(p,dt);if(p.spA>0)spreadPose(p,dt);
  if(p.head&&!p.pose){const E=p.eye||ball.pos;let d=Math.atan2(E.x-p.pos.x,E.z-p.pos.z)-p.g.rotation.y;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;p.head.rotation.y+=(clamp(d,-1.1,1.1)*0.8-p.head.rotation.y)*Math.min(1,dt*6)}if(p.jumpT>0){p.jumpT-=dt;if(!(p.hdW>0))p.b.position.y=p.jumpT>0?Math.sin((1-p.jumpT/0.45)*Math.PI)*0.5:0}headPose(p,dt);
  if(p.stun>0)p.stun-=dt;if(p.hitCd>0)p.hitCd-=dt;if(p.shT>0)p.shT-=dt;if(p.fallT>0)p.fallT-=dt;if(p.immune>0)p.immune-=dt;if(p.skillCd>0)p.skillCd-=dt}
