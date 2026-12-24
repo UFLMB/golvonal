@@ -92,16 +92,18 @@ function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;sho
  ball.fk=!!SW&&isUser&&setType==='fk';ball.sD=hyp(teams[1-p.team][0].pos.x-b.x,teams[1-p.team][0].pos.z-b.z);ball.shot=true;ball.sT=0;if(ball.vel.length()>15&&b.y<0.5)sprayAt(b.x,0.04,b.z,ball.vel.x*0.12,ball.vel.z*0.12,wetNow()?9:3);slipShot(p);for(const q of[0,1]){const g=teams[q][0];g.rt=clamp(rnd(0.2,0.34)+(fogNow()&&d>19?0.05:0)-(g.st.gk-85)*0.004+(d<13?-SV.near:0),0.15,0.42);g.rerr=gauss()*0.55;if(isUser&&state==='set'&&setType==='fk')g.rt+=SW?FKR+0.12:FKR}ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:kind==='u'?`${p.name} tries the chip!`:kind==='d'?`${p.name} drills it low!`:kind==='r'?`${p.name} with the outside of the boot!`:`${p.name} shoots!`,true)}
 // Csapattársak indítása: a két legjobb helyzetben lévő támadó vagy középpályás befut
 function goTeammates(p){const ad=AD[p.team];act(teams[p.team]).filter(m=>m!==p&&m.role!=='GK'&&m.role!=='D').sort((a,b)=>hyp(a.pos.x-p.pos.x-ad*8,a.pos.z-p.pos.z)-hyp(b.pos.x-p.pos.x-ad*8,b.pos.z-p.pos.z)).slice(0,2).forEach((m,i)=>{const v=p===user?inputVec():{x:0,z:0},l=hyp(v.x,v.z);if(l>0.35){const s=i?-1:1,L=17;m.path=[[m.pos.x+v.x/l*L*0.5-v.z/l*2.5*s,m.pos.z+v.z/l*L*0.5+v.x/l*2.5*s],[m.pos.x+v.x/l*L,m.pos.z+v.z/l*L]].map(q=>[clamp(q[0],-HW+2,HW-2),clamp(q[1],-HH+1.5,HH-1.5)]);m.pathT=5}else m.goT=2.6});say(`${p.name} sends the runners.`,true)}
-function skill(p,sv){if(p.skillCd>0)return;if(TR&&p===user)TR.ev='skill';trick(p,sv||'s',sv==='r'?0.55:sv?0.42:0.56);
+// Szivárványcsel vége: a sarok felrúgja a labdát, az a fej fölött átszáll, ő pedig utánafut
+function rbGo(p){const c=p.dir.x,z=p.dir.z,v0=clamp(hyp(p.vel.x,p.vel.z),4.6,6);p.vel.set(c*v0,0,z*v0);kick(p,c*(v0+2.9),z*(v0+2.9),5.7);p.kickT=0;ball.cool=0.75;p.bdx=c;p.bdz=z;p.boostT=0.3;p.immune=0.6}
+function skill(p,sv){if(p.skillCd>0)return;if(TR&&p===user)TR.ev='skill';trick(p,sv||'s',sv==='r'?RB.D:sv==='l'?0.48:sv?0.45:0.56);
  // Húzásos cselek: fel = megtolás, balra = sarkas, jobbra = szivárványcsel
  if(sv){const ang=Math.atan2(p.dir.z,p.dir.x);let a=ang;p.skillCd=1.3;
-  if(sv==='r'){const c=p.dir.x,z=p.dir.z;const v0=Math.max(6.5,hyp(p.vel.x,p.vel.z));p.vel.set(c*v0,0,z*v0);kick(p,c*(v0+1.4),z*(v0+1.4),4.6);ball.cool=0.6;p.bdx=c;p.bdz=z;p.boostT=1;p.immune=0.6;say(`${p.name} with the rainbow flick!`,true);return} // átemeli a védőn
+  if(sv==='r'){p.rbT=RB.D*RB.go;p.immune=0.95;say(`${p.name} with the rainbow flick!`,true);return} // átemeli a védőn
   if(sv==='l'){const o=nearestOpp(p),c2=o.p?p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x):p.pos.z;a=ang+(c2>0?-1:1)*0.9}
-  p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.dir.set(p.bdx,0,p.bdz);p.boostT=sv==='u'?0.5:0.4;p.immune=sv==='u'?0.4:0.65;
+  p.bdx=Math.cos(a);p.bdz=Math.sin(a);if(sv==='l'){p.trE=a>ang?-1:1;p.ftT=0.18;p.immune=0.75}else{p.dir.set(p.bdx,0,p.bdz);p.boostT=0.55;p.immune=0.45;p.psT=0.9;p.psG=1}
   say(sv==='u'?`${p.name} pushes it past his man!`:`${p.name} with the heel flick!`,true);return}
  const v=inputVec(),cr=p.dir.x*v.z-p.dir.z*v.x;let sg=Math.abs(cr)>0.2?Math.sign(cr):(Math.random()<0.5?-1:1);
  if(p.team===1){const o=nearestOpp(p);if(o.p){const c2=p.dir.x*(o.p.pos.z-p.pos.z)-p.dir.z*(o.p.pos.x-p.pos.x);sg=c2>0?-1:1}}
- const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.trS=-sg;p.ftT=0.24;p.immune=0.75;p.skillCd=1.4;say(`${p.name} with the step-over!`,true)}
+ const a=Math.atan2(p.dir.z,p.dir.x)+sg*1.2;p.bdx=Math.cos(a);p.bdz=Math.sin(a);p.trS=sg;p.ftT=0.24;p.immune=0.75;p.skillCd=1.4;say(`${p.name} with the step-over!`,true)}
 function steal(p,o){if(rideIt(p,o))return;if(!TR&&state==='play'&&p!==user&&Math.abs(ball.pos.z)>HH-12&&Math.random()<0.62){o.stun=0.5;const q=Math.random()<0.62?p:o;toTouch(q);say(q===p?`${p.name} pokes it out of play.`:`It comes off ${o.name} and out!`,true);if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1;return}
  give(p);if(p===user||o===user)buzz(p===user?28:45);if(Math.random()<0.35)emo('win',p.team);o.stun=0.7;if(ST.tkl)ST.tkl[p.team]++;p.tkl=(p.tkl||0)+1}
 function standTackle(u){trick(arguments[0],'p',0.32);const o=ball.owner,d=hyp(o.pos.x-u.pos.x,o.pos.z-u.pos.z);if(d>1.9||u.stun>0)return;const w=tackleWin(u,o)+(u.jock?0.1:0),r=Math.random();

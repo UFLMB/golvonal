@@ -69,9 +69,9 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  // cselek és szerelés
  if(p.trT>0){p.trT-=dt;const D=p.trD,t=clamp(1-p.trT/D,0,1),q=Math.sin(t*Math.PI);w0=-0.7*q-0.15;w1=0.7*q+0.15;
   if(p.trK==='s')leg={h:-0.35*q,k:0.35*q,sup:0.05,sk:0.42,ln:0.1,y:0}; // átlépős: feintPose
-  else if(p.trK==='u')leg={h:-0.95*q,k:0.95*q,sup:0.1,sk:0.2,ln:0.12,y:0};
-  else if(p.trK==='l')leg={h:0.55*q,k:1.7*q,sup:-0.2,sk:0.25,ln:0.14,y:0,z:-0.25*q};
-  else if(p.trK==='r'){leg={h:0.3*q,k:2.1*q,sup:0.35*q,sk:1.5*q,ln:0.3*q,y:0};by+=0.16*q}
+  else if(p.trK==='u')leg={h:-0.6*q,k:0.7*q,sup:0.25*q,sk:0.35,ln:0.08,y:0};
+  else if(p.trK==='l')leg={h:-0.2*q,k:0.5*q,sup:0,sk:0.4,ln:0.06,y:0};
+  else if(p.trK==='r')leg={h:0.1*q,k:0.6*q,sup:0.1*q,sk:0.5*q,ln:0.1*q,y:0}
   else leg={h:-0.7*q,k:0.3*q,sup:0.25*q,sk:0.6*q,ln:0.1,y:0}; // szerelés: blockPose
   f=1-Math.exp(-dt*45)}
  // ---- Helyzetfüggő mozdulatok ----

@@ -21,4 +21,22 @@ function feintPose(p){if(!(p.trT>0)||p.trK!=='s'||!p.knees)return;const t=clamp(
  armW(p,0,0.6*q,-0.85,-0.45,0.15,-0.5);armW(p,1,0.6*q,0.85,-0.45,0.15,-0.5);if(p.head)p.head.rotation.x+=0.2*q}
 // Álló szerelés: a támaszláb a labda mellett, a szerelő láb belsővel, kifordítva megy bele
 function blockPose(p){if(!(p.trT>0)||p.trK!=='p'||!p.knees)return;const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),d=hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z),c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),lx=(ball.pos.x-p.pos.x)*c-(ball.pos.z-p.pos.z)*n,i=lx>0?1:0,s=i?1:-1;p.b.position.y-=0.1*q;p.b.rotation.x+=(0.3-p.b.rotation.x)*0.8*q;legTo(p,1-i,p.pos.x-s*0.13*c-0.1*n,p.pos.z+s*0.13*n-0.1*c,0.07,q*0.9);if(d<1.35)legTo(p,i,ball.pos.x,ball.pos.z,0.09,q*0.9);p.legs[i].rotateY(s*0.35*q);armW(p,1-i,0.55*q,-s*0.8,-0.5,0.3,-0.5);armW(p,i,0.45*q,s*0.7,-0.6,-0.35,-0.5)}
-function movesTick(p,dt){if(!p.knees)return;touchLeg(p,dt);feintPose(p);blockPose(p);slidePose(p,dt);if(p.ftT>0&&(p.ftT-=dt)<=0){p.ftT=0;if(ball.owner===p&&state==='play'){p.dir.set(p.bdx,0,p.bdz);p.boostT=0.36;p.immune=Math.max(p.immune,0.5);DRB.t=9}}}
+// ---- Szivárványcsel: a hátsó láb a vádlin felgurítja a labdát, a sarok hátulról átemeli a fej fölött ----
+const RB={D:0.62,go:0.42};
+// A labda helye a játékos terében, felemelés előtt (t: 0..go): előre, oldalra, magasság
+function rbAt(t){const a=ez(t/0.17),b=ez((t-0.15)/(RB.go-0.15));return[0.46+(-0.03-0.46)*a-0.2*b,0.02,R+0.33*b]}
+function rbBall(p,t){const o=rbAt(t),n=p.dir.x,c=p.dir.z;ball.pos.set(p.pos.x+n*o[0]+c*o[1],o[2],p.pos.z+c*o[0]-n*o[1])}
+function rbowPose(p){const t=clamp(1-p.trT/p.trD,0,1),b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),o=rbAt(Math.min(t,RB.go)),w=ez(t/0.1)*(1-ez((t-0.42)/0.16)),h=ez((t-0.36)/0.12)*(1-ez((t-0.72)/0.28)),q=Math.sin(t*Math.PI),at=(z,x)=>[p.pos.x+n*z+c*x,p.pos.z+c*z-n*x];
+ b.rotation.x+=(0.42-b.rotation.x)*0.85*q;b.rotation.z*=1-q;b.position.y+=-0.08*w+0.12*h;
+ const F=at(0.2,-0.05),K=at(o[0]-0.13,0.05);legTo(p,0,F[0],F[1],0.07,w);legTo(p,1,K[0],K[1],Math.max(0.08,o[2]-0.02),w);
+ legW(p,0,h,[-0.05,-0.97,0.12],[0,0.12,-1]);legW(p,1,h*0.6,[0.08,-0.95,0.3],[0,-0.8,-0.6]);
+ armW(p,0,0.7*q,-0.85,-0.35,-0.35,-0.45);armW(p,1,0.7*q,0.85,-0.35,-0.35,-0.45);if(p.head){p.head.rotation.x+=(t<RB.go?0.15:-0.55)*q;p.head.rotation.y+=0.55*w}}
+// Sarkas csel: a láb túllép a labdán, a sarok a támaszláb mögött oldalra vágja, a test kis szökkenéssel fordul
+function heelPose(p){const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),e=p.trE||1,i=e>0?0:1,b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),over=ez(t/0.2),chop=ez((t-0.2)/0.2),w=ez(t/0.1)*(1-ez((t-0.48)/0.24)),lz=0.3+0.34*over-0.42*chop,lx=-e*0.12+e*0.3*chop;
+ b.rotation.x+=(0.26-b.rotation.x)*0.7*q;b.rotation.z+=(-e*0.24-b.rotation.z)*0.7*q;b.rotation.y+=-e*0.2*Math.sin(clamp(t/0.5,0,1)*Math.PI);b.position.y+=0.07*Math.sin(clamp((t-0.12)/0.5,0,1)*Math.PI)-0.05*q;
+ legTo(p,i,p.pos.x+n*lz+c*lx,p.pos.z+c*lz-n*lx,0.1+0.14*Math.sin(over*Math.PI)*(1-chop),w);
+ armW(p,0,0.6*q,-0.9,-0.3,0.1,-0.45);armW(p,1,0.6*q,0.9,-0.3,0.1,-0.45);if(p.head)p.head.rotation.x+=0.25*q*(1-chop)}
+// Elhúzás: külsővel messzire löki, aztán mélyen, váll előre, nagy karmunkával sprintel utána
+function pushPose(p){const t=clamp(1-p.trT/p.trD,0,1),q=Math.sin(t*Math.PI),k=ez(t/0.12)*(1-ez((t-0.28)/0.2)),b=p.b,c=Math.cos(p.g.rotation.y),n=Math.sin(p.g.rotation.y),z=0.3+0.5*ez((t-0.05)/0.3);legTo(p,1,p.pos.x+n*z+c*0.05,p.pos.z+c*z-n*0.05,0.09+0.1*ez((t-0.2)/0.2),k);if(k>0.01)p.legs[1].rotateY(-0.3*k);
+ b.rotation.x+=(0.46-b.rotation.x)*0.8*q;b.position.y-=0.04*q;armW(p,0,0.7*k,-0.35,-0.5,0.75,-1.2);armW(p,1,0.7*k,0.4,-0.55,-0.75,-1)}
+function movesTick(p,dt){if(!p.knees)return;touchLeg(p,dt);feintPose(p);if(p.trT>0){if(p.trK==='r')rbowPose(p);else if(p.trK==='l')heelPose(p);else if(p.trK==='u')pushPose(p)}blockPose(p);slidePose(p,dt);if(p.ftT>0&&(p.ftT-=dt)<=0){p.ftT=0;if(ball.owner===p&&state==='play'){p.dir.set(p.bdx,0,p.bdz);p.boostT=0.36;p.immune=Math.max(p.immune,0.5);DRB.t=9;if(p.trK==='l'){const v=hyp(p.vel.x,p.vel.z)+1.2;DRB.vx=p.bdx*v;DRB.vz=p.bdz*v}}}}
