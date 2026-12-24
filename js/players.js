@@ -55,7 +55,7 @@ function buildTeams(hi,ai){subClear();players.forEach(p=>scene.remove(p.g));play
   const R0=club.roster&&club.roster[i],st=R0?{...R0.st}:mkStats(r,club.ovr,role),g0=SUR[Math.floor(r()*SUR.length)],name=R0?R0.name:g0,LK=club.car?{}:LOOKS[club.n]||{},sv=LK[i],look=celIdx(sv?{...sv}:{...genLook(rng(ci*131+i*7+5),role),...(R0?R0.look:{})});if(!sv&&!(R0&&'cap'in R0.look))look.cap=i===6&&!Object.values(LK).some(v=>v.cap)&&!(club.roster&&club.roster.some(q=>q.look.cap));const p=makeP(t,role,{x:x*AD[t],z:z*AD[t]},st,sv&&sv.nm?sv.nm:name,R0?R0.num:NUMS[i],i,r,look);p.name0=name;p.club=R0&&R0.club||'';players.push(p);teams[t].push(p)});
   if(club.bench&&club.bench.length)club.bench.forEach((b,j)=>benches[t].push({role:b.role,club:b.club||'',st:{...b.st},name:b.name,num:b.num,look:celIdx({...genLook(rng(ci*131+(11+j)*7+5),b.role),...b.look})}));else ['GK','D','M','M','F'].forEach((role,j)=>benches[t].push({role,st:mkStats(r,club.ovr-3,role),name:SUR[Math.floor(r()*SUR.length)],num:12+j,look:genLook(rng(ci*131+(11+j)*7+5),role)}));
   {const st2=teams[t].filter(p=>p.role!=='GK').sort((a,b)=>b.st.ovr-a.st.ovr)[0];if(st2&&!club.roster&&!(LOOKS[club.n]||{})[st2.i])st2.look.cel=(ci*5+3)%CELEBS.length}
-  applyForm(t,t?AIF[ai%5]:formKey)});
+  if(!t)sqApply(club,F);applyForm(t,t?AIF[ai%5]:formKey);if(!t)sqPenalty()});
  $('hn').textContent=kits[0].s;$('an').textContent=kits[1].s;
  $('hc').style.background=hex(kits[0].c);$('ac').style.background=hex(kits[1].c);
  recolorCrowd();sbS='';buildDecor()}

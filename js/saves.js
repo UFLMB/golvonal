@@ -61,6 +61,7 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
 let refs=[];
 function makeOfficial(col,L={}){const g=new THREE.Group(),R=buildRig({h:1.8,bd:1,sk:1,hs:1,hc:0,bp:0,bt:0,...L},{c:col,sh:0x111111,so:0x111111,num:0x333333},false,'','',false);g.add(R.b);scene.add(g);
  return{g,b:R.b,legs:R.legs,knees:R.knees,elbows:R.elbows,arms:R.arms,eyes:R.eyes,mouth:R.mouth,head:R.head,h:L.h||1.8,pos:g.position,vel:new THREE.Vector3(),ph:0}}
+function refsHome(){const P=[[-8,10],[20,-HH-1],[-20,HH+1]];refs.forEach((r,i)=>{r.pos.set(P[i][0],0,P[i][1]);r.vel.set(0,0,0);r.pose=null;r.poseT=0;r.g.rotation.y=0;r.g.visible=true})}
 function initOfficials(){refs=[makeOfficial(0x111111,{h:1.83,hs:9,hc:1,bp:1,fv:'ref'}),makeOfficial(0xf2e14a,{h:1.78,hs:0,hc:2,sk:0,fv:'ar1'}),makeOfficial(0xf2e14a,{h:1.8,hs:1,hc:0,sk:2,fv:'ar2'})];refs[0].pos.set(-8,0,10);refs[1].pos.set(20,0,-HH-1);refs[2].pos.set(-20,0,HH+1);
  cardM=new THREE.Mesh(new THREE.PlaneGeometry(0.12,0.17),new THREE.MeshBasicMaterial({color:0xffd400,side:THREE.DoubleSide}));cardM.position.set(0,-0.4,0.03);cardM.visible=false;refs[0].elbows[1].add(cardM);
  fo4=makeOfficial(0x111111,{h:1.79,hs:7,hc:1,sk:0,fv:'fo4'});fo4.pos.set(4,0,-(HH+1.6));b4C=document.createElement('canvas');b4C.width=128;b4C.height=72;board4=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.62),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(b4C)}));board4.position.set(3.4,2.1,-(HH+1.3));board4.visible=false;scene.add(board4);

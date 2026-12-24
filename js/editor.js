@@ -7,7 +7,7 @@ for(const[id,k]of[['es','sk'],['ehs','hs'],['ehc','hc'],['ebp','bp'],['ebt','bt'
 $('ecl').innerHTML='<option value="-1">None (interactive / random)</option>'+CELEBS.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
 const edP=()=>teams[0][edIdx];
 function edShow(){bm.visible=false;const p=edP();players.forEach(q=>q.g.visible=q===p);p.pos.set(0,0,0);p.g.rotation.y=0.4}
-function openEd(){edClub=+$('sh').value;edAway=+$('sa').value;if(edAway===edClub)edAway=(edClub+1)%CLUBS.length;formKey=$('sf').value;buildTeams(edClub,edAway);
+function openEd(){edClub=+$('sh').value;edAway=+$('sa').value;if(edAway===edClub)edAway=(edClub+1)%CLUBS.length;formKey=$('sf').value;sqOff=true;if(edIdx>10)edIdx=9;buildTeams(edClub,edAway);
  $('menu').style.display='none';$('ed').style.display='flex';state='edit';$('ep').innerHTML=teams[0].map((p,i)=>`<option value="${i}">${p.num} ${p.name} (${p.role})</option>`).join('');$('ep').value=edIdx;edLoad()}
 function edLoad(){const p=edP(),L=p.look;$('eclub').textContent=p.club?`Real club: ${p.club} · ${p.st.ovr}`:`${p.st.ovr}`;$('en').value=p.name;$('eh').value=L.h;$('eb').value=L.bd;$('es').value=L.sk;$('ehs').value=L.hs;$('ehc').value=L.hc;$('ebp').value=L.bp;$('ebt').value=L.bt;$('ec').checked=!!L.cap;$('ecl').value=L.cel??-1;$('ehv').textContent=L.h.toFixed(2)+' m';edShow()}
 function store(i,p){(LOOKS[CLUBS[edClub].n]=LOOKS[CLUBS[edClub].n]||{})[i]={...p.look,nm:p.name};saveLooks()}
@@ -16,7 +16,7 @@ function edApply(){const old=edP(),L={h:+$('eh').value,bd:+$('eb').value,sk:+$('
  if(L.cap)teams[0].forEach((q,i)=>{if(i!==edIdx&&q.look.cap){store(i,rebuildP(q,{...q.look,cap:false}))}});
  const np=rebuildP(old,L,nm);store(edIdx,np);$('ehv').textContent=L.h.toFixed(2)+' m';$('ep').options[edIdx].textContent=`${np.num} ${np.name} (${np.role})`;edShow()}
 function edReset(){const p=edP();if(LOOKS[CLUBS[edClub].n])delete LOOKS[CLUBS[edClub].n][edIdx];saveLooks();const L=genLook(rng(edClub*131+edIdx*7+5),p.role);L.cap=edIdx===6;const np=rebuildP(p,L,p.name0);$('ep').options[edIdx].textContent=`${np.num} ${np.name} (${np.role})`;edLoad()}
-function closeEd(){bm.visible=true;$('ed').style.display='none';buildTeams(edClub,edAway);setUser(teams[0][9]);kickoff(0);state='menu';$('menu').style.display='flex';tab('home')}
+function closeEd(){sqOff=false;bm.visible=true;$('ed').style.display='none';buildTeams(edClub,edAway);setUser(teams[0][9]);kickoff(0);state='menu';$('menu').style.display='flex';tab('home')}
 $('edb').onclick=openEd;$('ex').onclick=closeEd;$('er').onclick=edReset;$('ep').onchange=e=>{edIdx=+e.target.value;edLoad()};
 for(const id of['eh','eb','es','ehs','ehc','ebp','ebt','ec','ecl'])$(id).addEventListener('input',edApply);$('en').addEventListener('change',edApply);
 // CSV import (licencelt csapat- és játékosadatok)
