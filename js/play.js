@@ -9,6 +9,7 @@ const tackleWin=(t,o)=>{const dx=t.pos.x-o.pos.x,dz=t.pos.z-o.pos.z,l=hyp(dx,dz)
 const minute=()=>Math.min(HL[half],Math.floor(clock));
 function banner(t,s,col){const e=$('ban');e.textContent=t;e.style.color=col||'#fff';e.style.opacity=1;clearTimeout(banner.t);banner.t=setTimeout(()=>e.style.opacity=0,(s||1.4)*1000)}
 function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;lastSay=now;const e=$('com');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,3200)}
+let CHX=null; // a futó kihívás
 let PLK=null,PM=null; // játékos-karrier: a zárolt focista és a meccsnaplója
 function setUser(p){user=PLK&&!PLK.out&&state!=='menu'&&teams[0].includes(PLK)?PLK:p}
 function give(p){if(ball.offside===p){offsideCall(p);return}asTouch(p);if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team)p.sv=(p.sv||0)+1;

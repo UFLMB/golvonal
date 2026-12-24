@@ -3,7 +3,7 @@ const GR=new Map(),grS=[],grT=[],grX=V3(),grY=V3(),grZ=V3(),grC=V3(),grP=V3(),gr
 // Kérés a jelenetből: ki (p), hogyan (k), mit (o); képkockánként meg kell ismételni
 const grab=(p,k,o)=>{if(p)GR.set(p,{k,o:o||{}})};
 const fingOf=p=>{const d=p.b.userData.det;return d&&d.rig&&d.rig.fing};
-function gripOff(){for(const s of grS){s.a.rotation.set(s.r[0],s.r[1],s.r[2]);s.e.rotation.set(s.r[3],s.r[4],s.r[5]);if(s.f)for(const q of s.f)q.rotation.set(0,0,0)}grS.length=0;for(const q of grT)q[0].rotation.y=q[1];grT.length=0;if(grBon){ball.pos.copy(grB);grBon=false}GR.clear()}
+function gripOff(){for(const s of grS){s.a.rotation.set(s.r[0],s.r[1],s.r[2]);s.e.rotation.set(s.r[3],s.r[4],s.r[5]);if(s.f)for(const q of s.f)q.rotation.set(0,0,0)}grS.length=0;for(let i=grT.length;i--;){const q=grT[i];q[0].rotation.y=q[1];if(q.length>2){q[0].position.set(q[2],q[3],q[4]);q[0].rotation.x=q[5]}}grT.length=0;if(grBon){ball.pos.copy(grB);grBon=false}GR.clear()}
 const grSave=(p,i)=>{const a=p.arms[i],e=p.elbows[i],F=fingOf(p);grS.push({a,e,f:F&&F[i],r:[a.rotation.x,a.rotation.y,a.rotation.z,e.rotation.x,e.rotation.y,e.rotation.z]})};
 function curl(p,i,c1,c2,th){const F=fingOf(p);if(!F)return;const s=i?-1:1,f=F[i];f[0].rotation.z=s*c1;f[1].rotation.z=s*c2;f[2].rotation.z=s*th}
 // Két csontos kar: a tenyér a C középpontú, r sugarú felületet érinti. A csukló nem törik, ezért a fogás iránya (N) mindig merőleges az alkarra
@@ -39,5 +39,5 @@ function gripApply(){if(!refs.length)return;const c=cam.position,nr=p=>p&&p.g.vi
  if(board4&&board4.visible){const p=L.find(q=>q.pose==='board'&&hyp(q.pos.x-board4.position.x,q.pos.z-board4.position.z)<1.6);if(p)add(p,'board',{m:board4})}
  let n=0;for(const p of L)if(p.pose==='note'&&p.age>0.15&&n<4&&!GR.has(p)){let m=noteP[n];if(!m){m=noteP[n]=boxM(0.1,0.145,0.008,0x20242c);const w=boxM(0.09,0.132,0.002,0xf7f5ec);w.position.z=0.005;m.add(w);const e=new THREE.Mesh(new THREE.CylinderGeometry(0.0042,0.003,0.14,8),Mt(0x1d3fae));m.add(e);m.userData.pen=e;scene.add(m)}n++;add(p,'note',{m})}for(let i=n;i<noteP.length;i++)noteP[i].visible=false;
  if(glasP)glasP.visible=false;if(camrP)camrP.visible=false;
- for(const[p,g]of GR)if(nr(p)&&p.elbows){axOf(p);GK2[g.k](p,g.o)}shakeAll(L)}
+ for(const[p,g]of GR)if(nr(p)&&p.elbows){axOf(p);GK2[g.k](p,g.o)}shakeAll(L);touchAll(L)}
 const glassM=()=>{if(!glasP){glasP=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.028,0.13,14),new THREE.MeshLambertMaterial({color:0xffd98a,transparent:true,opacity:0.75}));scene.add(glasP)}return glasP},camraM=()=>{if(!camrP){camrP=boxM(0.148,0.1,0.075,0x14171b);const l=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.04,0.11,16),Mt(0x0b0d10));l.rotation.x=Math.PI/2;l.position.z=0.085;camrP.add(l);const f=boxM(0.05,0.03,0.05,0x1d2126);f.position.y=0.06;camrP.add(f);scene.add(camrP)}return camrP};

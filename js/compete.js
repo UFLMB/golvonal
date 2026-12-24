@@ -45,7 +45,7 @@ function cpRound(q){const c=CP.cur,f=cpMine(),R=c.fx[c.r],ko=c.k==='cup';if(f)cp
  const s=cpState();if(s===2&&ko)while(c.fx[c.r]){const r=c.fx[c.r];for(const g of r)cpBook(g,simMatch(g[0],g[1],true));if(r.length>1){const w=r.map(cpWin),n=[];for(let i=0;i<w.length;i+=2)n.push([w[i],w[i+1],null]);c.fx.push(n)}c.r++}
  if(s&&!c.done){c.done=s;if(s===1&&!COMP.car)CP.hon.push({k:c.k,c:c.me,n:c.n,r:c.fx.length})}if(!COMP.car)cpSave()}
 const cpName=()=>{const c=CP.cur;return c.nm&&c.k==='lg'?`${c.nm} · Matchday ${c.r+1}/${c.fx.length}`:c.k==='cup'?(c.nm?'Cup · ':'PITCH11 Cup · ')+RND(c.fx[c.r].length*2).toLowerCase().replace(/^./,x=>x.toUpperCase()):`PITCH11 League · Matchday ${c.r+1}/${c.fx.length}`};
-const compName=()=>COMP.on&&CP.cur&&CP.cur.fx[CP.cur.r]?cpName():'Friendly',drawNow=()=>COMP.on?CP.cur.k==='cup'?'et':'end':drawMode;
+const compName=()=>COMP.on&&CP.cur&&CP.cur.fx[CP.cur.r]?cpName():'Friendly',drawNow=()=>CHX?'end':COMP.on?CP.cur.k==='cup'?'et':'end':drawMode;
 function compPlay(){const f=cpMine();if(!f)return;const o=f[0]===CP.cur.me?f[1]:f[0],a=cpI(CP.cur.me),b=cpI(o);if(a<0||b<0)return;$('sh').value=a;$('sa').value=b;COMP.pend=true;start()}
 // Lefújáskor: eredmény a sorozatba; ha ezzel eldőlt a kupa vagy a bajnokság, jön a serlegátadó
 function compRecord(){COMP.title=null;if(!COMP.on||COMP.rec)return;COMP.rec=true;const c=CP.cur,f=cpMine();if(!f)return;const me=f[0]===c.me?0:1,o=v=>me?[v[1],v[0]]:[...v],fin=c.k==='cup'&&c.fx[c.r].length===1;
@@ -57,7 +57,7 @@ const cpImg=(n,s=26)=>{const c=cpC(n);if(!c)return'';const m=cpImg.m||(cpImg.m={
 const cpRes=q=>q?`${q.s[0]}–${q.s[1]}${q.p?`<small>(${q.p[0]}–${q.p[1]}p)</small>`:q.et?'<small>aet</small>':''}`:'v';
 const cpTop=(M,fmt,n=9,min=0)=>Object.entries(M).filter(e=>!min||e[1][1]>=min).map(([k,v])=>[k.split('|'),typeof v==='number'?v:v[0]/v[1]]).sort((a,b)=>b[1]-a[1]).slice(0,n).map(([[c,p],v],i)=>`<div class="${c===CP.cur.me?'me':''}"><i>${i+1}</i>${cpImg(c,20)}<span>${esc(p)}</span><b>${fmt(v)}</b></div>`).join('')||'<p>No matches played yet.</p>';
 const cpRow=f=>`<div class="fx ${f[0]===CP.cur.me||f[1]===CP.cur.me?'me':''}" title="${f[2]?esc(f[2].g.map(g=>`${g.n||'OG'} ${g.m}'`).join(', ')):''}"><span>${esc(f[0])}</span>${cpImg(f[0],20)}<b>${cpRes(f[2])}</b>${cpImg(f[1],20)}<span>${esc(f[1])}</span></div>`;
-function cpDraw(){const E=$('cpB'),c=CP.cur;if(!E)return;if(c&&c.T.some(n=>cpI(n)<0)){E.innerHTML='<p>Your teams have changed since this competition began.</p><button class="cta2" data-a="drop">START A NEW ONE</button>';return}
+function cpDraw(){const E=$('cpB'),c=CP.cur;if(!E)return;$('chT').innerHTML=chBarH();if(chV){E.innerHTML=chPage();return}if(c&&c.T.some(n=>cpI(n)<0)){E.innerHTML='<p>Your teams have changed since this competition began.</p><button class="cta2" data-a="drop">START A NEW ONE</button>';return}
  if(!c){const m=CLUBS[+$('sh').value],hon=CP.hon,n=k=>hon.filter(h=>h.k===k).length;E.innerHTML=`<div class="cpn"><div class="cpm"><small>YOUR CLUB</small><div><button data-a="prev" aria-label="Previous">◀</button>${cpImg(m.n,74)}<button data-a="nextc" aria-label="Next">▶</button></div><h3>${esc(m.n)}</h3><em>OVR ${m.ovr}</em></div>
   <button class="tile" data-a="cup"><small>KNOCKOUT</small><h2>PITCH11 CUP</h2><p>${CLUBS.length>=16?16:8} clubs · extra time and penalties</p></button><button class="tile" data-a="lg1"><small>LEAGUE</small><h2>SHORT SEASON</h2><p>8 clubs · 7 matchdays</p></button><button class="tile" data-a="lg2"><small>LEAGUE</small><h2>FULL SEASON</h2><p>8 clubs · 14 matchdays</p></button></div>
   <p class="cph">🏆 TROPHY CABINET &nbsp; Cups <b>${n('cup')}</b> &nbsp; League titles <b>${n('lg')}</b>${hon.length?' &nbsp;·&nbsp; '+hon.slice(-3).map(h=>`${h.k==='cup'?'Cup':'League'}: ${esc(h.c)}`).join(' · '):' &nbsp;·&nbsp; Empty. For now.'}</p>`;return}
@@ -72,10 +72,10 @@ function cpDraw(){const E=$('cpB'),c=CP.cur;if(!E)return;if(c&&c.T.some(n=>cpI(n
  else{const N=c.T.length,cols=[];for(let n=N/2,i=0;n>=1;n/=2,i++)cols.push(`<div class="bc"><h4>${n===8?'LAST 16':n===4?'QUARTERS':n===2?'SEMIS':'FINAL'}</h4>${[...Array(n)].map((_,j)=>{const g=c.fx[i]&&c.fx[i][j],w=g&&g[2]?cpWin(g):null;return`<div class="bt">${[0,1].map(t=>{const x=g&&g[t];return`<div class="${x===c.me?'me ':''}${w&&w!==x?'out':''}">${x?cpImg(x,16)+cpS(x):'<span>·</span>'}<b>${g&&g[2]?g[2].s[t]+(g[2].p?`<small>${g[2].p[t]}</small>`:''):''}</b></div>`}).join('')}</div>`}).join('')}</div>`);B=`<div class="br">${cols.join('')}</div>`}
  E.innerHTML=`<div class="cpw"><div class="cpl"><nav>${tabs}</nav>${B}</div>${card}</div>`}
 let cpSure=0;
-function cpClick(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.v){COMP.view=b.dataset.v;cpDraw();return}const a=b.dataset.a;if(!a)return;
+function cpClick(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.c){chAct(b.dataset.c,b);return}if(b.dataset.v){COMP.view=b.dataset.v;cpDraw();return}const a=b.dataset.a;if(!a)return;
  if(a==='prev'||a==='nextc'){const n=CLUBS.length;$('sh').value=(+$('sh').value+(a==='prev'?-1:1)+n)%n;menuTeams();cpDraw()}
  else if(a==='cup'||a==='lg1'||a==='lg2'){cpNew(a==='cup'?'cup':'lg',a==='lg2'?2:1);cpDraw()}
  else if(a==='play')compPlay();
  else if(a==='sim'||a==='quit'){if(cpSure!==a){cpSure=a;b.textContent='SURE?';setTimeout(()=>{if(cpSure===a){cpSure=0;b.textContent=a==='sim'?'SIMULATE':'ABANDON'}},2500);return}cpSure=0;if(a==='quit')CP.cur=null;else{const f=cpMine();cpRound(simMatch(f[0],f[1],CP.cur.k==='cup'));COMP.view=CP.cur.k==='cup'?'next':'res'}cpSave();cpDraw()}
  else if(a==='drop'){CP.cur=null;cpSave();cpDraw()}}
-$('cpB').onclick=cpClick;
+$('cpB').onclick=$('chT').onclick=cpClick;
