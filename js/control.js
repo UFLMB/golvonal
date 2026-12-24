@@ -67,7 +67,9 @@ if(touched(v)){humT=0;return}humT+=dt;
  if(!o){if(ball.target&&ball.target!==u&&ball.target.team===0){ai(u,dt);return}const it=intercept();steer(u,it[0],it[1],spd(u,true)*0.95);return} // szabad labda: odafut
  if(o.team===1){const gx=-AD[0]*HW,dx=gx-o.pos.x,dz=-o.pos.z,l=hyp(dx,dz)||1,d=hyp(u.pos.x-o.pos.x,u.pos.z-o.pos.z),g=d<7?1.7:3,tx=o.pos.x+o.vel.x*0.3+dx/l*g,tz=o.pos.z+o.vel.z*0.3+dz/l*g;asJock=d<5; // a labdás és a kapu közé áll, közelről kísérget
   steer(u,tx,tz,asJock?Math.max(3.6,Math.min(spd(u,true),hyp(o.vel.x,o.vel.z)+0.8)):spd(u,d>9));if(asJock){const m=d||1;u.dir.set((o.pos.x-u.pos.x)/m,0,(o.pos.z-u.pos.z)/m)}}}
-function handleUser(dt,setMode){const u=user;if(!u)return;if(gkMine()){gkHandle(u,dt,setMode);return}
+// Becsúszni csak védekezve lehet: náluk a labda, vagy ők értek hozzá utoljára; labdavesztés után fél pillanatig sem (a lövésnek szánt nyomás ne legyen becsúszás)
+let slBan=0;const slOk=()=>slBan<=0&&(ball.owner?ball.owner.team===1:ball.lastTouch===1);
+function handleUser(dt,setMode){slBan=ball.owner&&ball.owner.team===0?0.35:slBan-dt;const u=user;if(!u)return;if(gkMine()){gkHandle(u,dt,setMode);return}
  if(!setMode&&ball.owner&&ball.owner.team===0&&ball.owner!==u)setUser(ball.owner);
  const att=ball.owner===user,def=!!(ball.owner&&ball.owner.team===1),v=inputVec(),vl=hyp(v.x,v.z),spr=btn.b5||keys.ShiftLeft||keys.ShiftRight,jock=!!(jockOn||keys.KeyF)&&def&&!setMode,uu=user;
  if(setMode){if(att&&vl>0.2){uu.dir.set(v.x/vl,0,v.z/vl);uu.pos.set(setBall.x-uu.dir.x*0.7,0,setBall.z-uu.dir.z*0.7)}}
@@ -99,7 +101,7 @@ function handleUser(dt,setMode){const u=user;if(!u)return;if(gkMine()){gkHandle(
  if(edge.q&&!att&&!setMode)doSwitch(uu)
  const canShoot=att&&!(setMode&&(setType==='thr'||setType==='kick'));
  if(canShoot){if(sh)charge=Math.min(1,charge+dt*1.1);if(edge.b2up){if(fin)c6used=true;shoot(uu,Math.max(charge,clamp(hyp(AD[0]*HW-uu.pos.x,uu.pos.z)/34,0.42,0.72)),true,fin,false,fin?'':shotK);charge=0;shotK=''}}
- else{charge=0;if(edge.b2&&!att&&!setMode){if(hdAir(uu))hdP=0.5;else slide(uu)}}
+ else{charge=0;if(edge.b2&&!att&&!setMode){if(hdAir(uu))hdP=0.5;else if(slOk())slide(uu)}}
  if(edge.b6up&&!c6used&&att&&!setMode)skill(uu);
  $('pw').style.display=sh&&canShoot?'block':'none';$('pwi').style.width=charge*100+'%';
  if(PLK);else if(!setMode&&user===uu)autoSwitch(uu,dt);else if(swT>0)swT-=dt;
