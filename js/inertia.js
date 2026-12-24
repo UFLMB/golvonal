@@ -11,9 +11,9 @@ function legTo(p,i,X,Z,y,w){if(!p.knees)return 0;const b=p.b,h=(p.h||1.8)/1.8,a=
 function inSpring(p,k,to,dt){const v=k+'v';let x=p[k]||0,u=p[v]||0;for(let n=Math.ceil(dt/0.017),h=dt/n;n-->0;){u+=((to-x)*150-u*14)*h;x+=u*h}p[k]=x;p[v]=u;return x}
 // Éles irányváltásnál, fékezésnél a külső láb kitámaszt, a test befelé dől, a csípő lesüllyed
 function plantTick(p,dt,ax,az){if(p.plC>0)p.plC-=dt;const s=hyp(p.vel.x,p.vel.z),K=(state==='play'||state==='menu'||state==='cine')&&p.knees&&!p.pose&&!(p.poseT>0)&&!(p.dvA>0)&&!(p.spA>0)&&!(p.kickT>0)&&!(p.trT>0)&&!(p.slideT>0)&&!(p.stun>0)&&!(p.fallT>0)&&!(p.stT>0)&&!(p.jumpT>0)&&!(p.hdW>0)&&!(p.acT>0);
- if(!K){p.plT=0;return}
- if(!(p.plT>0)){const A=hyp(ax,az);if(s<2.2||A<5.5||p.plC>0)return;const x=ax/A,z=az/A,side=x*p.dir.z-z*p.dir.x; // a láb a gyorsulással ellentétes oldalra kerül
-  const cs=Math.cos(p.g.rotation.y),lx=x*cs-z*Math.sin(p.g.rotation.y);p.plI=Math.abs(side)>0.3?(lx>0?0:1):(Math.sin(p.ph)>0?1:0);const o=0.24+0.035*Math.min(s,8),t=0.1;p.plX=p.pos.x+p.vel.x*t-x*o;p.plZ=p.pos.z+p.vel.z*t-z*o;p.plD=p.plT=0.27;p.plC=0.5;p.plW=0;p.plQ=clamp((A-4)/5,0.35,1)}
- const t=p.plD-p.plT;p.plT-=dt;const w=ez(t/0.07)*(1-ez((t-0.19)/0.08)),b=p.b,q=w*p.plQ;p.plY=0.13*q;b.position.y-=p.plY;
- const far=legTo(p,p.plI,p.plX,p.plZ,0.05*(1-ez(t/0.07)),w);if(far>0.015&&t>0.07)p.plT=Math.min(p.plT,0.08);
+ if(!K){p.plT=0;if(p.plQ>0&&p.plW>0.01){p.plW*=Math.exp(-dt*18);p.plY=0.08*p.plQ*p.plW;p.b.position.y-=p.plY}return}
+ if(!(p.plT>0)){const fx=p.vel.x/(s||1),fz=p.vel.z/(s||1),e=1-Math.exp(-dt*22);p.plB=(p.plB||0)+(clamp(-(ax*fx+az*fz),-12,12)-(p.plB||0))*e;p.plL=(p.plL||0)+(clamp(ax*fz-az*fx,-12,12)-(p.plL||0))*e;if(p.plW>0.01){p.plW*=Math.exp(-dt*18);p.plY=0.08*p.plQ*p.plW;p.b.position.y-=p.plY}if(s<2.6||p.plC>0||p.plB<4.2&&Math.abs(p.plL)<5.2)return;const bx=-fx*Math.max(0,p.plB)+fz*p.plL,bz=-fz*Math.max(0,p.plB)-fx*p.plL,A=hyp(bx,bz)||1,x=bx/A,z=bz/A,side=x*p.dir.z-z*p.dir.x; // a láb a gyorsulással ellentétes oldalra kerül
+  const cs=Math.cos(p.g.rotation.y),lx=x*cs-z*Math.sin(p.g.rotation.y);p.plI=Math.abs(side)>0.3?(lx>0?0:1):(Math.sin(p.ph)>0?1:0);const o=0.24+0.035*Math.min(s,8),t=0.1;p.plX=p.pos.x+p.vel.x*t-x*o;p.plZ=p.pos.z+p.vel.z*t-z*o;p.plD=p.plT=0.34;p.plC=0.95;p.plQ=clamp((A-4)/5,0.35,1)}
+ const t=p.plD-p.plT;p.plT-=dt;const w=ez(t/0.11)*(1-ez((t-0.21)/0.13)),b=p.b,q=w*p.plQ;p.plW=w;p.plY=0.08*q;b.position.y-=p.plY;
+ const far=legTo(p,p.plI,p.plX,p.plZ,0.05*(1-ez(t/0.11)),w);if(far>0.015&&t>0.11)p.plT=Math.min(p.plT,0.13);
  const o=p.plI?0:1,m=(r,k,v)=>{r[k]+=(v-r[k])*q*0.35};m(p.knees[o].rotation,'x',1.15);m(p.arms[0].rotation,'z',-0.75);m(p.arms[1].rotation,'z',0.75)}

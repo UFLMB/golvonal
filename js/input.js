@@ -25,7 +25,7 @@ for(const id of['b1','b2','b3','b5']){const el=$(id);let x0=0,y0=0,att=false,sw=
 // Saját ikonok
 const ICO={PASS:'<circle cx="6" cy="16" r="3"/><path d="M11 14l8-6M14 7.5l5 .5-1 5"/>',SHOOT:'<path d="M3 19V6h18v13"/><circle cx="12" cy="15" r="3"/><path d="M12 9V7"/>','T-PASS':'<path d="M3 12h17M15 7l5 5-5 5M8 5v3M8 16v3"/>',DASH:'<path d="M4 6l6 6-6 6M12 6l6 6-6 6"/>',
  SWITCH:'<path d="M4 8h14l-4-4M20 16H6l4 4"/>',SLIDE:'<path d="M3 20h18M5 7l10 8h4"/><circle cx="19.5" cy="8.5" r="2"/>','2ND DEF':'<circle cx="6" cy="6" r="2.6"/><circle cx="6" cy="18" r="2.6"/><path d="M10 7l6 4M10 17l6-4"/><circle cx="19.5" cy="12" r="1.6"/>',TACKLE:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'};
-const LBL={att:{b1:'PASS',b2:'SHOOT',b3:'T-PASS',b5:'DASH'},def:{b1:'SWITCH',b2:'SLIDE',b3:'2ND DEF',b5:'TACKLE'}};
+const LBL={att:{b1:'PASS',b2:'SHOOT',b3:'T-PASS',b5:'DASH'},def:{b1:'SWITCH',b2:'SLIDE',b3:'2ND DEF',b5:'TACKLE'},free:{b1:'SWITCH',b2:'SLIDE',b3:'2ND DEF',b5:'DASH'}};
 function btnLabels(m){if(btnLabels.m===m)return;btnLabels.m=m;$('btns').classList.toggle('def',m!=='att');for(const k in LBL[m]){const t=LBL[m][k];$(k).innerHTML=`<svg viewBox="0 0 24 24">${ICO[t]}</svg><span>${t}</span>`}}
 btnLabels('att');
 

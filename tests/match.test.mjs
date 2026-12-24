@@ -338,11 +338,22 @@ test('tehetetlenség: a kitámasztó láb nem csúszik, fékút van, a vetődő 
   const r = await touchPage.evaluate(() => {
     start(); cine = null; cineQ.length = 0; state = 'play'; const out = { brake: 0, slip: 0, plants: 0, push: [] }, v = new THREE.Vector3(), foot = (p, i) => { p.g.position.copy(p.pos); p.g.updateMatrixWorld(true); return p.knees[i].localToWorld(v.set(0, -0.46 * (p.h || 1.8) / 1.8, 0)).clone(); };
     const p = teams[0][5]; user = null; ball.owner = null; ball.pos.set(-30, R, 30); for (const q of players) if (q !== p) q.pos.set(-45, 0, q.i * 3 - 15);
-    for (const w of [[0, -7], [7, 0], [0, 0]]) { p.pos.set(5, 0, -10); p.vel.set(0, 0, 7); p.dir.set(0, 0, 1); p.plC = 0; let last = null; for (let i = 0; i < 90; i++) { p.want.set(w[0], 0, w[1]); move(p, 1 / 60); if (p.plT > 0.09 && p.plT < 0.19) { const f = foot(p, p.plI); if (last) out.slip = Math.max(out.slip, Math.hypot(f.x - last.x, f.z - last.z)); else out.plants++; last = f; } else last = null; if (!w[0] && !w[1]) out.brake = p.pos.z + 10; } }
+    for (const w of [[0, -7], [7, 0], [0, 0]]) { p.pos.set(5, 0, -10); p.vel.set(0, 0, 7); p.dir.set(0, 0, 1); p.plC = 0; let last = null; for (let i = 0; i < 90; i++) { p.want.set(w[0], 0, w[1]); move(p, 1 / 60); if (p.plT > 0.14 && p.plT < 0.225) { const f = foot(p, p.plI); if (last) out.slip = Math.max(out.slip, Math.hypot(f.x - last.x, f.z - last.z)); else out.plants++; last = f; } else last = null; if (!w[0] && !w[1]) out.brake = p.pos.z + 10; } }
     for (const y of [0.2, 2.1]) for (const d of [-1, 1]) { const K = teams[1][0]; K.pos.set(HW - 1, 0, 0); K.vel.set(0, 0, 0); K.dir.set(-1, 0, 0); K.dvA = 0; for (let i = 0; i < 20; i++) { K.want.set(0, 0, 0); move(K, 1 / 60); } K.diveT = 0.9; gkDive(K, d * 2.2, y); let q = 0; for (let i = 0; i < 110; i++) { K.want.set(0, 0, 0); move(K, 1 / 60); if (i === 9) { const a = foot(K, 0), b = foot(K, 1); q = Math.max(a.z * d, b.z * d) + (Math.min(a.y, b.y) < 0.15 ? 0 : -9); } } out.push.push(+q.toFixed(2)); if (K.b.position.x || K.dvA) out.push.push(-1); }
     state = 'menu'; return out;
   });
   console.log('Tehetetlenség:', JSON.stringify(r)); assert.ok(r.plants >= 3, 'nem támaszt ki'); assert.ok(r.slip < 0.03, 'csúszik a kitámasztó láb'); assert.ok(r.brake > 2 && r.brake < 5, 'fékút'); for (const q of r.push) assert.ok(q > 0.3 && q < 1, 'nem lép ki a labda felé'); assert.deepEqual(pageErrors, []);
+});
+
+test('gombok: csak az látszik, ami abban a helyzetben használható; mozgás közben senki sem rándul', async () => {
+  const r = await touchPage.evaluate(() => {
+    start(); cine = null; cineQ.length = 0; aft = null; TR = null; const R0 = ren.render; ren.render = () => {}; const vis = () => { updCam(1 / 60); return ['b1', 'b2', 'b3', 'b5'].filter(b => !$(b).classList.contains('off')).join('') + ':' + $('b5').textContent; }, o = {}, me = teams[0][9], op = teams[1][5];
+    state = 'play'; setUser(me); me.pos.set(0, 0, 0); ball.pos.set(0.4, R, 0); ball.vel.set(0, 0, 0); ball.owner = me; handleUser(0, false); o.att = vis(); ball.owner = op; op.pos.set(5, 0, 0); ball.pos.set(5, R, 0); handleUser(0, false); o.def = vis(); ball.owner = null; ball.lastTouch = 1; handleUser(0, false); o.free = vis(); ball.lastTouch = 0; handleUser(0, false); o.pass = vis();
+    setPiece(1, 0, HH - 0.1, 'thr'); o.theirs = vis(); setPiece(0, 0, HH - 0.1, 'thr'); setUser(setTaker); handleUser(0, true); o.thr = vis(); setPiece(0, AD[0] * (HW - 11), 0, 'pen'); swipeOn = false; setUser(setTaker); o.pen = vis(); swipeOn = true;
+    start(); cine = null; cineQ.length = 0; state = 'play'; let n = 0, bad = 0, last = new Map(); for (let i = 0; i < 5000; i++) { if (state === 'cine') { cine = null; cineQ.length = 0; state = 'play'; } if (state === 'replay') endReplay(); if (state === 'end' || state === 'half') break; update(1 / 60); if (state !== 'play') { last.clear(); continue; } n++; for (const p of players) { const q = last.get(p), c = [p.b.position.y, p.g.rotation.y, p.pos.x, p.pos.z]; if (q && hyp(c[2] - q[2], c[3] - q[3]) < 0.5 && (Math.abs(c[0] - q[0]) > 0.13 || Math.abs(wrapA(c[1] - q[1])) > 0.4)) bad++; last.set(p, c); } }
+    o.n = n; o.bad = bad; ren.render = R0; state = 'menu'; updCam(1 / 60); return o;
+  });
+  console.log('Gombok:', JSON.stringify(r)); assert.equal(r.att, 'b1b2b3b5:DASH'); assert.equal(r.def, 'b1b2b3b5:TACKLE'); assert.equal(r.free, 'b1b2b5:DASH'); assert.equal(r.pass, 'b1b5:DASH'); assert.match(r.theirs, /^:/); assert.match(r.thr, /^b1b3:/); assert.match(r.pen, /^b2:/); assert.ok(r.n > 500 && r.bad <= 3, 'rándulás: ' + r.bad); assert.deepEqual(pageErrors, []);
 });
 
 test('tizenegyes: a gép reális arányban értékesíti', async () => {

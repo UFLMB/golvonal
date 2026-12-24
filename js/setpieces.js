@@ -32,6 +32,7 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
  if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&(!PLK||PLK.role==='GK'))gk.guess=0;tk.lean=Math.random()<0.5?-1:1;
   for(const p of players)if(!p.out&&p!==tk&&p!==gk&&p.pos.x*ad>HW-19)p.pos.x=ad*(HW-rnd(19.5,24))}
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
+ if(type==='fk')wallSet(t,x,z);else WL=null;
  if(t===0)setUser(tk);
  const L={kick:'KICK-OFF',thr:'THROW-IN',corner:'CORNER',gk:'GOAL KICK',fk:'FREE KICK',pen:'PENALTY'};if(!SO.on)banner(L[type],1.1)}
 function kickoff(t){resetExtras();kidsClear();bm.visible=true;bm.scale.setScalar(1);for(const p of players)p.g.visible=!p.out;for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.set(0,0,0);p.pose=null;p.arms[0].rotation.set(0,0,-0.15);p.arms[1].rotation.set(0,0,0.15)}setPiece(t,0,0,'kick')}

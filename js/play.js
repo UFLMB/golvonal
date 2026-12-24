@@ -53,23 +53,24 @@ const swOn=()=>swipeOn&&state==='set'&&!autoOn&&!!user&&setTaker===user&&ball.ow
 function swDir(){const x=AD[0]*HW-setBall.x,z=-setBall.z,l=hyp(x,z)||1;return[x/l,z/l,l]}
 // képernyőpont -> pont a gólvonal síkján
 function swAim(sx,sy){cam.updateMatrixWorld();const v=V3(sx/innerWidth*2-1,1-sy/innerHeight*2,0.5).unproject(cam).sub(cam.position),t=(AD[0]*HW-cam.position.x)/v.x;let z=cam.position.z+v.z*t,y=cam.position.y+v.y*t;
- if(Math.abs(z)>GW-0.25&&Math.abs(z)<GW+0.55)z=Math.sign(z)*(GW-0.25);if(y>GH-0.2&&y<GH+0.8)y=GH-0.2;return[clamp(z,-14,14),clamp(y,R,7)]} // az ujj vastagságát elnézi
+ if(Math.abs(z)>GW-0.2&&Math.abs(z)<GW+0.3)z=Math.sign(z)*(GW-0.2);if(y>GH-0.18&&y<GH+0.35)y=GH-0.18;return[clamp(z,-14,14),clamp(y,R,7)]} // az ujj vastagságát elnézi
 function swEnd(P){const a=P[0],b=P[P.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=hyp(dx,dy),h=innerHeight;if(!swOn()||swRun>0||L<h*0.14||-dy<L*0.35)return false;
  let dev=0;for(const q of P){const e=((q[0]-a[0])*-dy+(q[1]-a[1])*dx)/L;if(Math.abs(e)>Math.abs(dev))dev=e}const c=dev/L,cv=Math.abs(c)<0.035?0:clamp(c*210,-44,44),dt=Math.max(0.04,(b[2]-a[2])/1000),[z,y]=swAim(b[0],b[1]);
- SW={z,y,curl:cv,pw:clamp((L/h/dt-0.5)/3.2,0,1)};swRun=0.6;return true}
+ SW={z,y,curl:cv,pw:clamp((L/h/dt-0.5)/3.2,0,1)};swRun=setType==='pen'?1.15:1.25;return true}
 {let id=null;const cv=()=>{const c=$('swc');if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}return c},draw=()=>{const c=cv(),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!swPts||swPts.length<2)return;g.lineCap=g.lineJoin='round';for(const[w,q]of[[13,'#3ad16b55'],[5,'#eafff1']]){g.lineWidth=w;g.strokeStyle=q;g.beginPath();swPts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}c.style.transition='';c.style.opacity=1},fade=()=>{const c=$('swc');c.style.transition='opacity .5s';c.style.opacity=0;swPts=null};
  addEventListener('pointerdown',e=>{if(id!==null||!swOn()||swRun>0||(e.target.closest&&e.target.closest('#btns,#tb,button,.ov')))return;id=e.pointerId;swPts=[[e.clientX,e.clientY,e.timeStamp]]},true);
  addEventListener('pointermove',e=>{if(e.pointerId!==id||!swPts)return;swPts.push([e.clientX,e.clientY,e.timeStamp]);draw()},true);
  for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(e.pointerId!==id)return;id=null;const P=swPts;if(P&&k==='pointerup'){P.push([e.clientX,e.clientY,e.timeStamp]);if(!swEnd(P)&&P.length>4)say('Swipe up from the ball towards the goal.',true)}fade()},true)}
 // Várakozás oldalt, majd nekifutás és rúgás
-function swTick(dt){if(!swOn()){swRun=0;return}const p=user,[x,z]=swDir();if(!(swRun>0)){p.pos.set(setBall.x-x*1.9+z*1.25,0,setBall.z-z*1.9-x*1.25);p.want.set(0,0,0);p.vel.set(0,0,0);faceTo(p,setBall.x,setBall.z);return}
- swRun-=dt;const tx=setBall.x-x*0.45+z*0.2,tz=setBall.z-z*0.45-x*0.2,d=hyp(tx-p.pos.x,tz-p.pos.z);if(d>0.25&&swRun>0)p.want.set((tx-p.pos.x)/d*6.2,0,(tz-p.pos.z)/d*6.2);
+function swTick(dt){if(!swOn()){swRun=0;return}const p=user,[x,z]=swDir();if(!(swRun>0)){const f=p.foot===0?-1:1;p.pos.set(setBall.x-x*3.1+z*1.45*f,0,setBall.z-z*3.1-x*1.45*f);p.want.set(0,0,0);p.vel.set(0,0,0);faceTo(p,setBall.x,setBall.z);return}
+ swRun-=dt;const f=p.foot===0?-1:1,tx=setBall.x-x*0.4+z*0.22*f,tz=setBall.z-z*0.4-x*0.22*f,d=hyp(tx-p.pos.x,tz-p.pos.z);if(d>0.25&&swRun>0)p.want.set((tx-p.pos.x)/d*6.2,0,(tz-p.pos.z)/d*6.2);
  if(d<0.45||swRun<=0){swRun=0;p.want.set(0,0,0);p.dir.set(x,0,z);swFl=true;shoot(p,0.3+SW.pw*0.6,true,false,false,'');SW=null}}
 function swCam(dt){const on=swOn(),fl=swFl&&state==='play'&&ball.shot&&!ball.owner&&ball.sT<1.5;if(!on&&!fl&&state!=='set'&&state!=='paused')swFl=false;
  const c=on?(setType==='pen'?'swk swp':'swk'):'';if(c!==swCls){document.body.classList.remove('swk','swp');if(c)document.body.classList.add(...c.split(' '));swCls=c;$('swh').textContent=c?'SWIPE TO SHOOT · CURVE IT TO CURL':''}
  if(!on&&!fl){if(cam.fov!==45){cam.fov=45;cam.updateProjectionMatrix()}return false}
- const[x,z,l]=swDir(),H=2.5,B=9,D=l+B,f=Math.atan(GW/(D*cam.aspect*(setType==='pen'?0.36:0.29)))*2,fv=clamp(f*180/Math.PI,17,45),ph=Math.atan(H/B)-0.74*fv*Math.PI/360,cut=cam.fov===45;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
- camP.set(setBall.x-x*B,H,setBall.z-z*B);cam.position.copy(camP);camLook.set(camP.x+x*20,H-Math.tan(ph)*20,camP.z+z*20);cam.lookAt(camLook);ring.visible=false;return true}
+ const[x,z,l]=swDir(),H=2.5,B=9,D=l+B,f=Math.atan(GW/(D*cam.aspect*(setType==='pen'?0.36:0.29)))*2,fv=clamp(f*180/Math.PI,setType==='pen'?17:22,45),ph=Math.atan(H/B)-0.74*fv*Math.PI/360,cut=cam.fov===45;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
+ const go=fl&&!on?clamp(ball.sT/1.1,0,1):0,ge=go*go*(3-2*go);camP.set(setBall.x-x*(B-3.2*ge),H-0.4*ge,setBall.z-z*(B-3.2*ge));{const o=(user&&user.foot===0?1:-1)*(setType==='pen'?0.6:0.75);camP.x+=z*o;camP.z-=x*o}cam.position.copy(camP);camLook.set(camP.x+x*20,H-Math.tan(ph)*20,camP.z+z*20);if(ge)camLook.lerp(ball.pos,0.45*ge); // lövés után a kamera a labda után indul
+ cam.lookAt(camLook);ring.visible=markU.sp.visible=markO.sp.visible=markT.sp.visible=false;return true}
 function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;pzShot(p);if(isUser)buzz(18);if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
  if(isUser){const d=p.dir,iv=inputVec(),K=teams[1-p.team][0];tz=hyp(iv.x,iv.z)<0.3?(K.pos.z>p.pos.z*0.12?-1:1)*(GW-0.75):d.x*ad>0.15?p.pos.z+d.z*(gx-p.pos.x)/d.x:p.pos.z*0.3;tz=clamp(tz,-GW+0.45,GW-0.45)}else tz=(Math.random()<0.5?-1:1)*rnd(GW*0.3,GW-0.4);
  if(fin){tz=clamp(tz,-GW+0.5,GW-0.5);if(Math.abs(tz)<1.2)tz=(p.pos.z>0?-1:1)*(GW-0.7)}
@@ -78,14 +79,14 @@ function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;sho
  const th=Math.max(R,0.25+pw*1.5+(pw>0.9?(pw-0.9)*(isUser?6:15):0)+rnd(-1,1)*k*0.012*(0.5+pw)+gauss()*far*(isUser?SV.uv:0.085));
  const b=ball.pos,PEN=state==='set'&&setType==='pen',kp=PEN?1+(85-p.st.sho)*0.02:1; // tizenegyes: nyugodt, célzott rúgás, kis szórással
  if(PEN&&!isUser)tz=(gkTell()&&p.team===1&&Math.random()<0.78?p.lean:Math.random()<0.5?-1:1)*(Math.random()<0.12?rnd(0,0.8):rnd(1.9,GW-0.4))+gauss()*0.45*kp;
- if(SW&&isUser)tz=SW.z+gauss()*(0.13+k*0.006+SW.pw*0.1)*(PEN?1:0.9);
+ if(SW&&isUser)tz=SW.z+gauss()*(0.12+k*0.006+SW.pw*SW.pw*0.2+Math.abs(SW.curl)*0.0022)*(PEN?0.85:1); // minél erősebb és csavartabb, annál nehezebb pontosan eltalálni
  const dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w,chipV;
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}
  let ty=PEN&&!isUser?Math.max(R,(Math.random()<0.65?rnd(0.15,0.8):rnd(0.9,1.9))+gauss()*0.36*kp):fin?rnd(0.8,2.1)+gauss()*far*0.03:th;if(kind==='u'){sp=clamp(d*0.75,9,16);ty=rnd(1.2,1.9);w=[-uz*10,0,ux*10];const K=teams[1-p.team][0],q=hyp(K.pos.x-b.x,K.pos.z-b.z)/d;if(!K.out&&q>0.12&&q<0.88){ty=rnd(0.9,2.75);const T=Math.sqrt(Math.max(0.4,(rnd(2.45,3.15)-q*ty)/(4.9*q*(1-q))));sp=clamp(d/T,4,16);chipV=ty/T+4.9*T}} // emelés, a kint álló kapus fölött
  else if(kind==='d'){ty=R+rnd(0,0.25);sp+=1;w=[uz*12,0,-ux*12]} // lapos
  else if(kind==='r'){tz+=rnd(-0.7,0.7);sp=17+pw*10;w=[uz*4,-(Math.sign(tz)||1)*Math.sign(dx)*34,-ux*4]} // külsős
- if(SW&&isUser){ty=Math.max(R,SW.y+gauss()*(0.09+SW.pw*0.1));sp=(PEN?19:20)+SW.pw*(PEN?10:9)-Math.abs(SW.curl)*0.06;w=[uz*6,SW.curl,-ux*6]}
- let up=chipV;if(isUser&&state==='set'&&setType==='fk'&&kind!=='d'&&d>14&&d<34){const q=9.15/d,T=Math.sqrt(Math.max(0.1,((SW?3.05:2.6)-q*ty)/(4.9*q*(1-q))));sp=Math.min(sp,d/T*1.06);up=ty/T+4.9*T} // szabadrúgás: a sorfal fölött emeli át
+ if(SW&&isUser){const ts=PEN?6:6+9*(1-Math.abs(SW.curl)/44);ty=Math.max(R,SW.y+gauss()*(0.08+k*0.004+SW.pw*SW.pw*0.17)+(SW.y>1.4?SW.pw*SW.pw*0.16:0));sp=(PEN?19:21)+SW.pw*(PEN?10:9)-Math.abs(SW.curl)*0.07;w=[uz*ts,SW.curl,-ux*ts]}
+ let up=chipV;if(state==='set'&&setType==='fk'&&kind!=='d'&&d>14&&d<34){const q=9.15/d,T=Math.sqrt(Math.max(0.1,(2.7-q*ty)/(4.9*q*(1-q))));sp=Math.min(sp,d/T*(SW&&isUser?1+0.4*Math.max(0,SW.pw-0.55)+0.15*Math.abs(SW.curl)/44:1.03));up=ty/T+4.9*T} // szabadrúgás: a sorfal fölött emeli át
  const v=aimShot({x:b.x,y:b.y,z:b.z},gx,tz,ty,sp,w,up);kick(p,v[0],v[2],v[1],w);
  if(!fin&&!kind&&!PEN&&!SW&&pw>0.7&&sp>27){ball.kn=rnd(1.5,4.5);ball.kt=0;ball.kp=rnd(0,6.28);ball.w.multiplyScalar(0.2)} // pörgés nélküli, erős lövés
  ball.fk=!!SW&&isUser&&setType==='fk';ball.sD=hyp(teams[1-p.team][0].pos.x-b.x,teams[1-p.team][0].pos.z-b.z);ball.shot=true;ball.sT=0;if(ball.vel.length()>15&&b.y<0.5)sprayAt(b.x,0.04,b.z,ball.vel.x*0.12,ball.vel.z*0.12,wetNow()?9:3);slipShot(p);for(const q of[0,1]){const g=teams[q][0];g.rt=clamp(rnd(0.2,0.34)+(fogNow()&&d>19?0.05:0)-(g.st.gk-85)*0.004+(d<13?-SV.near:0),0.15,0.42);g.rerr=gauss()*0.55;if(isUser&&state==='set'&&setType==='fk')g.rt+=SW?FKR+0.12:FKR}ball.shooter=p;say(vol?`${p.name} on the volley!`:fin?`${p.name} curls it towards goal!`:kind==='u'?`${p.name} tries the chip!`:kind==='d'?`${p.name} drills it low!`:kind==='r'?`${p.name} with the outside of the boot!`:`${p.name} shoots!`,true)}

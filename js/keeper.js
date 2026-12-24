@@ -3,10 +3,10 @@
 function gkDive(p,tz,ty){p.diveDir=Math.sign(tz-p.pos.z)||1;p.dvA=0.001;p.dvH=clamp(ty,R,GH);p.dvS=clamp(Math.abs(tz-p.pos.z)/2.4,0.3,1)}
 const ez=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 // Lépés a labda felé -> súlypont le -> a labda felőli láb ellöki -> átlós repülés (magas) vagy oldalra dőlés behajló térddel (alacsony) -> érkezés -> felállás
-function divePose(p,dt){if(p.dvA<=0.0011){p.dvX=p.pos.x;p.dvZ=p.pos.z;p.dvO=0;p.dv1=p.dvH>1.3&&p.dvS>0.85&&Math.random()<0.55}const T=p.dvA+=dt,b=p.b,L=p.legs,K=p.knees,A=p.arms,E=p.elbows;if(T>1.75){p.dvA=0;b.position.x=0;return}
+function divePose(p,dt){if(p.dvA<=0.0011){p.dvX=p.pos.x;p.dvZ=p.pos.z;p.dvO=0;p.dvX0=1;p.dv1=p.dvH>1.3&&p.dvS>0.85&&Math.random()<0.55}const T=p.dvA+=dt,b=p.b,L=p.legs,K=p.knees,A=p.arms,E=p.elbows;if(T>1.75){p.dvA=0;b.position.x=0;return}
  const side=-Math.sin(p.g.rotation.y)*p.diveDir>0?1:-1,bot=side>0?1:0,top=1-bot,lo=clamp(1-(p.dvH-0.3)/0.7,0,1),hi=clamp((p.dvH-1.1)/0.9,0,1),has=ball.owner===p,S=p.dvS;
  const to=0.25-0.05*lo,la=ez((T-(0.46-0.17*lo))/0.17),up=ez((T-1.1)/0.6),mid=Math.sin(up*Math.PI),A0=1.18+0.27*lo-0.12*hi,a=(0.26*ez(T/0.14)+(A0-0.26)*ez((T-0.1)/0.3)+(1.52-A0)*la)*(1-up);
- const dip=ez(T/0.12)*(1-ez((T-0.14)/0.14)),fly=Math.sin(clamp((T-to+0.05)/0.46,0,1)*Math.PI)*(0.4+0.42*hi-0.38*lo)*(0.45+0.55*S),by=Math.max(fly,0.19*Math.sin(Math.min(a,1.57)))-0.2*dip-0.2*mid;
+ const dip=ez(T/0.15)*(1-ez((T-0.15)/0.15)),fly=Math.sin(clamp((T-to+0.05)/0.46,0,1)*Math.PI)*(0.4+0.42*hi-0.38*lo)*(0.45+0.55*S),by=Math.max(fly,0.19*Math.sin(Math.min(a,1.57)))-0.17*dip-0.2*mid;
  const w=ez(T/0.08)*(1-ez((T-1.5)/0.25)),m=(o,k,v)=>{o[k]+=(v-o[k])*w};
  b.rotation.z=-side*a;b.rotation.y=0;m(b.rotation,'x',0.1*(1-up)+0.22*dip+0.55*mid);b.position.y=by*(1-ez((T-1.6)/0.15));b.position.x=-side*0.3*ez(T/0.2)*(1-ez((T-0.2)/0.24));
  m(L[bot].rotation,'x',-1.05*mid);m(K[bot].rotation,'x',0.12+1.5*mid);m(L[top].rotation,'x',-0.7*mid);m(K[top].rotation,'x',0.2+1.3*mid);
@@ -16,7 +16,7 @@ function divePose(p,dt){if(p.dvA<=0.0011){p.dvX=p.pos.x;p.dvZ=p.pos.z;p.dvO=0;p.
  const T1=(1-la)*((a+0.16*hi)*(1-lo)+Math.min(gl,1.5)*lo-0.75*kn)+1.5*la,T2=(1-la)*((a+0.34)*(1-lo)+Math.min(gl,1.5)*lo+0.35*kn)+1.42*la;dir(top,fw,T1,clamp(-0.12*r*(1-la)+0.72*kn+0.12*la,-0.9,0.9),T2,-0.2*r*(1-lo)-0.45*kn-0.05*la);
  dir(bot,fw,(a-0.2)*(1-lo)+0.72*lo*(1-la)+1.12*lo*la,0.14*(1-lo)*la+0.62*lo*r,(a+0.12)*(1-lo)+1.42*lo,-0.12-0.4*lo*r-0.25*la*(1-lo));
  // talajfogás: a távoli láb helyben tol, a labda felőli kilép, megtámaszt és onnan rúgja el magát
- const X=(i,d,f,y,q)=>{if(q>0)legTo(p,i,p.dvX-Math.sign(p.dvX)*f,p.dvZ+p.diveDir*d,y,q)},st=ez(T/0.11);X(top,-0.16,0.02,0.03*ez((T-0.08)/0.1),1-ez((T-0.12-0.12*lo)/0.1));X(bot,0.14+(0.22+0.34*S)*st,0.16*st,0.13*Math.sin(st*Math.PI),1-ez((T-to)/0.11));
+ const X=(i,d,f,y,q)=>{q*=ez(T/0.1);if(q>0)legTo(p,i,p.dvX-Math.sign(p.dvX)*f,p.dvZ+p.diveDir*d,y,q)},st=ez(T/0.11);X(top,-0.16,0.02,0.03*ez((T-0.08)/0.1),1-ez((T-0.12-0.12*lo)/0.1));X(bot,0.14+(0.22+0.34*S)*st,0.16*st,0.13*Math.sin(st*Math.PI),1-ez((T-to)/0.11));
  // karok: lendület lentről, aztán két kéz párhuzamosan a labdáért; nagy nyújtózásnál fél kézzel
  p.dvO+=((p.dv1&&!has?1:0)*ez((T-0.18)/0.16)*(1-la)-p.dvO)*Math.min(1,dt*22);const go=ez((T-0.06)/0.27),O=p.dvO,rel=has?ez((T-0.4)/0.2):la*0.5+up*0.5,x=(-2.88+0.3*lo)*go*(1-(has?rel:up))-(has?1.15*rel:0.5*mid)+0.35*dip*(1-go),sp=has?-0.17:0.1+0.12*la*(1-up);
  if(has){m(A[0].rotation,'y',0.42*rel);m(A[1].rotation,'y',-0.42*rel)}m(A[0].rotation,'z',-sp-(top?0:0.55*O));m(A[1].rotation,'z',sp+(top?0.55*O:0));m(A[top].rotation,'x',x*(1-0.93*O));m(A[bot].rotation,'x',x+0.18*go*(1-up)*(has?1-rel:1));const e=has?-0.08-1.45*rel:-0.08-0.5*rel-0.7*dip*(1-go);m(E[0].rotation,'x',e-(top?0:0.3*O));m(E[1].rotation,'x',e-(top?0.3*O:0))}
