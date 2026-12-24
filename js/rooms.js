@@ -92,10 +92,10 @@ function folkPut(B,o,x,z,ry,ph,col){const b=B.P.length/3,c=Math.cos(ry),s=Math.s
 const rgEy=new THREE.SphereGeometry(1,8,6);
 function folkMat(t){const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true});m.onBeforeCompile=s=>{Object.assign(s.uniforms,RMP);s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
 attribute vec4 aS;attribute vec3 aV;uniform float uT;uniform vec4 uA;uniform float uH[24];`).replace('#include <begin_vertex>',`#include <begin_vertex>
-float ff=aS.w*smoothstep(.55,1.25,position.y);transformed.x+=sin(uT*.6+aS.z*6.)*.016*ff;transformed.z+=sin(uT*.43+aS.z*9.)*.012*ff;transformed.y+=sin(uT*1.7+aS.z*7.)*.003*ff;
+if(aS.w>1.5)transformed.y+=.09*pow(abs(sin(uT*(3.1+aS.z*1.6)+aS.z*20.)),1.6);float ff=min(aS.w,1.)*smoothstep(.55,1.25,position.y);transformed.x+=sin(uT*.6+aS.z*6.)*.016*ff;transformed.z+=sin(uT*.43+aS.z*9.)*.012*ff;transformed.y+=sin(uT*1.7+aS.z*7.)*.003*ff;
 if(aV.z>.5){vec2 d=transformed.xz-aV.xy;float a=.34*sin(uT*.31+aS.z*11.)*sin(uT*.17+aS.z*5.),c=cos(a),s=sin(a);transformed.xz=aV.xy+vec2(d.x*c+d.y*s,d.y*c-d.x*s);transformed.y+=.012*sin(uT*.9+aS.z*4.)*step(.75,sin(uT*.23+aS.z*8.));}
 float fi=floor((aS.x+3.75)/1.5+.5),fr=floor((-aS.y-${(TZ1+1.9).toFixed(2)})/.9+.5),fh=0.;if(fi>-.5&&fi<5.5&&fr>-.5&&fr<3.5)fh=uH[int(fr*6.+fi)];
-if(distance(aS.xy,uA.xy)<uA.z||aS.w>.5&&fh>.5)transformed=vec3(0.,-9.,0.);`)};m.customProgramCacheKey=()=>'folk';return m}
+if(distance(aS.xy,uA.xy)<uA.z||aS.w>.5&&aS.w<1.5&&fh>.5)transformed=vec3(0.,-9.,0.);`)};m.customProgramCacheKey=()=>'folk';return m}
 const PFO=[[-0.34,0.05,-0.05],[0.34,0.05,-0.05]];
 function pressBuild(){const R=RMS[2];roomFree(R);const cv=document.createElement('canvas');cv.width=cv.height=1024;const g=cv.getContext('2d'),K=kits[0],cr=crestCv(0),Z=d=>-(TZ1+d);
  const BD=[0,0,1024,272],DF=[0,272,1024,128],SL=[2,402,252,252],CE=[256,400,256,256],TV=[512,400,384,216],EX=[896,400,128,56],PH=[0,656,1024,200],CP=[0,856,512,128],CD=[512,856,256,96],WL=[900,460,120,190],WH=[1000,1000];

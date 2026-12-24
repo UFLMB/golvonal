@@ -14,6 +14,8 @@ async function ldGo(kind,work,o={}){if(window.LDSYNC){work();return}if(LD.on)ret
 const ldClub=c=>({n:c.n,img:crestURL(c),col:ldHex(c.c),sub:`OVR ${c.ovr}${c.form||c.f?` · ${FN[c.form||c.f]||''}`:''}`.replace(/ · $/,'')});
 function ldMatch(top){const a=CLUBS[+$('sh').value],b=CLUBS[+$('sa').value]||CLUBS[0];if(window.LDSYNC||!a||a===b){start();return}
  if(touch)goFull();initAudio();const d=a.ovr-b.ovr,best=c=>c.roster&&c.roster.length?c.roster.slice(0,11).reduce((m,q)=>((q.st||{}).ovr||0)>((m.st||{}).ovr||0)?q:m):null,B=[best(a),best(b)].filter(q=>q&&q.name&&q.st),F=[pick(LDT.match),pick(LDT.match)];if(Math.abs(d)>2)F.push(`${d>0?a.n:b.n} are the favourites today.`);else F.push('There is nothing between these two teams on paper.');for(const q of B)F.push(`One to watch: ${q.name} (${q.st.ovr}).`);
+ // rendes bevezetővel a buszos érkezés közben tölt be a többi; rövidített meccsnél marad a képernyő
+ if(!(COMP.car&&carLate||chP&&chP.m)){ldGo('mini',()=>{LD.bus=1;start()},{t:top||`${a.s} – ${b.s}`,min:320});return}
  ldGo('match',()=>{start();for(const i of[0,1])if(!RMS[i].ok){roomBuild(i);if(RMS[i].t)ren.initTexture(RMS[i].t)}},{a:ldClub(a),b:ldClub(b),top:top||'',tip:pick(F)})}
 // Menüváltás: csak akkor takar, ha a lap ezen a gépen lassan jelenik meg
 function ldTab(t){const m=LD.ms[t],go=()=>tab(t);if(window.LDSYNC||LD.on||state!=='menu'){go();return}if(m===undefined?LD.heavy.has(t):m>240)ldGo('mini',go,{t:({comp:'COMPETE',train:'TRAINING'})[t]||t.toUpperCase(),k:t});else{const a=performance.now();go();ldFr(2).then(()=>LD.ms[t]=performance.now()-a)}}
