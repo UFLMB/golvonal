@@ -40,8 +40,8 @@ function plAct(l){const[c,k,v,w]=l.split('-'),P=CA&&CA.pl,re=m=>{caMsg=m||'';if(
  if(c==='d'){const q=l.endsWith('--1')?-1:1;plTurn(k,q);if(k==='club')menuTeams();carDraw();return}
  if(c==='sign'){const n=$('plNm')&&$('plNm').value;if(n)plD.name=n;plNew(plD,+$('sh').value);caPg='';caP='hub';caPick=0;caSelP=null;re();menuTeams();caScene('sign',plP());return}
  if(!P)return;if(l==='play'||l==='late'){plPlay(l==='late');return}
- if(c==='w'){const r=plWeek(k);if(r!==null)re(r);return}if(c==='u'){if(plUp(k)){buzz(12);re()}return}if(c==='k'){if(plPick(k)){buzz(30);re(`${PERK[k][0]} unlocked!`)}return}if(c==='b'){re(plShop(k));return}if(c==='m'){re(plReply(+k));return}
- if(c==='o'){const j=+k,o=P.off[j];if(!o)return;if(+v&&!caSure('o'+j)){carDraw();return}const mv=+v&&!o.own,r=plAnswer(j,+v);menuTeams();re(r);if(mv){menuTeams();caScene('sign',plP())}return}
+ if(c==='w'){const r=plWeek(k);if(r!==null)re(r);return}if(c==='u'){if(plUp(k)){buzz(12);re()}return}if(c==='k'){if(plPick(k)){buzz(30);re(`${PERK[k][0]} unlocked!`)}return}if(c==='b'){re(plShop(k));return}if(c==='m'){const q=P.msg&&P.msg.k;re(plReply(+k));if(q==='good')caScene('mom',plP());else if(q==='spon'&&k==='0')caScene('sponsor');return}
+ if(c==='o'){const j=+k,o=P.off[j];if(!o)return;if(+v&&!caSure('o'+j)){carDraw();return}const ys=+v,own=o.own,r=plAnswer(j,ys);menuTeams();re(r);if(ys){menuTeams();caScene(own?'con':'sign',plP())}return}
  if(l==='req'){if(!caSure('req')){carDraw();return}P.req=1;plTr(-12);caNews('You asked for a transfer.','✈️');caSave();re('Your agent is making calls.');return}
  if(l==='retire'){if(!caSure('retire')){carDraw();return}plRetire();re();caScene('bye',plP());return}
  if(l==='next'){if(plP().a>=39){plRetire();re();caScene('bye',plP());return}caNextSeason();caP='hub';menuTeams();re();caScene('season');return}
