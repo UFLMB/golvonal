@@ -12,7 +12,7 @@ function say(t,low){const now=performance.now();if(low&&now-lastSay<2500)return;
 let CHX=null; // a futó kihívás
 let PLK=null,PM=null; // játékos-karrier: a zárolt focista és a meccsnaplója
 function setUser(p){user=PLK&&!PLK.out&&state!=='menu'&&teams[0].includes(PLK)?PLK:p}
-function give(p){if(ball.offside===p){offsideCall(p);return}asTouch(p);if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team)p.sv=(p.sv||0)+1;
+function give(p){if(ball.offside===p){offsideCall(p);return}asTouch(p);if(!TR&&p.role==='GK'&&ball.shot&&ball.lastTouch!==p.team){p.sv=(p.sv||0)+1;pzHit(1-p.team,'s')}
  const wasShot=ball.shot;p.thr=null;if(p.role==='GK')p.bp=ball.lastTouch===p.team&&!!ball.last&&ball.last!==p&&!ball.hd&&state==='play'&&ball.kicker===ball.last;ball.owner=p;ball.dfl=null;ball.lastTouch=p.team;ball.last=p;ball.target=null;ball.offside=null;{const h=inHands(p),s=hyp(p.vel.x,p.vel.z),f=0.5+s*0.05;ball.sn=state==='play'?V3(clamp(ball.pos.x-p.pos.x-(h?AD[p.team]*0.4:p.dir.x*f),-1.6,1.6),clamp(ball.pos.y-(h?1.05:R),0,1.5),clamp(ball.pos.z-p.pos.z-(h?0:p.dir.z*f),-1.6,1.6)):null}ball.w.set(0,0,0);ball.vel.set(0,0,0);ball.kicker=null;ball.shot=false;ball.pen=false;p.hold=0;p.handT=0;p.think=0.2;
  if(p.role==='GK'&&wasShot){say(pick([`Great save, ${p.name}!`,`${p.name} holds the shot comfortably.`,`Keeper ${p.name} is right there!`]));ball.protect=1.2}
  if(p.team===0)setUser(p)}
@@ -70,7 +70,7 @@ function swCam(dt){const on=swOn(),fl=swFl&&state==='play'&&ball.shot&&!ball.own
  if(!on&&!fl){if(cam.fov!==45){cam.fov=45;cam.updateProjectionMatrix()}return false}
  const[x,z,l]=swDir(),H=2.5,B=9,D=l+B,f=Math.atan(GW/(D*cam.aspect*(setType==='pen'?0.36:0.29)))*2,fv=clamp(f*180/Math.PI,17,45),ph=Math.atan(H/B)-0.74*fv*Math.PI/360,cut=cam.fov===45;if(Math.abs(cam.fov-fv)>0.01){cam.fov=fv;cam.updateProjectionMatrix()}
  camP.set(setBall.x-x*B,H,setBall.z-z*B);cam.position.copy(camP);camLook.set(camP.x+x*20,H-Math.tan(ph)*20,camP.z+z*20);cam.lookAt(camLook);ring.visible=false;return true}
-function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;if(isUser)buzz(18);if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
+function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;pzShot(p);if(isUser)buzz(18);if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
  if(isUser){const d=p.dir,iv=inputVec(),K=teams[1-p.team][0];tz=hyp(iv.x,iv.z)<0.3?(K.pos.z>p.pos.z*0.12?-1:1)*(GW-0.75):d.x*ad>0.15?p.pos.z+d.z*(gx-p.pos.x)/d.x:p.pos.z*0.3;tz=clamp(tz,-GW+0.45,GW-0.45)}else tz=(Math.random()<0.5?-1:1)*rnd(GW*0.3,GW-0.4);
  if(fin){tz=clamp(tz,-GW+0.5,GW-0.5);if(Math.abs(tz)<1.2)tz=(p.pos.z>0?-1:1)*(GW-0.7)}
  const k=(100-p.st.sho)*(vol?1.7:1);tz+=rnd(-1,1)*(0.3+k*0.045)*(fin?0.6:1)*(0.6+pw*0.8);
@@ -114,7 +114,7 @@ function slideCheck(p){if(p.slid)return;const o=ball.owner;
 function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.6);return}if(sev<2&&advantage(f,v,(x,z)=>{whistle(1);say(`No advantage came. The referee brings it back for the foul by ${f.name}.`);setPiece(v.team,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk');offEv('foul',v.team,x,z)})){if(ST.foul)ST.foul[f.team]++;return}lost(0.12);if(Math.random()<0.7)f.pleadT=1.6;emo('foul',v.team,v.pos.x,v.pos.z);const t=v.team,r=Math.random();let card='';
  if(sev>=2&&r<0.1)card='red';else if(r<(sev>=2?0.55:0.16))card='yellow';
  if(card==='yellow'&&++f.yc>=2)card='red2';
- if(ST.foul){ST.foul[f.team]++;if(card)ST.card[f.team]++}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
+ if(ST.foul){ST.foul[f.team]++;if(card){ST.card[f.team]++;pzEv(card==='yellow'?'y':'r',f.team,f.name,card==='red2'?'Second yellow':'')}}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
  if(card==='yellow')banner('YELLOW CARD – '+f.name,1.6,'#ffd400');
  const red=card.startsWith('red');if(red&&!refs.length)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;
@@ -122,4 +122,4 @@ function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.
  else setPiece(t,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk'),offEv('foul',t,x,z);
  if(card&&refs.length)cineCard(f,red,red?()=>sendOff(f):null,v,card==='red2');else if(red)sendOff(f)}
 function sendOff(p){p.out=true;p.g.visible=false;p.pos.set(500,0,500);if(ball.owner===p)ball.owner=null;if(p===user)setUser(act(teams[0]).find(q=>q.role!=='GK'))}
-function offsideCall(p){if(TR){ball.offside=null;return}banner('OFFSIDE',1.2,'#ffd400');offEv('off',1-p.team,p.pos.x,p.pos.z);whistle(1);say(`Offside! ${p.name} was offside when the pass was played.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}
+function offsideCall(p){if(TR){ball.offside=null;return}OFFS[p.team]++;banner('OFFSIDE',1.2,'#ffd400');offEv('off',1-p.team,p.pos.x,p.pos.z);whistle(1);say(`Offside! ${p.name} was offside when the pass was played.`);ball.offside=null;setPiece(1-p.team,clamp(p.pos.x,-HW+1,HW-1),clamp(p.pos.z,-HH+1,HH-1),'fk')}

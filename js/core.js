@@ -14,7 +14,7 @@ const CLUBS=[
 {try{const R=ROSTER;if(R&&R.length>1){CLUBS.length=0;CLUBS.push(...R)}}catch(e){}}
 const DIFFS=[{n:'Amateur',think:0.5,tk:0.6,skill:0.02,smart:0},{n:'Professional',think:0.32,tk:1.0,skill:0.05,smart:1},{n:'World Class',think:0.2,tk:1.5,skill:0.08,smart:2},{n:'Legendary',think:0.12,tk:2.1,skill:0.12,smart:3}];
 const SUR=['Kovács','Szabó','Tóth','Nagy','Horváth','Varga','Kiss','Molnár','Németh','Farkas','Balogh','Papp','Takács','Juhász','Lakatos','Mészáros','Oláh','Simon','Rácz','Fekete','Szilágyi','Török','Fehér','Balázs','Gál','Szűcs','Kocsis','Pintér','Fodor','Szalai','Sipos','Magyar','Lukács','Gulyás','Bíró','Király','Katona','László','Vass','Bognár'];
-let D=DIFFS[1],MATCH=240,formKey='433',benches=[[],[]],subsLeft=[5,5],aiSubStage=0,prevState='play',selOut=null;
+let D=DIFFS[1],MATCH=240,formKey='433',benches=[[],[]],subsLeft=[5,5],aiSubStage=0,prevState='play';
 const FORMS={'433':[['D',-35,-22],['D',-37,-8],['D',-37,8],['D',-35,22],['M',-22,-14],['M',-24,0],['M',-22,14],['F',-9,-20],['F',-3,0],['F',-9,20]],
 '442':[['D',-35,-22],['D',-37,-8],['D',-37,8],['D',-35,22],['M',-22,-22],['M',-24,-7],['M',-24,7],['M',-22,22],['F',-6,-6],['F',-4,6]],
 '4231':[['D',-35,-22],['D',-37,-8],['D',-37,8],['D',-35,22],['M',-26,-8],['M',-26,8],['M',-14,-18],['M',-15,0],['M',-14,18],['F',-4,0]],
@@ -23,7 +23,7 @@ const FORMS={'433':[['D',-35,-22],['D',-37,-8],['D',-37,8],['D',-35,22],['M',-22
 const FN={'433':'4-3-3','442':'4-4-2','4231':'4-2-3-1','352':'3-5-2','532':'5-3-2'};
 const formOf=k=>FORMS[k];
 CLUBS.forEach((c,i)=>{const o=`<option value="${i}">${c.n} (${c.ovr})</option>`;$('sh').insertAdjacentHTML('beforeend',o);$('sa').insertAdjacentHTML('beforeend',o)});$('sa').value=1;
-for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').insertAdjacentHTML('beforeend',o);$('pmf').insertAdjacentHTML('beforeend',o)}
+for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').insertAdjacentHTML('beforeend',o)}
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e18);scene.fog=new THREE.Fog(0x1a2338,120,360);

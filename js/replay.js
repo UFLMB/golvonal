@@ -2,8 +2,8 @@
 // Visszajátszás-néző (instant replay)
 const rv={i:0,play:false,sp:1,cam:'tv',yaw:0.8,pit:0.45,dist:14,buf:null};
 function rvPlay(v){rv.play=v;$('rvp').textContent=v?'❚❚':'▶'}
-function openRV(){if(rec.length<5)return;rv.buf=rec.slice();rv.i=Math.max(0,rv.buf.length-1-600);rvPlay(true);$('pm').style.display='none';$('rv').style.display='block';state='rview'}
-function closeRV(){applyFrame(rv.buf,rv.buf.length-1);rvPlay(false);$('rv').style.display='none';state='paused';renderPM();$('pm').style.display='flex'}
+function openRV(){if(rec.length<5)return;rv.buf=rec.slice();rv.i=Math.max(0,rv.buf.length-1-600);rvPlay(true);pzOff();$('pm').style.display='none';$('rv').style.display='block';state='rview'}
+function closeRV(){applyFrame(rv.buf,rv.buf.length-1);rvPlay(false);$('rv').style.display='none';state='paused';pzOpen()}
 $('pmr').onclick=openRV;$('rvx').onclick=closeRV;$('rvp').onclick=()=>rvPlay(!rv.play);
 $('rvb5').onclick=()=>{rv.i=Math.max(0,rv.i-600)};$('rvf5').onclick=()=>{rv.i=Math.min(rv.buf.length-1,rv.i+600)};
 function rvTime(){const s=Math.round((rv.buf.length-1-rv.i)/60),h=s>=60?'−1:00':'−0:'+String(s).padStart(2,'0');if(h!==rvTime.h)$('rvt2').textContent=rvTime.h=h}

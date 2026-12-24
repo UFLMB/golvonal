@@ -39,7 +39,7 @@ function update(dt){recDt=dt;flairTick(dt);if(state==='menu'){sceneTick(dt);for(
    if(state==='play'){for(const p of players)if(!p.out&&p!==user)ai(p,dt);for(const p of players)if(!p.out){move(p,dt);tire(p,dt)}}
    if(state==='play'){for(const p of players)if(p!==user&&p!==ball.owner)restless(p,dt);separate();updBall(dt);if(PLK)plTick(dt);if(CHX)chTick(dt)}
    if(state==='play')checkOut();
-   if(ball.owner)poss[ball.owner.team]+=dt;record();hud();crowd(0.07+0.22*Math.pow(Math.abs(ball.pos.x)/HW,3)+(ball.shot?0.15:0))}}
+   if(ball.owner){poss[ball.owner.team]+=dt;pzMom(dt)}record();hud();crowd(0.07+0.22*Math.pow(Math.abs(ball.pos.x)/HW,3)+(ball.shot?0.15:0))}}
  else if(state==='set'){if(PLK)plSet(dt);const tk=setTaker;if(tk&&ball.owner===tk&&hyp(tk.pos.x-setBall.x,tk.pos.z-setBall.z)>2){tk.dir.set(setDir0.x,0,setDir0.z);tk.pos.set(setBall.x-setDir0.x*0.7,0,setBall.z-setDir0.z*0.7);tk.vel.set(0,0,0)} // lecserélt rúgó helyére beálló is a labdához megy
   if(SO.on);else if(minute()>=60&&aiSubStage===0){aiSubs(2);aiSubStage=1}else if(minute()>=75&&aiSubStage===1){aiSubs(2);aiSubStage=2}
   if(tk===user){handleUser(dt,true);swTick(dt);coTick(dt)}else{tk.hold+=dt;if(tk.hold>(penDef()?2.8:1.3)&&!(TR&&TR.d.tut&&penSel===null))aiSet(tk)}
@@ -63,7 +63,7 @@ function updCam(dt){penTick();const live=state==='play'||state==='set';markU.set
  if(state==='intro'){const a=-0.5+introT*0.45,r=1-introT/6;cam.position.set(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r));cam.lookAt(0,3*r,0);camT.set(0,0,0);return}
  {const hv=state==='menu'||state==='edit'?'hidden':'';if($('hud').style.visibility!==hv){$('hud').style.visibility=hv;$('pl').style.visibility=hv;$('tb').style.visibility=hv}}
  {const ct=live&&!(SO.on&&(SO.t===1||state==='play'));if(updCam.l!==ct){updCam.l=ct;document.body.classList.toggle('noctl',!ct);if(!ct)utShow(false)}} // menüben és átvezetőben nincsenek játékgombok
- if(state==='menu'){sceneCam();return}
+ if(state==='menu'){sceneCam();return}if(state==='paused'&&!TR&&pzCam(dt))return;
  if(state==='cine')return;
  if(state==='rview'){rvCam(dt);return}
  if(state==='edit'){const p=edP();if(p){p.g.rotation.y+=dt*0.5;cam.position.set(-0.6,1.45,2.5);cam.lookAt(-0.6,1.2,0)}return}
