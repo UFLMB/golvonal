@@ -108,7 +108,7 @@ function cineCut(){const c=cine;if(!c||c.sub)return;c.sub=1;c.cut=true;cineTick(
 const cutNow=()=>state==='cine'&&cine&&cine.t<0.045;
 function shotStart(q){for(const c of coaches)if(c.vel)c.vel.set(0,0,0);if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
 function cineTick(dt){const c=cine,sh=c.shots[c.i],dt0=dt;c.t+=dt;c.T+=dt;if(sh.slow)dt*=sh.slow(c.t);sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
- if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<(sh.all?200:60)){restless(p,dt);animate(p,dt)}
+ if(sh.raw);else if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<(sh.all?200:60)){restless(p,dt);animate(p,dt)}
  const[P,L]=sh.cam(c.t);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
  cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);if(sh.after)sh.after(dt0,c.t);
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{shotStart(c.shots[c.i]);if(cine===c)cineCut()}}}

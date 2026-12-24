@@ -28,6 +28,8 @@ function refAnim(r,dt,T){const v=r.vel,s=hyp(v.x,v.z),a=r.g.rotation.y,dx=Math.s
    else if(k==='up'){if(!i){armAim(r,0,-0.08,1,0.06,1);e=-0.05}}
    else if(k==='adv'){const u=ez(g.t/0.5),b=r.g.rotation.y,m=-0.75+0.95*u+0.12*Math.sin(Math.max(0,g.t-0.5)*7);armAim(r,i,Math.sin(b)+o*0.2*Math.cos(b),m,Math.cos(b)-o*0.2*Math.sin(b),1);e=-0.15}
    else if(k==='back'){const b=r.g.rotation.y,u=0.12*Math.sin(g.t*8);armAim(r,i,Math.sin(b)+o*0.25*Math.cos(b),-0.25,Math.cos(b)-o*0.25*Math.sin(b),1);e=-0.75+u*3}
+   else if(k==='ear'){if(i)ik(0.13,1.71,0.03,1,-0.3,-0.2);else{const b=r.g.rotation.y;armAim(r,0,Math.sin(b)-0.55*Math.cos(b),-0.1,Math.cos(b)+0.55*Math.sin(b),1);e=-0.12}}
+   else if(k==='tv'){const u=clamp(g.t/1.15,0,1)*3,a=u<1?u:1,d=clamp(u-1,0,1),n=clamp(u-2,0,1);ik(o*(0.03+0.27*(a-n*0.95)),1.62-0.36*d,0.42,o,-0.6,0);sp=22}
    else if(k==='watch'){if(i)ik(-0.02,1.3,0.27,1,-0.7,0);hx=0.38}
    else if(k==='hips'){ik(o*0.185,1,0.05,o,0,-0.5)}
    else if(k==='talk'){const u=Math.sin(g.t*(i?5.1:4.2)+i*1.3);ik(o*(0.2+0.05*u),1.16+0.06*u,0.3,o,-0.8,0)}
