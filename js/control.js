@@ -86,7 +86,7 @@ function handleUser(dt,setMode){slBan=ball.owner&&ball.owner.team===0?0.35:slBan
  if(edge.b3){if(att)userPass(uu,'thr');else if(!setMode)doSwitch(uu)}
  if(edge.b4&&att)userPass(uu,'lob');
  for(const[k,d]of tapQ){
-  if(k==='pass'&&att&&ball.owner===uu){userPass(uu,{u:'lob',l:'drv'}[d]||'g');if(d==='d')uu.goT=2.6}
+  if(k==='pass'&&att&&ball.owner===uu){userPass(uu,{u:'lob',l:'drv'}[d]||'g');if(d==='d'){uu.goT=2.6;uu.path=null;followRun(uu,ball.target,1)}}
   else if(k==='thr'&&att&&ball.owner===uu)userPass(uu,{u:'thrlob',l:'tri',r:'trilob'}[d]||'thr');
   else if(k==='skill'&&att&&!setMode){if(d==='d')goTeammates(uu);else skill(uu,d)}
   else if(k==='switch'&&!att&&!setMode)doSwitch(uu);
@@ -108,9 +108,9 @@ function handleUser(dt,setMode){slBan=ball.owner&&ball.owner.team===0?0.35:slBan
  if(touch)btnLabels(PLK===uu?plLab(uu,att):att||hdAir(uu)?'att':!ball.owner&&!setMode?'free':'def');
  const pl=`<b>${user.st.ovr}</b><em>${esc(user.name)}</em><span class="sb"><i style="width:${Math.round(user.sta)}%"></i></span>`;if(pl!==handleUser.pl){handleUser.pl=pl;$('pl').innerHTML=pl}}
 // ---- Csak az a gomb látszik, ami abban a helyzetben tényleg csinál valamit ----
-function ctxOn(){const u=user,o=ball.owner;if(!u)return'';if(state==='set'){if(setTaker!==u||ball.owner!==u)return'';return setType==='pen'?'b2':setType==='thr'||setType==='kick'?u.role==='GK'&&gkMine()?'b1b2b3':'b1b3':'b1b2b3'}
+function ctxOn(){const u=user,o=ball.owner;if(!u)return'';if(state==='set'){if(CIN.on)return'b5';if(setTaker!==u||ball.owner!==u)return'';return setType==='pen'?'b2':setType==='thr'||setType==='kick'?u.role==='GK'&&gkMine()?'b1b2b3':'b1b3':'b1b2b3'}
  const d=hyp(ball.pos.x-u.pos.x,ball.pos.z-u.pos.z),pl=PLK===u;if(ball.pen&&!o)return'';
  if(gkMine())return o===u?'b1b2b3b5':o&&o.team===0?(pl?'b1':'')+'b3':(pl&&!ball.shot?'b1':'')+(d<24?'b3':'')+(d<48?'b5':'');
- if(o===u)return'b1b2b3b5';if(hdAir(u))return'b2b5';if(pl)return'b1b2b3b5';
+ if(o===u)return'b1b2b3b5';if(CIN.on&&!o)return'b2b5';if(hdAir(u))return'b2b5';if(pl)return'b1b2b3b5';
  if(!o)return ball.lastTouch===0?'b1b5':'b1b2b5';return o.team===0?'b1b5':inHands(o)?'b1b5':'b1b2b3b5'}
 function ctxBtns(){if(!touch)return;const k=ctxOn();if(user&&user!==PLK&&!gkMine()&&!ball.owner&&state==='play'&&!hdAir(user))btnLabels('free');let m='';for(const b of['b1','b2','b3','b5'])if(!k.includes(b)&&!btn[b])m+=b;if(m===ctxBtns.m)return;ctxBtns.m=m;for(const b of['b1','b2','b3','b5'])$(b).classList.toggle('off',m.includes(b));document.body.classList.toggle('nojz',state==='set'&&!k)}

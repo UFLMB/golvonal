@@ -15,7 +15,7 @@ function boxRule(p,dt){if(p.team===boxG.t||p.role==='GK')return;const ad=AD[boxG
 function gkBuild(p){const ad=AD[p.team];let b=null,bs=0;for(const m of act(teams[p.team])){if(m===p)continue;const d=hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z),f=nearestOpp(m).d;if(d<9||d>36||f<7||laneBlocked(p.pos,m.pos,p.team))continue;const q=f+Math.abs(m.pos.z)*0.12+(m.pos.x-p.pos.x)*ad*0.1;if(q>bs){bs=q;b=m}}
  if(b){passTo(p,b,'g');return true}
  const F=act(teams[p.team]).filter(m=>m.role==='F'||m.role==='M').map(m=>[m,nearestOpp(m).d+(m.pos.x-p.pos.x)*ad*0.08]).sort((a,c)=>c[1]-a[1])[0];if(F&&hyp(F[0].pos.x-p.pos.x,F[0].pos.z-p.pos.z)>22){passTo(p,F[0],'lob');return true}return false}
-function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
+function setPiece(t,x,z,type){state='set';CIN.on=0;CIN.m=null;ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
  const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK'),gx=ad*HW;let tk;
  if(type==='gk')tk=teams[t][0];
  else if(SO.on&&SO.tk)tk=SO.tk;
@@ -44,7 +44,7 @@ function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  else if(!aiPass(tk,false)&&!aiPass(tk,true)){kick(tk,ad*16,rnd(-4,4),setType==='gk'?8:0.3)}}
 
 function inputVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y++;if(keys.KeyS||keys.ArrowDown)y--;
- x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}if(PLK&&plPro||TR&&TR.d.gkm)return{x:AD[0]*y,z:AD[0]*x};return{x,z:-y}}
+ x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(CIN.on)return{x:AD[0]*y,z:AD[0]*x};if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}if(PLK&&plPro||TR&&TR.d.gkm)return{x:AD[0]*y,z:AD[0]*x};return{x,z:-y}}
 function steer(p,tx,tz,sp){const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz);if(d<0.4){p.want.set(0,0,0);return d}const s=Math.min(sp,d*2);p.want.set(dx/d*s,0,dz/d*s);return d}
 function possTeam(){return ball.owner?ball.owner.team:-1}
 function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*ad,bA0=p.base.x*ad,bz=p.base.z,att=pt===t||(pt<0&&ball.lastTouch===t),sm=D.smart>=1,M=TR?0:ment(t);let A,z;

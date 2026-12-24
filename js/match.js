@@ -43,7 +43,7 @@ function update(dt){recDt=dt;if(state==='paused'&&PZ.per){perTick(dt);if(state==
  else if(state==='set'){if(PLK)plSet(dt);const tk=setTaker;if(tk&&ball.owner===tk&&hyp(tk.pos.x-setBall.x,tk.pos.z-setBall.z)>(swOn()?4.5:2)){tk.dir.set(setDir0.x,0,setDir0.z);tk.pos.set(setBall.x-setDir0.x*0.7,0,setBall.z-setDir0.z*0.7);tk.vel.set(0,0,0)} // lecserélt rúgó helyére beálló is a labdához megy
   if(SO.on);else if(minute()>=60&&aiSubStage===0){aiSubs(2);aiSubStage=1}else if(minute()>=75&&aiSubStage===1){aiSubs(2);aiSubStage=2}
   if(tk===user){handleUser(dt,true);swTick(dt);coTick(dt)}else{tk.hold+=dt;if(tk.hold>(penDef()?2.8:1.3)&&!(TR&&TR.d.tut&&penSel===null))aiSet(tk)}
-  for(const p of players)if(!p.out){if(p!==tk&&!(ball.pen&&p.role==='GK')){p.want.set(0,0,0);if(wlHas(p))faceTo(p,setBall.x,setBall.z);else if(SO.on)soIdle(p,dt);else if(PLK===p&&plWalk(p));else if(!TR||!TR.d.tut)shuffle(p,dt)}if(p.role==='GK'&&ball.pen&&!ball.owner)gkAI(p);move(p,dt)}
+  for(const p of players)if(!p.out){if(p!==tk&&!(ball.pen&&p.role==='GK')){p.want.set(0,0,0);if(CIN.on&&cinMove(p,dt));else if(wlHas(p))faceTo(p,setBall.x,setBall.z);else if(SO.on)soIdle(p,dt);else if(PLK===p&&plWalk(p));else if(!TR||!TR.d.tut)shuffle(p,dt)}if(p.role==='GK'&&ball.pen&&!ball.owner)gkAI(p);move(p,dt)}
   if(state==='set'){if(!ball.owner){state='play';updBall(dt)}else if(setType==='thr'&&setTaker)ball.pos.set(setTaker.pos.x+setTaker.dir.x*0.03,(setTaker.h||1.8)+0.15,setTaker.pos.z+setTaker.dir.z*0.03);else ball.pos.set(setBall.x,R,setBall.z)}
   record();hud()}
  else if(state==='pause'){pauseT-=dt;if(pauseT<=0)kickoff(nextKick)}
@@ -73,6 +73,6 @@ function updCam(dt){penTick();const live=state==='play'||state==='set';markU.set
  const f=Math.min(1,dt*3);camT.x+=(clamp(ball.pos.x,-HW+20,HW-20)-camT.x)*f;camT.z+=(ball.pos.z*0.35-camT.z)*Math.min(1,dt*2);
  const Z=TR?ZOOM[zoomI].map(v=>v*0.76):ZOOM[zoomI];camT.y+=(ball.pos.z-camT.y)*Math.min(1,dt*3.5);
  // a közeli oldalvonalnál hátrébb megy és lejjebb néz, így a labda mindig a képen van, a kistérkép fölött
- const hf=cam.fov*Math.PI/360,near=clamp((camT.y-8)/26,0,1),cz=camT.z+Z[1]+near*9,pt=Math.max(Math.atan2(Z[0],Z[1]+Z[2]),Math.atan2(Z[0]+near*3.2,Math.max(2,cz-camT.y))-hf*(state==='set'?0.42:0.5));cam.position.set(camT.x,Z[0]+near*3.5,cz);cam.lookAt(camT.x,cam.position.y-Math.tan(pt)*20,cz-20);
+ const hf=cam.fov*Math.PI/360,near=clamp((camT.y-8)/26,0,1),cz=camT.z+Z[1]+near*9,pt=Math.max(Math.atan2(Z[0],Z[1]+Z[2]),Math.atan2(Z[0]+near*3.2,Math.max(2,cz-camT.y))-hf*(state==='set'?0.42:0.5));cam.position.set(camT.x,Z[0]+near*3.5,cz);cam.lookAt(camT.x,cam.position.y-Math.tan(pt)*20,cz-20);cinBlend(dt);
 }
 let last=performance.now();

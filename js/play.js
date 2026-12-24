@@ -31,7 +31,7 @@ function passTo(p,m,type){if(state==='play'&&ball.owner===p&&inHands(p)&&(type==
  const cs=tri?(Math.sign(tz-p.pos.z)||1)*(ux>=0?-1:1)*(air?15:34):0,ca=clamp(CM*cs*d/(air?26:46),-0.35,0.35),cx=ux-uz*ca,cz=uz+ux*ca;
  if(air||(d>30&&!thr)){const th=thr?0.45:0.6,v0=solveAir(d*(thr?0.8:0.92),th,22)*q,c=Math.cos(th);kick(p,cx*v0*c,cz*v0*c,v0*Math.sin(th),[-uz*22,cs,ux*22])}
  else{const v0=solveGround(d,thr?3:type==='drv'?11:5)*q;kick(p,cx*v0,cz*v0,0,[uz*v0/R,cs,-ux*v0/R])}
- ball.target=m;ball.tgT=0;asPass(p,m);ball.offside=off?m:null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(m.team===0)setUser(m)}
+ ball.target=m;ball.tgT=0;asPass(p,m);if(type==='g'||type==='drv'||type==='thr')followRun(p,m);ball.offside=off?m:null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(m.team===0)setUser(m)}
 // Kihez menne a passz a botkormány iránya szerint
 let mateP=null,mateF=0;
 function pickMate(p,type){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,ad=AD[p.team];let best=null,bs=-1e9;
