@@ -48,7 +48,7 @@ function chAct(l,b){const[a,k,v]=l.split('-');if(a==='v0'||a==='v1'){chV=+a[1];c
  if(a==='list'){chPg='list';chC=null}else if(a==='make')chPg='make';else if(a==='day'){chC=chDaily();chPg='see'}else if(a==='pre'){chC=chPre(PRE[+k]);chPg='see'}else if(a==='got'||a==='mine'){chC=chDec(CHS[a][+k]);chPg=chC?'see':'list'}
  else if(a==='s')chTurn(k,+v);else if(a==='go'){chPlay(chC);return}else if(a==='test'){const c={...chFix(chMk),mk:1};chPlay(c);return}
  else if(a==='shc'){chShare(chC.res?chC:chMine(chC),b);return}else if(a==='shm'){const c=chFix({...chMk,by:CHS.nick,res:chMk.my});chKeep('mine',c);chShare(c,b);return}
- else if(a==='again'){const c=CHX;if(!c)return;$('end').style.display='none';state='menu';chPlay({...c,done:0,my:null,T:undefined});return}
+ else if(a==='again'){const c=CHX;if(!c)return;endClose();$('end').style.display='none';state='menu';chPlay({...c,done:0,my:null,T:undefined});return}
  else if(a==='shr'){if(!CHX)return;const c=chMine(CHX,CHX.my);if(CHX.mk)chKeep('mine',c);chShare(c,b);return}cpDraw()}
 $('cpB').addEventListener('input',e=>{if(e.target.id==='czN'&&chMk){chMk.n=chTx(e.target.value,22);chMk.my=null}if(e.target.id==='czU'){CHS.nick=chTx(e.target.value,14);chSv()}});$('ends').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)chAct(b.dataset.c,b)});
 // ---- Kapott link: a kártya nyílik meg, magától semmi nem indul ----

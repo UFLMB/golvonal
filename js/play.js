@@ -114,7 +114,7 @@ function slideCheck(p){if(p.slid)return;const o=ball.owner;
 function foul(f,v,sev){if(state!=='play')return;if(TR){f.stun=Math.max(f.stun,0.6);return}if(sev<2&&advantage(f,v,(x,z)=>{whistle(1);say(`No advantage came. The referee brings it back for the foul by ${f.name}.`);setPiece(v.team,clamp(x,-HW+1,HW-1),clamp(z,-HH+1,HH-1),'fk');offEv('foul',v.team,x,z)})){if(ST.foul)ST.foul[f.team]++;return}lost(0.12);if(Math.random()<0.7)f.pleadT=1.6;emo('foul',v.team,v.pos.x,v.pos.z);const t=v.team,r=Math.random();let card='';
  if(sev>=2&&r<0.1)card='red';else if(r<(sev>=2?0.55:0.16))card='yellow';
  if(card==='yellow'&&++f.yc>=2)card='red2';
- if(ST.foul){ST.foul[f.team]++;if(card){ST.card[f.team]++;pzEv(card==='yellow'?'y':'r',f.team,f.name,card==='red2'?'Second yellow':'')}}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
+ if(ST.foul){ST.foul[f.team]++;if(card){ST.card[f.team]++;pzEv(card==='yellow'?'y':'r',f.team,f.name,card==='red2'?'Second yellow':'');pzClip(f.name,card==='yellow'?2:7,card==='yellow'?'YELLOW CARD':'RED CARD')}}if(card){lost(0.45);buzz(30,50,30)}whistle(1);say(`Foul: ${f.name} brings down ${v.name}.`);
  if(card==='yellow')banner('YELLOW CARD – '+f.name,1.6,'#ffd400');
  const red=card.startsWith('red');if(red&&!refs.length)banner((card==='red2'?'2ND YELLOW → ':'')+'RED CARD – '+f.name,2,'#ff4a3a');
  const ad=AD[t],x=v.pos.x,z=v.pos.z;

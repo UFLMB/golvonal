@@ -42,7 +42,7 @@ function contact(f){const v=ball.vel,w=ball.w;f=Math.min(1,f);const cx=v.x+R*w.z
 function spinVis(dt){const w=ball.w,l=w.length();if(l>0.01){tmpV.copy(w).divideScalar(l);bm.rotateOnWorldAxis(tmpV,l*dt)}}
 function segHit(ax,ay,az,bx,by,bz){const b=ball.pos,v=ball.vel,dx=bx-ax,dy=by-ay,dz=bz-az,L=dx*dx+dy*dy+dz*dz,t=clamp(((b.x-ax)*dx+(b.y-ay)*dy+(b.z-az)*dz)/L,0,1),cx=ax+dx*t,cy=ay+dy*t,cz=az+dz*t,nx=b.x-cx,ny=b.y-cy,nz=b.z-cz,d=Math.sqrt(nx*nx+ny*ny+nz*nz);
  if(d>=R+PR||d<1e-4)return;const ux=nx/d,uy=ny/d,uz=nz/d,vn=v.x*ux+v.y*uy+v.z*uz;b.set(cx+ux*(R+PR),cy+uy*(R+PR),cz+uz*(R+PR));
- if(vn<0){v.x-=1.7*vn*ux;v.y-=1.7*vn*uy;v.z-=1.7*vn*uz;ball.w.multiplyScalar(0.5);if(-vn>1.5)sndPost(Math.min(1,-vn/18));if(ball.shot&&!ball.ps&&-vn>6){sndEv('post',ball.lastTouch);ball.ps=1;banner('POST!',1);say(pick(['Off the post! So close.','The crossbar saves the keeper!','It rattles the woodwork!']))}}}
+ if(vn<0){v.x-=1.7*vn*ux;v.y-=1.7*vn*uy;v.z-=1.7*vn*uz;ball.w.multiplyScalar(0.5);if(-vn>1.5)sndPost(Math.min(1,-vn/18));if(ball.shot&&!ball.ps&&-vn>6){sndEv('post',ball.lastTouch);ball.ps=1;banner('POST!',1);if(ball.shooter)pzClip(ball.shooter.name,5,'POST');say(pick(['Off the post! So close.','The crossbar saves the keeper!','It rattles the woodwork!']))}}}
 function collideGoal(){const b=ball.pos,v=ball.vel;if(Math.abs(Math.abs(b.x)-HW)>2.5)return;const sd=Math.sign(b.x),gx=sd*HW;
  segHit(gx,0,-GW,gx,GH,-GW);segHit(gx,0,GW,gx,GH,GW);segHit(gx,GH,-GW,gx,GH,GW);
  const ix=(b.x-gx)*sd;if(ix>0&&Math.abs(b.z)<GW&&b.y<GH){if(ix>2-R){b.x=gx+sd*(2-R);v.x*=-0.1;v.z*=0.4;v.y*=0.4;ball.w.multiplyScalar(0.2)}
