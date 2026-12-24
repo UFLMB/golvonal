@@ -29,7 +29,7 @@ function setPiece(t,x,z,type){state='set';ball.pos.set(x,R,z);ball.vel.set(0,0,0
  for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=0;p.stun=0;p.stT=0;p.path=null}
  boxG=null;if(type==='gk')goalKickSetup(t,ad);
  if(type==='corner')cornerSetup(t,tk,ad,Math.sign(z)||1);
- if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&!PLK)gk.guess=0;
+ if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&(!PLK||PLK.role==='GK'))gk.guess=0;tk.lean=Math.random()<0.5?-1:1;
   for(const p of players)if(!p.out&&p!==tk&&p!==gk&&p.pos.x*ad>HW-19)p.pos.x=ad*(HW-rnd(19.5,24))}
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
  if(t===0)setUser(tk);
@@ -43,7 +43,7 @@ function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  else if(!aiPass(tk,false)&&!aiPass(tk,true)){kick(tk,ad*16,rnd(-4,4),setType==='gk'?8:0.3)}}
 
 function inputVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||keys.ArrowRight)x++;if(keys.KeyW||keys.ArrowUp)y++;if(keys.KeyS||keys.ArrowDown)y--;
- x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}if(PLK&&plPro)return{x:AD[0]*y,z:AD[0]*x};return{x,z:-y}}
+ x+=joy.x;y+=joy.y;const l=hyp(x,y);if(l>1){x/=l;y/=l}if(state==='set'&&setCam==='behind'){const F=setDir0;return{x:-F.z*x+F.x*y,z:F.x*x+F.z*y}}if(PLK&&plPro||TR&&TR.d.gkm)return{x:AD[0]*y,z:AD[0]*x};return{x,z:-y}}
 function steer(p,tx,tz,sp){const dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz);if(d<0.4){p.want.set(0,0,0);return d}const s=Math.min(sp,d*2);p.want.set(dx/d*s,0,dz/d*s);return d}
 function possTeam(){return ball.owner?ball.owner.team:-1}
 function formTarget(p){const t=p.team,ad=AD[t],pt=possTeam(),b=ball.pos,bA=b.x*ad,bA0=p.base.x*ad,bz=p.base.z,att=pt===t||(pt<0&&ball.lastTouch===t),sm=D.smart>=1,M=TR?0:ment(t);let A,z;

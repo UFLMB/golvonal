@@ -77,7 +77,7 @@ function shoot(p,pw,isUser,fin,vol,kind){const ad=AD[p.team],gx=ad*HW;let tz;sho
  const D0=hyp(gx-p.pos.x,p.pos.z)*(1+(85-p.st.sho)*0.012)*(vol?1.3:1),far=isUser?D0*(0.75+pw*0.5)*(fin?0.7:1)*(nearestOpp(p).d<1.8?1.35:1):D0;tz+=gauss()*far*(isUser?SV.us:0.15); // a gép lövései távolabbról jobban szórnak
  const th=Math.max(R,0.25+pw*1.5+(pw>0.9?(pw-0.9)*(isUser?6:15):0)+rnd(-1,1)*k*0.012*(0.5+pw)+gauss()*far*(isUser?SV.uv:0.085));
  const b=ball.pos,PEN=state==='set'&&setType==='pen',kp=PEN?1+(85-p.st.sho)*0.02:1; // tizenegyes: nyugodt, célzott rúgás, kis szórással
- if(PEN&&!isUser)tz=(Math.random()<0.5?-1:1)*(Math.random()<0.12?rnd(0,0.8):rnd(1.9,GW-0.4))+gauss()*0.45*kp;
+ if(PEN&&!isUser)tz=(gkTell()&&p.team===1&&Math.random()<0.78?p.lean:Math.random()<0.5?-1:1)*(Math.random()<0.12?rnd(0,0.8):rnd(1.9,GW-0.4))+gauss()*0.45*kp;
  if(SW&&isUser)tz=SW.z+gauss()*(0.13+k*0.006+SW.pw*0.1)*(PEN?1:0.9);
  const dx=gx-b.x,dz=tz-b.z,d=hyp(dx,dz)||1,ux=dx/d,uz=dz/d;let sp,w,chipV;
  if(fin){sp=19+pw*7;w=[uz*6,(Math.sign(tz)||1)*Math.sign(dx)*38,-ux*6]}else{sp=18+pw*14+p.st.sho*0.04;w=[uz*8,0,-ux*8]}

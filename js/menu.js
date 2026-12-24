@@ -2,7 +2,7 @@
 // Menü-hátterek: élő 3D jelenetek fülenként
 let scn='home',scT=0,scP=[];
 const bestOf=t=>act(teams[t]).filter(p=>p.role!=='GK').sort((a,b)=>b.st.ovr-a.st.ovr)[0];
-function sceneSet(n){gripOff();if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];lodF=5;for(const p of players){p.g.visible=false;p.pose=null;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.rotation.set(0,0,0);p.b.position.set(0,0,0)}bm.visible=true;bm.scale.setScalar(1);ball.owner=null;ball.vel.set(0,0,0);ball.w.set(0,0,0);
+function sceneSet(n){gripOff();if(GKM.cm)gkCam(0);if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];lodF=5;for(const p of players){p.g.visible=false;p.pose=null;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.rotation.set(0,0,0);p.b.position.set(0,0,0)}bm.visible=true;bm.scale.setScalar(1);ball.owner=null;ball.vel.set(0,0,0);ball.w.set(0,0,0);
  const show=(p,x,z,ry)=>{p.g.visible=true;p.pos.set(x,0,z);p.g.rotation.y=ry;p.dir.set(Math.sin(ry),0,Math.cos(ry));scP.push(p);return p};
  if(sqTmp){scene.remove(sqTmp.g);sqTmp=null}resetExtras();refsHome();if(typeof cupProps!=='undefined'&&cupProps)cupProps.visible=false;if(conf)conf.visible=n==='comp'&&conf.visible;
  if(n==='career'){const r=CAB&&CA&&CA.pl&&plP(),q=r&&caRow(r);let b=q&&teams[0].find(z=>z.name===q.name);if(q&&!b)b=sqTmp=makeP(0,q.role,{x:0,z:0},q.st,q.name,q.num,3,()=>0.5,q.look);b=show(b||bestOf(0),0.9,-(TZ1+7.15),0);b.pose=null;ball.pos.set(0,-5,0)}

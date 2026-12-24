@@ -1,23 +1,17 @@
 // PITCH11 – Szünet: élő kimerevített kép mögött teljes meccsközpont (adatok, lövéstérkép, keret, taktika, osztályzatok, beállítások)
 const PZ={v:'home',sel:9,plan:new Map(),shot:-1,cam:null,T:0,who:null,k:0,msg:'',ask:0},EVT=[],SHM=[],MOMB=new Float32Array(41),OFFS=[0,0];
-function pzReset(){EVT.length=SHM.length=0;MOMB.fill(0);OFFS[0]=OFFS[1]=0;PZ.plan.clear();PZ.shot=-1;PZ.sel=9;PZ.v='home'}
+function pzReset(){EVT.length=SHM.length=PZC.length=0;MOMB.fill(0);OFFS[0]=OFFS[1]=0;PZ.plan.clear();PZ.shot=-1;PZ.sel=9;PZ.v='home'}
 // ---- Gyűjtés meccs közben ----
 // Gólesély: látószög és távolság szerint; fejes nehezebb, tizenegyes rögzített
 function pzXg(x,z,k){if(k==='pen')return 0.77;const d=Math.max(1,HW-x),a=Math.abs(Math.atan2(z+GW,d)-Math.atan2(z-GW,d));return clamp(0.95*(1-Math.exp(-0.75*Math.pow(a,2.4)))*(k==='head'?0.6:1),0.01,0.95)}
 function pzShot(p,k){if(TR||SO.on)return;const ad=AD[p.team],q=state==='set'&&setType==='pen'||ball.pen?'pen':k||'',x=ball.pos.x*ad,z=ball.pos.z*ad;SHM.push({t:p.team,n:p.name,m:minute(),x,z,k:q,xg:pzXg(x,z,q),r:''})}
-function pzHit(t,r){for(let i=SHM.length-1;i>=Math.max(0,SHM.length-3);i--)if(SHM[i].t===t&&(!SHM[i].r||r==='g')){SHM[i].r=r;return}}
+function pzHit(t,r){for(let i=SHM.length-1;i>=Math.max(0,SHM.length-3);i--)if(SHM[i].t===t&&(!SHM[i].r||r==='g')){SHM[i].r=r;if(r==='s')pzClip(`${SHM[i].n} is denied`,SHM[i].xg);return}}
 const pzEv=(k,t,n,x='')=>{if(!TR&&!SO.on)EVT.push({k,t,n,x,m:Math.max(1,minute())})},pzMom=dt=>{const o=ball.owner;if(o&&!TR){const q=(o.pos.x*AD[o.team]+HW)/(2*HW);MOMB[clamp(Math.floor(clock/3),0,40)]+=(o.team?-1:1)*q*q*dt}};
 const pzOn=t=>SHM.filter(s=>s.t===t&&(s.r==='g'||s.r==='s')).length,pzX=t=>SHM.reduce((a,s)=>a+(s.t===t?s.xg:0),0);
-// ---- Kamera: lassú körözés egy fontos játékos körül, 8 másodpercenként másikra vág ----
-function pzOff(){const c=PZ.cam;document.body.classList.remove('pzo');if(!c)return;cam.position.copy(c.p);cam.quaternion.copy(c.q);camLook.copy(c.l);cam.fov=c.f;cam.updateProjectionMatrix();PZ.cam=null;PZ.who=null}
-function pzPick(){const L=[ball.owner,user,motmPick(),...players.filter(p=>p.role!=='GK').sort((a,b)=>hyp(a.pos.x-ball.pos.x,a.pos.z-ball.pos.z)-hyp(b.pos.x-ball.pos.x,b.pos.z-ball.pos.z)).slice(0,3)].filter((p,i,A)=>p&&!p.out&&p.g.visible&&A.indexOf(p)===i);return L.length?L[PZ.k++%L.length]:null}
-// Olyan oldalról néz, ahonnan senki nem takarja a főszereplőt
-function pzClear(p,s){let B=0.75*s,bs=-1;for(const a of[0.75*s,-0.75*s,1.2*s,-1.2*s,1.8*s,-1.8*s]){let m=9;for(const f of[1,0.6,0.25]){const g=p.g.rotation.y+a*f,sx=Math.sin(g),sz=Math.cos(g);for(const q of[...players,...refs]){if(q===p||q.out||!q.g.visible)continue;const x=q.g.position.x-p.pos.x,z=q.g.position.z-p.pos.z,l=x*sx+z*sz;if(l>0.2&&l<7)m=Math.min(m,Math.abs(x*sz-z*sx)+Math.max(0,l-5.4))}}if(m>1.3)return a;if(m>bs){bs=m;B=a}}return B}
-function pzCam(dt){if(!PZ.cam)return false;ring.visible=false;if((PZ.T-=dt)<=0||!PZ.who||PZ.who.out){PZ.T=8;PZ.who=pzPick();PZ.a=PZ.who?pzClear(PZ.who,PZ.k%2?1:-1):0;pzName()}const p=PZ.who;if(!p)return false;const h=p.h||1.8,u=1-PZ.T/8,a=p.g.rotation.y+PZ.a*(1-u*0.75),d=5.4-u*0.7,w=PZ.v==='home'?0:-1.1,x=p.pos.x+Math.sin(a)*d,z=p.pos.z+Math.cos(a)*d;
- cam.position.set(x,1.25+u*0.25,z);cam.lookAt(p.pos.x+Math.cos(a)*w,h*0.6,p.pos.z-Math.sin(a)*w);if(cam.fov!==34){cam.fov=34;cam.updateProjectionMatrix()}return true}
-function pzName(){const e=$('pzN'),p=PZ.who;if(!e)return;if(!p){e.innerHTML='';return}const r=rating(p);e.innerHTML=`<img src="${crestURL(CLUBS[kits[p.team].ci])}" alt=""><div><b>${esc(p.name)}</b><small>#${p.num} · ${sqPos(p)} · Energy ${Math.round(p.sta)}%</small></div><u class="${rtC(r)}">${r.toFixed(1)}</u>`}
+// ---- A meccskamera visszaállítása; a várakozó háttér a pause-bg.js-ben él ----
+function pzOff(){const c=PZ.cam;document.body.classList.remove('pzo');pbOff();PB.hold=null;if(!c)return;cam.position.copy(c.p);cam.quaternion.copy(c.q);camLook.copy(c.l);cam.fov=c.f;cam.updateProjectionMatrix();PZ.cam=null;PZ.who=null}
 // ---- Nyitás és zárás ----
-function pzOpen(){if(!PZ.cam)PZ.cam={p:cam.position.clone(),q:cam.quaternion.clone(),l:camLook.clone(),f:cam.fov};PZ.T=0;PZ.k=0;document.body.classList.add('pzo');$('pm').style.display='grid';renderPM()}
+function pzOpen(){if(!PZ.cam)PZ.cam={p:cam.position.clone(),q:cam.quaternion.clone(),l:camLook.clone(),f:cam.fov};PB.sh=null;PB.hold=null;document.body.classList.add('pzo');$('pm').style.display='grid';renderPM()}
 function pauseGame(){if(state!=='play'&&state!=='set')return;if(TR){trPause();return}crowd(0);prevState=state;state='paused';PZ.v='home';PZ.msg='';PZ.ask=0;pzOpen();$('res').focus({preventScroll:true})}
 function resume(){if(state!=='paused')return;if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);pzOff();faceQ.length=0;state=prevState;$('pm').style.display='none';pzSubs();if(state==='play'&&cineQ.length)cineQ.shift()()}
 // A megtervezett cserék a folytatáskor lépnek életbe
