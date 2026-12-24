@@ -64,10 +64,10 @@ function bodyGeo(L,kit,gk,cap,hi){const k=L.h/1.8,bd=L.bd,q=hi?1:0,P=[],C=[],MA=
   tube([[X,K(1.4),0,0.044*bd,0.046,sc,sm,ar],[X,K(1.31),0.003,0.048*bd,0.052,mul(sc,sm?1:0.82),sm,ar],[X,K(1.25),0.002,0.043*bd,0.047,sc,sm,ar],[X,K(1.21),-0.001,0.038*bd,0.041,sc,sm,ar,fa,0.25],[X,K(1.18),-0.003,0.037*bd,0.041,sc,sm,ar,fa,0.5],[X,K(1.15),0,0.0385*bd,0.041,sc,sm,ar,fa,0.78],[X,K(1.11),0.003,0.041*bd,0.042,sc,sm,fa],[X,K(1.05),0.003,0.036*bd,0.037,sc,sm,fa],[X,K(0.98),0.002,0.028,0.031,sc,sm,fa],[X,K(0.945),0.001,0.024,0.03,gk?glove:mul(sc,0.97),gk?2:sm,fa]],sl);
   if(cap&&s<0)tube([[X,K(1.36),0,0.069*bd,0.074,[1,0.83,0],1,ar],[X,K(1.31),0,0.07*bd,0.075,[1,0.83,0],1,ar]],sl);
   // kéz: tenyér, enyhén behajlított ujjak, hüvelykujj
-  const hc=gk?glove:skin,hm=gk?2:0,hz=gk?1.28:1,H=(y,z,a,b,c)=>[X,K(y),z,a*hz,b*hz,c||hc,hm,fa];
-  tube([H(0.955,0.001,0.02,0.026),H(0.93,0.004,0.0175,0.036),H(0.9,0.008,0.0165,0.041),H(0.872,0.012,0.015,0.04),H(0.868,0.012,0.0145,0.039,mul(hc,0.9)),H(0.845,0.017,0.0125,0.036),H(0.822,0.025,0.011,0.031),H(0.806,0.032,0.008,0.022),H(0.8,0.035,0.002,0.008)],hi?10:5);
-  if(hi){const T=(y,z,r)=>[X-s*0.004,K(y),z,r*0.95*hz,r*hz,hc,hm,fa];tube([T(0.925,0.03,0.012),T(0.9,0.047,0.0115),T(0.878,0.057,0.0105),T(0.86,0.06,0.007),T(0.855,0.06,0.001)],7);
-   if(!gk)for(let f=0;f<3;f++){const z=-0.012+f*0.0185;tube([[X+s*0.0125,K(0.868),z+0.012,0.003,0.0012,mul(skin,0.62),0,fa],[X+s*0.0095,K(0.82),z+0.024,0.003,0.0012,mul(skin,0.62),0,fa]],4)}} // ujjak közti árnyék
+  const hc=gk?glove:skin,hm=gk?2:0,hz=gk?1.28:1,b1=15+i*3,b2=b1+1,b3=b1+2,H=(y,z,a,b,c,A,B,w)=>[X,K(y),z,a*hz,b*hz,c||hc,hm,hi&&A||fa,hi?B:undefined,hi&&B?w:0];
+  tube([H(0.955,0.001,0.02,0.026),H(0.93,0.004,0.0175,0.036),H(0.9,0.008,0.0165,0.041),H(0.872,0.012,0.015,0.04),H(0.868,0.012,0.0145,0.039,mul(hc,0.9),fa,b1,0.45),...(hi?[H(0.858,0.014,0.0138,0.0378,0,b1)]:[]),H(0.845,0.017,0.0125,0.036,0,b1,b2,0.25),...(hi?[H(0.834,0.021,0.0118,0.0338,0,b1,b2,0.75)]:[]),H(0.822,0.025,0.011,0.031,0,b2),H(0.806,0.032,0.008,0.022,0,b2),H(0.8,0.035,0.002,0.008,0,b2)],hi?10:5);
+  if(hi){const T=(y,z,r,w=1)=>[X-s*0.004,K(y),z,r*0.95*hz,r*hz,hc,hm,fa,b3,w];tube([T(0.925,0.03,0.012,0.2),T(0.9,0.047,0.0115),T(0.878,0.057,0.0105),T(0.86,0.06,0.007),T(0.855,0.06,0.001)],7);
+   if(!gk)for(let f=0;f<3;f++){const z=-0.012+f*0.0185;tube([[X+s*0.0125,K(0.868),z+0.012,0.003,0.0012,mul(skin,0.62),0,fa,b1,0.45],[X+s*0.0095,K(0.82),z+0.024,0.003,0.0012,mul(skin,0.62),0,b2]],4)}} // ujjak közti árnyék
  }
  // --- fej, fül, haj, szakáll ---
  const V=faceVar(L.fv),hP=(x,y,z)=>headPt(x,y,z,V),ez0=faceZ(0.032,0.0155,V)-0.0078;
@@ -99,5 +99,5 @@ function bodyGeo(L,kit,gk,cap,hi){const k=L.h/1.8,bd=L.bd,q=hi?1:0,P=[],C=[],MA=
  return g}
 // Kötési pózban minden csont csak eltolás, ezért az inverz mátrix egy ellentétes eltolás
 const MOUTHY=-0.0536;
-function bodyMesh(d,hi){const a=d.body,k=a.L.h/1.8,bd=a.L.bd,R=d.rig,B=[d.b,...R.legs,...R.knees,...R.arms,...R.elbows,R.head],T=[[0,0,0]];for(const s of[-1,1])T.push([s*0.09*bd,0.94*k,0]);for(const s of[-1,1])T.push([s*0.09*bd,0.49*k,0]);for(const s of[-1,1])T.push([s*0.24*bd,1.47*k,0]);for(const s of[-1,1])T.push([s*0.24*bd,1.18*k,0]);T.push([0,1.71*k,0]);if(hi&&R.face)for(const b of R.face){B.push(b);T.push([b.userData.r[0],1.71*k+b.userData.r[1],b.userData.r[2]])}
+function bodyMesh(d,hi){const a=d.body,k=a.L.h/1.8,bd=a.L.bd,R=d.rig,B=[d.b,...R.legs,...R.knees,...R.arms,...R.elbows,R.head],T=[[0,0,0]];for(const s of[-1,1])T.push([s*0.09*bd,0.94*k,0]);for(const s of[-1,1])T.push([s*0.09*bd,0.49*k,0]);for(const s of[-1,1])T.push([s*0.24*bd,1.47*k,0]);for(const s of[-1,1])T.push([s*0.24*bd,1.18*k,0]);T.push([0,1.71*k,0]);if(hi&&R.face)for(const b of R.face){B.push(b);T.push([b.userData.r[0],1.71*k+b.userData.r[1],b.userData.r[2]])}if(hi&&R.fing)for(const i of[0,1]){const s=i?1:-1;B.push(...R.fing[i]);T.push([s*0.24*bd,0.872*k,0.012],[s*0.24*bd,0.838*k,0.019],[s*0.24*bd-s*0.004,0.922*k,0.028])}
  const g=bodyGeo(a.L,a.kit,a.gk,a.cap,hi),m=new THREE.SkinnedMesh(g,hi?BODYM:farMat);m.bindMode='detached';m.bind(new THREE.Skeleton(B,T.map(t=>new THREE.Matrix4().makeTranslation(-t[0],-t[1],-t[2]))),farId);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=hi;return m}

@@ -21,7 +21,8 @@ function faceTick(p,dt,T){if(!p.eyes)return;const m=p.mouth,F=m.userData.face;if
  const bw=m.userData.brows;if(bw){bw[0].rotation.z=x.b;bw[1].rotation.z=-x.b;bw[0].position.y=bw[1].position.y=x.u-cl*0.0008}}
 // Kéz célpontra: a váll–könyök–tenyér lánc úgy hajlik, hogy a tenyér pontosan (x,y,z)-be érjen; a könyök a (px,py,pz) irányba áll
 const ik_h=new THREE.Vector3(),ik_v=new THREE.Vector3(),ik_x=new THREE.Vector3(),ik_u=new THREE.Vector3(),ik_w=new THREE.Vector3(),ik_n=new THREE.Vector3(),ik_m1=new THREE.Matrix4(),ik_m2=new THREE.Matrix4(),ik_e=new THREE.Euler(),ik_q=new THREE.Quaternion();
-function armIK(p,i,x,y,z,px,py,pz){const s=p.arms[i].position,a=-p.elbows[i].position.y,k=a/0.29,c=0.32*k;ik_h.set(x*k,y*k,z*k).sub(s);const d=clamp(ik_h.length(),Math.abs(c-a)+0.03,a+c-0.004),f=Math.PI-Math.acos(clamp((a*a+c*c-d*d)/(2*a*c),-1,1));ik_h.normalize();
+let ikC=0.32; // könyöktől a kézpontig
+function armIK(p,i,x,y,z,px,py,pz){const s=p.arms[i].position,a=-p.elbows[i].position.y,k=a/0.29,c=ikC*k;ik_h.set(x*k,y*k,z*k).sub(s);const d=clamp(ik_h.length(),Math.abs(c-a)+0.03,a+c-0.004),f=Math.PI-Math.acos(clamp((a*a+c*c-d*d)/(2*a*c),-1,1));ik_h.normalize();
  ik_u.set(0,-a-c*Math.cos(f),c*Math.sin(f)).normalize();ik_w.set(0,-1,0).addScaledVector(ik_u,ik_u.y);if(ik_w.lengthSq()<1e-6)ik_w.set(0,0,-1).addScaledVector(ik_u,ik_u.z);ik_w.normalize();ik_n.crossVectors(ik_u,ik_w);ik_m1.makeBasis(ik_u,ik_w,ik_n).transpose();
  ik_w.set(px,py,pz);ik_w.addScaledVector(ik_h,-ik_w.dot(ik_h)).normalize();ik_n.crossVectors(ik_h,ik_w);ik_m2.makeBasis(ik_h,ik_w,ik_n).multiply(ik_m1);ik_e.setFromRotationMatrix(ik_m2);return[ik_e.x,ik_e.y,ik_e.z,-f]}
 function hd(p,i,...t){if(!p.elbows)return;const r=armIK(p,i,...t);p.arms[i].rotation.set(r[0],r[1],r[2]);p.elbows[i].rotation.x=r[3]}
@@ -57,6 +58,7 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'note':hd(p,0,-0.02,1.2,0.27,-1,-0.8,0);hd(p,1,0.05+0.02*Math.sin(T*11),1.25,0.26,1,-0.7,0);if(p.head)p.head.rotation.x=0.38;break;
   case'armsout':A[0].rotation.set(-0.5,0,-1.1-0.15*Math.sin(T*5));A[1].rotation.set(-0.5,0,1.1+0.15*Math.sin(T*5));e(0,-0.5);e(1,-0.5);break;
   case'board':hd(p,0,-.3,1.93,.26,-1,-.2,0);hd(p,1,.3,1.93,.26,1,-.2,0);break;
+  case'bar':hd(p,0,-.3,1.38+.012*Math.sin(T*9),.27,-1,-.6,0);hd(p,1,.3,1.38+.012*Math.sin(T*9),.27,1,-.6,0);break;
   case'anthem':hd(p,1,-.05,1.37,.15,1,-.7,0);A[0].rotation.set(0.05,0,-0.12);e(0,-0.1);b.rotation.z=0.028*Math.sin(T*1.6+(p.num||0));b.rotation.x=0.025*Math.sin(T*2.1+(p.num||0)*2);break;
   case'huddle':hunch(p,0.45);A[0].rotation.set(-0.25,0,-1.5);A[1].rotation.set(-0.25,0,1.5);e(0,-0.35);e(1,-0.35);b.position.y+=0.02*Math.abs(Math.sin(T*5));if(p.head)p.head.rotation.x=0.2;break;
   case'toss':hd(p,1,.06,1.12,.36,1,-.7,0);A[0].rotation.set(0.05,0,-0.15);e(0,-0.2);if(p.head)p.head.rotation.x=0.1;break;

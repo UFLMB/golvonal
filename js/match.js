@@ -44,7 +44,7 @@ function update(dt){recDt=dt;flairTick(dt);if(state==='menu'){sceneTick(dt);for(
   if(SO.on);else if(minute()>=60&&aiSubStage===0){aiSubs(2);aiSubStage=1}else if(minute()>=75&&aiSubStage===1){aiSubs(2);aiSubStage=2}
   if(tk===user){handleUser(dt,true);swTick(dt);coTick(dt)}else{tk.hold+=dt;if(tk.hold>(penDef()?2.8:1.3)&&!(TR&&TR.d.tut&&penSel===null))aiSet(tk)}
   for(const p of players)if(!p.out){if(p!==tk&&!(ball.pen&&p.role==='GK')){p.want.set(0,0,0);if(SO.on)soIdle(p,dt);else if(PLK===p&&plWalk(p));else if(!TR||!TR.d.tut)shuffle(p,dt)}if(p.role==='GK'&&ball.pen&&!ball.owner)gkAI(p);move(p,dt)}
-  if(state==='set'){if(!ball.owner){state='play';updBall(dt)}else if(setType==='thr'&&setTaker)ball.pos.set(setTaker.pos.x-setTaker.dir.x*0.08,(setTaker.h||1.8)+0.22,setTaker.pos.z-setTaker.dir.z*0.08);else ball.pos.set(setBall.x,R,setBall.z)}
+  if(state==='set'){if(!ball.owner){state='play';updBall(dt)}else if(setType==='thr'&&setTaker)ball.pos.set(setTaker.pos.x+setTaker.dir.x*0.03,(setTaker.h||1.8)+0.15,setTaker.pos.z+setTaker.dir.z*0.03);else ball.pos.set(setBall.x,R,setBall.z)}
   record();hud()}
  else if(state==='pause'){pauseT-=dt;if(pauseT<=0)kickoff(nextKick)}
  else if(state==='celeb'){celT-=dt;const s=scorer,sd=goalSide||1,cz=Math.sign(s.pos.z)||1;

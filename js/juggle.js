@@ -37,5 +37,5 @@ function jgHold(p,j,dt){const H=j.H,s=(p.h||1.8)/1.8,b=p.b,T=j.T=(j.T||0)+dt,u=(
  else{const sp=H.q.m==='spin',k=sp?jgS((u-0.45)/0.45)*jgS((end-0.25)/0.4):0,cx=0.20*k,cy=1.21+0.42*k+(sp?0:0.035*Math.sin(T*2.2)-0.10*jgS((u-0.5)/0.5)*jgS(end/0.4)),cz=0.35-0.02*k;tmpV.set(cx*s,cy*s,cz*s);p.g.position.copy(p.pos);p.g.updateMatrixWorld(true);b.localToWorld(tmpV);ball.pos.copy(tmpV);j.cw=1;
   jgArms(p,1,k>0.05?[-0.115+0.02*k-0.12*k,1.21-0.12*k,0.34-0.1*k]:[-0.115,cy,0.34],[0.115*(1-k)+0.20*k,cy-0.155*k,cz-0.01*(1-k)]);bm.rotateOnWorldAxis(tmpV.set(0,1,0),dt*(k>0.4?17:sp?2:0.9+Math.sin(T*2)));if(!sp&&u>0.6&&end>0.5){look=[0.04+0.05*Math.sin(T*2.5),0.35*Math.sin(T*1.1)];if(p.fx)p.talkT=0}}
  if(look){j.hx+=(look[0]-j.hx)*f;p.head.rotation.set(j.hx,look[1],0)}else jgLook(p,j,dt);
- ball.vel.set(0,0,0);if(end<=0){const A=[ball.pos.x,ball.pos.y,ball.pos.z];j.H=null;j.B=A;jgFly(p,j,A);j.cw=H.q.k==='c'?1:0}}
+ if(!st&&end>0)grab(p,H.q.m==='spin'&&u>0.6&&end>0.45?'ball1':'ball',{at:1});ball.vel.set(0,0,0);if(end<=0){const A=[ball.pos.x,ball.pos.y,ball.pos.z];j.H=null;j.B=A;jgFly(p,j,A);j.cw=H.q.k==='c'?1:0}}
 function jgHoldP(p,i,s){p.g.position.copy(p.pos);p.g.updateMatrixWorld(true);p.knees[i].localToWorld(jgV.set(0,-0.40*s,0.16*s));jgV.y+=R*0.88}
