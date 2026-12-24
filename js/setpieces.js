@@ -15,7 +15,7 @@ function boxRule(p,dt){if(p.team===boxG.t||p.role==='GK')return;const ad=AD[boxG
 function gkBuild(p){const ad=AD[p.team];let b=null,bs=0;for(const m of act(teams[p.team])){if(m===p)continue;const d=hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z),f=nearestOpp(m).d;if(d<9||d>36||f<7||laneBlocked(p.pos,m.pos,p.team))continue;const q=f+Math.abs(m.pos.z)*0.12+(m.pos.x-p.pos.x)*ad*0.1;if(q>bs){bs=q;b=m}}
  if(b){passTo(p,b,'g');return true}
  const F=act(teams[p.team]).filter(m=>m.role==='F'||m.role==='M').map(m=>[m,nearestOpp(m).d+(m.pos.x-p.pos.x)*ad*0.08]).sort((a,c)=>c[1]-a[1])[0];if(F&&hyp(F[0].pos.x-p.pos.x,F[0].pos.z-p.pos.z)>22){passTo(p,F[0],'lob');return true}return false}
-function setPiece(t,x,z,type){state='set';CIN.on=0;CIN.m=null;ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
+function setPiece(t,x,z,type){if(LAW.ofd&&t===LAW.ofd.p.team&&type!=='kick'){ofdEnd();return}LAW.ofd=null;ball.offs=null;ball.ind=null;DRB.o=null;state='set';CIN.on=0;CIN.m=null;ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
  const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK'),gx=ad*HW;let tk;
  if(type==='gk')tk=teams[t][0];
  else if(SO.on&&SO.tk)tk=SO.tk;
@@ -32,6 +32,7 @@ function setPiece(t,x,z,type){state='set';CIN.on=0;CIN.m=null;ball.pos.set(x,R,z
  if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&(!PLK||PLK.role==='GK'))gk.guess=0;tk.lean=Math.random()<0.5?-1:1;
   for(const p of players)if(!p.out&&p!==tk&&p!==gk&&p.pos.x*ad>HW-19)p.pos.x=ad*(HW-rnd(19.5,24))}
  else{const rad=type==='thr'?3:9.15;for(const o of act(teams[1-t])){const ox=o.pos.x-x,oz=o.pos.z-z,d=hyp(ox,oz);if(d<rad){if(d<0.1){o.pos.x=x-ad*rad}else{o.pos.x=x+ox/d*rad;o.pos.z=z+oz/d*rad}}}}
+ if(type==='thr')ball.ind={t,k:tk};
  if(type==='fk')wallSet(t,x,z);else WL=null;
  if(t===0)setUser(tk);
  const L={kick:'KICK-OFF',thr:'THROW-IN',corner:'CORNER',gk:'GOAL KICK',fk:'FREE KICK',pen:'PENALTY'};if(!SO.on)banner(L[type],1.1)}

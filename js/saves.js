@@ -5,7 +5,7 @@ const inHands=p=>p.role==='GK'&&!p.bp&&Math.abs(p.pos.x+AD[p.team]*HW)<16.5&&Mat
 function goesWide(){const v=ball.vel,w=ball.w,b=ball.pos;if(Math.abs(v.x)<4||v.x*b.x<0)return false;const r=simTo(b,v.x,v.y,v.z,[w.x,w.y,w.z],Math.sign(v.x)*HW);return!!r&&(Math.abs(r.z)>GW+0.6||r.y>GH+0.5)}
 function gkReach(p,y){if(p===gkMine()&&!autoNow&&!ball.pen&&ball.shot&&ball.lastTouch!==p.team)return gkMyReach(p,y);if(!(ball.shot&&ball.lastTouch!==p.team))return 1.4+p.st.gk*0.004+(p.diveT>0?0.9:0);return SV.base+(p.spA>0&&p.spA<0.6?SP.reach:0)+(p.st.gk-80)*0.012+(p.diveT>0?SV.dive*clamp((0.9-p.diveT)/SV.dt,0,1):0)-(y>1.7?SV.hi:0)}
 const SV={dt:0.42,hi:0.4,lat:0.25,read:0.6,base:1.05,dive:0.85,miss:0.05,cz:0.35,cy:0.12,near:0.07,us:0.055,uv:0.034};
-function gkTouch(p){ball.kn=0;ball.dfl=null;ball.hd=true;ball.w.set(0,0,0);ball.kicker=p;ball.last=p;ball.lastTouch=p.team;ball.cool=0.5;ball.offside=null;ball.target=null;ball.pen=false}
+function gkTouch(p){if(ball.ind&&ball.ind.k!==p)ball.ind=null;ball.kn=0;ball.dfl=null;ball.hd=true;ball.w.set(0,0,0);ball.kicker=p;ball.last=p;ball.lastTouch=p.team;ball.cool=0.5;ball.offside=null;ball.target=null;ball.pen=false}
 function gkSave(p,sp){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-ad*HW,ln=(b.x-gx)*ad,shot=ball.shot&&ball.lastTouch!==p.team;
  const r=v.x*ad<-2&&ln>0?simTo(b,v.x,v.y,v.z,[w.x,w.y,w.z],gx):null,cy=r?r.y:b.y,cz=r?r.z:b.z,offL=(p.pos.x-gx)*ad>2.2,reach=Math.abs((offL?b.z:cz)-p.pos.z),near=nearestOpp(p).d;
  // Jól helyezett, erős lövésnél lemaradhat róla
@@ -37,11 +37,11 @@ function headWait(p,d,dt){const b=ball.pos,v=ball.vel,k=(p.h||1.8);if(d<0.3)retu
 function updBall(dt){if(ball.shot)ball.sT+=dt;ball.tgT=ball.owner?0:(ball.tgT||0)+dt;
  if(boxG){const ad=AD[boxG.t],o=ball.owner;boxG.T-=dt;if(boxG.T<=0||(ball.pos.x*ad+HW)>16.5||Math.abs(ball.pos.z)>20.16||(o&&o.team!==boxG.t))boxG=null}
 const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.protect-=dt;
- if(ball.owner){const o=ball.owner,s=hyp(o.vel.x,o.vel.z),off=0.5+s*0.075*(0.5+0.5*Math.abs(Math.sin(o.ph*0.55)));b.set(o.pos.x+o.dir.x*off,R,o.pos.z+o.dir.z*off);v.copy(o.vel);ball.w.set(v.z/R,0,-v.x/R);spinVis(dt);
+ if(ball.owner){const o=ball.owner;if(!inHands(o))dribble(o,dt);else{b.set(o.pos.x+o.dir.x*0.5,R,o.pos.z+o.dir.z*0.5);v.copy(o.vel);DRB.o=null}
   if(inHands(o)&&o.dvA>0){const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2]);o.handT=0}
   else if(inHands(o)&&o.thr){gkThrowTick(o,dt);return}
-  else if(inHands(o)){{const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2])}o.handT=(o.handT||0)+dt;if(o===user&&o.handT>8){gkPunt(o);say(`${o.name} has to release the ball.`);return}} // 8 másodperces szabály
-  if(ball.sn){const k=Math.exp(-dt*14);ball.sn.multiplyScalar(k);if(ball.sn.lengthSq()<1e-4)ball.sn=null;else b.add(ball.sn)} // átvételkor a labda odagördül a lábhoz (kézhez), nem ugrik oda
+  else if(inHands(o)){{const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2])}o.handT=(o.handT||0)+dt;if(!TR&&gkHold(o))return} // 8 másodperces szabály
+  if(ball.sn&&inHands(o)){const k=Math.exp(-dt*14);ball.sn.multiplyScalar(k);if(ball.sn.lengthSq()<1e-4)ball.sn=null;else b.add(ball.sn)} // átvételkor a labda odagördül a lábhoz (kézhez), nem ugrik oda
   if(ball.protect<=0&&o.immune<=0&&!inHands(o))for(const p of teams[1-o.team]){if(p.out||p.stun>0||p.slideT>0||(p===user&&!p.jock&&!autoNow))continue;
    if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk*(!TR&&(o!==user||autoNow)?2.6:1))){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
     if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else{p.stun=0.35;rideIt(p,o,1.2)}break}}
@@ -52,7 +52,7 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
   if(!ball.shot&&ball.cool>0.12&&d>0.55&&ball.kicker&&p.team!==ball.kicker.team&&p.role!=='GK')continue; // a rúgás pillanatában csak a testének menő labdát éri el
   let m='';if(gk&&Math.abs(b.x)<HW&&!(ball.shot&&ball.lastTouch!==p.team&&goesWide())&&d<gkReach(p,b.y)&&b.y<(p.jumpT>0?3.1:2.7))m='gk';else if(d<(ball.shot&&ball.lastTouch!==p.team?1.2:0.95)&&b.y<1.25)m='feet';else if(d<0.8&&b.y>=1.25&&b.y<(p.h||1.8)+0.6)m=calm(p)?(b.y<1.6||v.y>0&&b.y<1.9?'chest':''):b.y<(p.h||1.8)-0.36?'chest':headWait(p,d,dt)?'':'head';
   const dd=m==='gk'&&b.y>1.6?d-0.8:p===user&&hdP>0&&!autoNow?d-(hdP>0.24?0.55:0.25):d;if(m&&dd<bd){best=p;bd=dd;mode=m}} // magas labdánál a kapus keze följebb ér
- if(best){const sp=v.length();
+ if(best){const sp=v.length();if(best.role!=='GK'&&offTouch(best))return;
   if(mode==='gk')gkSave(best,sp);
   else if(mode==='feet'&&ball.shot&&ball.lastTouch!==best.team&&sp>11)blockShot(best,sp);
   else if(mode==='head')header(best,sp);

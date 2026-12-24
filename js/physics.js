@@ -11,7 +11,8 @@ function bodyHit(A,B,nx,nz,imp,vA,vB){ // nx,nz: A-ból B felé; imp: közeledé
  H.hitCd=V.hitCd=0.8;thud(Math.min(0.8,0.2+x*0.5));V.duel=clamp(-(sx*V.dir.z-sz*V.dir.x),-1,1)*0.25;if(x<0.4)return;
  const behind=V.dir.x*sx+V.dir.z*sz>0.65,far=hyp(ball.pos.x-V.pos.x,ball.pos.z-V.pos.z)>2.6,own=ball.owner===V,full=x>0.85;
  const box=Math.abs(V.pos.x-AD[V.team]*HW)<16.5&&Math.abs(V.pos.z)<20.16; // a saját tizenhatosában óvatosabb a védő
- if(Math.random()<(behind?0.24:far?0.14:0.03)*(box?0.4:1)*(H.role==='GK'?0.3:1)*(full?1.3:0.8)){fall(V,sx,sz);foul(H,V,1);return}
+ if(box&&(behind||far)&&Math.random()<0.86)return; // a saját tizenhatosában visszafogja magát a védő
+ if((behind&&(full||x>0.62)||far&&x>0.7)&&H.role!=='GK'){fall(V,sx,sz);foul(H,V,1);return}
  knock(V,sx,sz,full);if(own)offEv('adv',V.team);if(own)say(full?`${H.name} knocks ${V.name} to the ground. Play on!`:`${H.name} shoulders ${V.name} off the ball.`,true)}
 function separate(){const C=0.78;for(let i=0;i<players.length;i++){const A=players[i];if(A.out)continue;for(let j=i+1;j<players.length;j++){const B=players[j];if(B.out)continue;
  const a=A.pos,b=B.pos,dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);if(d>=C||d<0.001||CIN.on&&d>0.42&&(cinSlip(A)||cinSlip(B)))continue;
@@ -57,9 +58,9 @@ function simTo(f,vx,vy,vz,w,gx){let x=f.x,y=Math.max(f.y,R),z=f.z;const[wx,wy,wz
 function aimShot(f,gx,tz,th,sp,w,vy0){const dx=gx-f.x,dz=tz-f.z,d=hyp(dx,dz)||1;let vx=dx/d*sp,vz=dz/d*sp,vy=vy0??1+d*0.04;
  for(let i=0;i<6;i++){const r=simTo(f,vx,vy,vz,w,gx);if(!r)break;vz+=(tz-r.z)/r.t;vy+=(th-r.y)/r.t}return[vx,clamp(vy,-2,25),vz]}
 function intercept(){const b=ball.pos,v=ball.vel;if(!ball.owner&&b.y>R+0.3){const t=(v.y+Math.sqrt(Math.max(0,v.y*v.y+2*G*(b.y-R))))/G*0.9;return[b.x+v.x*t*0.85,b.z+v.z*t*0.85]}return[b.x+v.x*0.35,b.z+v.z*0.35]}
-function receive(p,sp){if(ball.offside===p){offsideCall(p);return}
+function receive(p,sp){if(offTouch(p))return;
  // belenyúl az ellenfél passzába: a labda megpattan a lábán, és bárhová mehet
- if(!TR&&p!==user&&p.role!=='GK'&&p.team!==ball.lastTouch&&sp>8.5&&ball.pos.y<0.8&&Math.random()<0.3){const a=Math.atan2(ball.vel.z,ball.vel.x)+(Math.random()<0.5?-1:1)*rnd(0.5,1.9),s=sp*rnd(0.4,0.75),zs=Math.sin(a)*s;kick(p,Math.cos(a)*s,Math.abs(p.pos.z)>HH-11?Math.sign(p.pos.z)*Math.max(5,Math.abs(zs)):zs,rnd(0.2,2.6));p.kickT=0;act1(p,'block',0.4);ball.target=null;ball.noOff=false;say(`${p.name} gets a foot in!`,true);return}
+ if(!TR&&p!==user&&p.role!=='GK'&&p.team!==ball.lastTouch&&sp>8.5&&ball.pos.y<0.8&&Math.random()<0.3){const a=Math.atan2(ball.vel.z,ball.vel.x)+(Math.random()<0.5?-1:1)*rnd(0.5,1.9),s=sp*rnd(0.4,0.75),zs=Math.sin(a)*s,O=ball.offs;kick(p,Math.cos(a)*s,Math.abs(p.pos.z)>HH-11?Math.sign(p.pos.z)*Math.max(5,Math.abs(zs)):zs,rnd(0.2,2.6));ball.offs=O;p.kickT=0;act1(p,'block',0.4);ball.target=null;ball.noOff=false;say(`${p.name} gets a foot in!`,true);return}
  if(p.role!=='GK'){const ctl=8+p.st.pas*0.12-(ball.pos.y>0.6?3:0)+(p===user&&!autoNow?5:0),heavy=clamp((sp-ctl)/12+(WS.wx==='rain'&&!tgOn&&sp>10?0.035:0),0,0.7);
   if(Math.random()<heavy){const vx=ball.vel.x/sp*0.6+p.dir.x*0.4,vz=ball.vel.z/sp*0.6+p.dir.z*0.4,l=hyp(vx,vz)||1,s=sp*rnd(0.25,0.45);
    const Y0=ball.pos.y;kick(p,vx/l*s,vz/l*s,0.8);p.kickT=0;act1(p,Y0>0.95?'chest':Y0>0.5?'thigh':'trap',0.35);ball.target=p.team===0&&p!==user?null:p;ball.tgT=0;say(`${p.name}'s touch gets away from him.`,true);return}}

@@ -2,7 +2,7 @@
 const FLR={ride:0,save:0,lost:0};let hdP=0;
 // ---- Botladozás: a jó cselező ütközés után is talpon marad, de ki kell egyensúlyoznia ----
 function rideIt(t,o,k=1){if(TR||!o||t&&t.role==='GK'||ball.owner!==o||o.role==='GK'||o.stT>0||o.stCd>0||state!=='play')return false;const s=hyp(o.vel.x,o.vel.z);if(s<2.2)return false;const d=o.st.dri??(o.st.pac+o.st.pas)/2;let c=clamp((d-60)*0.015,0,0.45)*(0.5+Math.min(1,s/7)*0.6)*k*(0.75+0.25*o.sta/100)*(wetNow()?0.7:1);if(t){const x=o.pos.x-t.pos.x,z=o.pos.z-t.pos.z,l=hyp(x,z)||1;if((o.dir.x*x+o.dir.z*z)/l>0.4)c*=0.6;if(t.jock)c*=0.65}if(Math.random()>c)return false;
- FLR.ride++;o.stT=0.95;o.stCd=5;o.stS=Math.random()<0.5?-1:1;o.stA=0;o.immune=Math.max(o.immune,0.6);ball.protect=Math.max(ball.protect,0.4);if(t)t.stun=Math.max(t.stun,0.6);thud(0.28);sprayAt(o.pos.x,0.04,o.pos.z,o.vel.x*0.3,o.vel.z*0.3,5);if(o===user)buzz(25,25,25);say(`${o.name} stumbles but stays on his feet!`,true);return true}
+ FLR.ride++;o.stT=0.95;o.stCd=5;o.stS=Math.random()<0.5?-1:1;o.stA=0;o.immune=Math.max(o.immune,0.6);ball.protect=Math.max(ball.protect,0.4);if(t){t.stun=Math.max(t.stun,0.6);offEv('adv',o.team)}thud(0.28);sprayAt(o.pos.x,0.04,o.pos.z,o.vel.x*0.3,o.vel.z*0.3,5);if(o===user)buzz(25,25,25);say(`${o.name} stumbles but stays on his feet!`,true);return true}
 // Vállpárbajban összeérésenként egyszer dől el
 function duelTrip(o,t){if(ball.owner!==o||o.stCd>0||o.stT>0)return;if(!rideIt(null,o,0.8))o.stCd=1.5}
 // Közben a lendület irányában könnyű maradni; éles kanyarnál elesik
