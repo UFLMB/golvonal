@@ -34,6 +34,9 @@ const tileT=new THREE.CanvasTexture(tileC);tileT.wrapS=THREE.RepeatWrapping;
 const bxx=(w,h,d,x,y,z,m,par)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(par||scene).add(o);return o};
 function txtTex(t,w,h,bg,fg,fs){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`bold ${fs}px system-ui`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2);return new THREE.CanvasTexture(c)}
 function plq(w,h,tex,x,y,z,ry,par){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,transparent:true}));m.position.set(x,y,z);m.rotation.y=ry||0;(par||scene).add(m);return m}
+// Szék: ülőlap, háttámla, lábak; d = merre néz (1: a terem felé). A csípő a (x,z) pont fölött van
+const chL=[];function chairAt(x,z,d,c){const l=0x8b9099,B=(...a)=>chL.push(a);B(0.48,0.06,0.46,x,0.37,z+d*0.06,c);B(0.46,0.48,0.05,x,0.74,z-d*0.235,c);for(const s of[-1,1]){B(0.035,0.74,0.035,x+s*0.21,0.37,z-d*0.235,l);B(0.035,0.35,0.035,x+s*0.21,0.175,z+d*0.25,l)}}
+function chairsMake(){const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshLambertMaterial({color:0xffffff}),chL.length),M=new THREE.Matrix4(),q=new THREE.Quaternion(),c=new THREE.Color();chL.forEach((a,i)=>{m.setMatrixAt(i,M.compose(new THREE.Vector3(a[3],a[4],a[5]),q,new THREE.Vector3(a[0],a[1],a[2])));m.setColorAt(i,c.setHex(a[6]))});m.frustumCulled=false;scene.add(m)}
 function mkRoom(cx,cz,w,d,side,wallC,floorC,gw){const G=new THREE.Group(),h=3.2,wm=Mt(wallC);scene.add(G);
  const fl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshPhongMaterial({color:floorC,shininess:30}));fl.rotation.x=-Math.PI/2;fl.position.set(cx,0.02,cz);G.add(fl);bxx(w,0.2,d,cx,h+0.1,cz,Mt(0x30343c),G);
  for(const[ax,sg]of[['x',-1],['x',1],['z',-1],['z',1]]){const len=ax==='x'?d:w,px=ax==='x'?cx+sg*w/2:cx,pz=ax==='z'?cz+sg*d/2:cz,X=ax==='x';
@@ -57,9 +60,9 @@ function mkRoom(cx,cz,w,d,side,wallC,floorC,gw){const G=new THREE.Group(),h=3.2,
  const PZ=TZ1+4;mkRoom(0,-PZ,12,8,'z+',0x16223a,0x262b33,2.2);
  const bc=document.createElement('canvas');bc.width=1024;bc.height=256;{const g=bc.getContext('2d'),ads=['PITCH11','WINDMILL ENERGY','MOONLIGHT BANK','STARDUST TV'];g.fillStyle='#f2f4f7';g.fillRect(0,0,1024,256);g.font='bold 26px system-ui';g.textAlign='center';for(let r=0;r<4;r++)for(let c=0;c<4;c++){g.fillStyle=(r+c)%2?'#0d2a66':'#0b6b3a';g.fillText(ads[(r+c)%4],c*256+128+(r%2)*64-32,r*64+40)}}
  plq(11.6,3,new THREE.CanvasTexture(bc),0,1.6,-(TZ1+7.88),0);bxx(4,0.75,1,0,0.375,-(TZ1+6.3),Mt(0x0d2a66));
- for(const sx of[-1,1]){bxx(0.5,0.9,0.5,sx*0.9,0.45,-(TZ1+7.3),Mt(0x111111));bxx(0.03,0.2,0.03,sx*0.9,0.85,-(TZ1+6.05),Mt(0x222222));const mb=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),Mt(0x333333));mb.scale.setScalar(0.04);mb.position.set(sx*0.9,0.97,-(TZ1+6.05));scene.add(mb);
+ for(const sx of[-1,1]){chairAt(sx*0.9,-(TZ1+7.15),1,0x1a1d23);bxx(0.03,0.2,0.03,sx*0.9,0.85,-(TZ1+6.05),Mt(0x222222));const mb=new THREE.Mesh(new THREE.SphereGeometry(1,8,6),Mt(0x333333));mb.scale.setScalar(0.04);mb.position.set(sx*0.9,0.97,-(TZ1+6.05));scene.add(mb);
   bxx(0.03,1.4,0.03,sx*4.6,0.7,-(TZ1+1),Mt(0x222222));bxx(0.3,0.25,0.5,sx*4.6,1.5,-(TZ1+1),Mt(0x111111))}
- for(let r=0;r<4;r++)for(let i=0;i<6;i++)bxx(0.5,0.9,0.5,-3.75+i*1.5,0.45,-(TZ1+1.9+r*0.9),Mt(0x3a4152))}
+ for(let r=0;r<4;r++)for(let i=0;i<6;i++)chairAt(-3.75+i*1.5,-(TZ1+1.9+r*0.9),-1,0x3a4152);chairsMake()}
 function crestTex(k){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),K=kits[k],a=hex(K.c),b2=hex(K.sh===K.c?K.num:K.sh),h=[...K.n].reduce((x,y)=>x+y.charCodeAt(0),0)%4;
  g.beginPath();g.moveTo(40,20);g.lineTo(216,20);g.lineTo(216,120);g.quadraticCurveTo(216,200,128,240);g.quadraticCurveTo(40,200,40,120);g.closePath();g.save();g.clip();g.fillStyle=a;g.fillRect(0,0,256,256);g.fillStyle=b2;
  if(h===0)for(let x=56;x<216;x+=48)g.fillRect(x,0,24,256);else if(h===1)g.fillRect(128,0,128,256);else if(h===2){g.beginPath();g.moveTo(40,60);g.lineTo(90,20);g.lineTo(216,170);g.lineTo(170,215);g.closePath();g.fill()}else g.fillRect(0,96,256,40);
