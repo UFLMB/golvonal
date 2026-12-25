@@ -1,13 +1,13 @@
 // PITCH11 – Botladozva megtartott labda, megrajzolt befutások, kézzel irányított szöglet, időzített fejes
 const FLR={ride:0,save:0,lost:0};let hdP=0;
 // ---- Botladozás: a jó cselező ütközés után is talpon marad, de ki kell egyensúlyoznia ----
-function rideIt(t,o,k=1){if(TR||!o||t&&t.role==='GK'||ball.owner!==o||o.role==='GK'||o.stT>0||o.stCd>0||state!=='play')return false;const s=hyp(o.vel.x,o.vel.z);if(s<2.2)return false;const d=o.st.dri??(o.st.pac+o.st.pas)/2;let c=clamp((d-60)*0.015,0,0.45)*(0.5+Math.min(1,s/7)*0.6)*k*(0.75+0.25*o.sta/100)*(wetNow()?0.7:1);if(t){const x=o.pos.x-t.pos.x,z=o.pos.z-t.pos.z,l=hyp(x,z)||1;if((o.dir.x*x+o.dir.z*z)/l>0.4)c*=0.6;if(t.jock)c*=0.65}if(Math.random()>c)return false;
+function rideIt(t,o,k=1){if(TR||!o||t&&t.role==='GK'||ball.owner!==o||o.role==='GK'||o.stT>0||o.stCd>0||state!=='play')return false;const s=hyp(o.vel.x,o.vel.z);if(s<2.2)return false;const d=o.st.dri??(o.st.pac+o.st.pas)/2;let c=clamp((d-60)*0.015,0,0.45)*0.6*(0.5+Math.min(1,s/7)*0.6)*k*(0.75+0.25*o.sta/100)*(wetNow()?0.7:1);if(t){const x=o.pos.x-t.pos.x,z=o.pos.z-t.pos.z,l=hyp(x,z)||1;if((o.dir.x*x+o.dir.z*z)/l>0.4)c*=0.6;if(t.jock)c*=0.65}if(Math.random()>c)return false;
  FLR.ride++;o.stT=0.95;o.stCd=5;o.stS=Math.random()<0.5?-1:1;o.stA=0;o.immune=Math.max(o.immune,0.6);ball.protect=Math.max(ball.protect,0.4);if(t){t.stun=Math.max(t.stun,0.6);offEv('adv',o.team)}thud(0.28);sprayAt(o.pos.x,0.04,o.pos.z,o.vel.x*0.3,o.vel.z*0.3,5);if(o===user)buzz(25,25,25);say(`${o.name} stumbles but stays on his feet!`,true);return true}
 // Vállpárbajban összeérésenként egyszer dől el
 function duelTrip(o,t){if(ball.owner!==o||o.stCd>0||o.stT>0)return;if(!rideIt(null,o,0.8))o.stCd=1.5}
 // Közben a lendület irányában könnyű maradni; éles kanyarnál elesik
 function stumble(p,dt){if(p.stCd>0)p.stCd-=dt;if(!(p.stT>0))return;p.stT-=dt;if(state!=='play'||ball.owner!==p||p.stun>0){p.stT=0;return}const s=hyp(p.vel.x,p.vel.z)||1,w=hyp(p.want.x,p.want.z),c=w>0.5?(p.vel.x*p.want.x+p.vel.z*p.want.z)/(s*w):0.6;
- if(c<0.35&&s>2.5&&Math.random()<dt*2.6*(0.35-c)){p.stT=0;FLR.lost++;const ux=p.vel.x/s,uz=p.vel.z/s;kick(p,p.vel.x*0.9+rnd(-1,1),p.vel.z*0.9+rnd(-1,1),0.2);p.kickT=0;ball.cool=0.7;ball.target=null;fall(p,ux*0.9,uz*0.9);thud(0.35);say(`${p.name} loses his balance.`,true);return}
+ if(c<0.35&&s>2.5&&Math.random()<dt*1.2*(0.35-c)){p.stT=0;FLR.lost++;const ux=p.vel.x/s,uz=p.vel.z/s;kick(p,p.vel.x*0.9+rnd(-1,1),p.vel.z*0.9+rnd(-1,1),0.2);p.kickT=0;ball.cool=0.7;ball.target=null;fall(p,ux*0.9,uz*0.9);thud(0.35);say(`${p.name} loses his balance.`,true);return}
  const q=Math.sin(p.stT*11)*0.3*p.stS*(p.stT/0.95),cs=Math.cos(q),sn=Math.sin(q),x=p.want.x,z=p.want.z;p.want.x=(x*cs-z*sn)*0.86;p.want.z=(x*sn+z*cs)*0.86;if(p.stT<=0){FLR.save++;p.immune=Math.max(p.immune,0.15);if(p===user||Math.random()<0.4)emo('win',p.team)}}
 // ---- Megrajzolt futás: a játékos az ujjal húzott vonalon indul, és kivárja a lesvonalat ----
 const ownAtt=()=>state==='play'&&!!ball.owner&&ball.owner.team===0&&!!user&&!SO.on;

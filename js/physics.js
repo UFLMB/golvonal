@@ -9,10 +9,10 @@ function bodyHit(A,B,nx,nz,imp,vA,vB){ // nx,nz: A-ból B felé; imp: közeledé
  const mA=kg(A)*Math.max(0,vA)*power(A),mB=kg(B)*Math.max(0,-vB)*power(B),H=mA>=mB?A:B,V=H===A?B:A,sx=H===A?nx:-nx,sz=H===A?nz:-nz;
  const x=(imp-2)*0.17*Math.pow(power(H)/power(V),1.5)*rnd(0.55,1.35);if(x<0.12)return;
  H.hitCd=V.hitCd=0.8;thud(Math.min(0.8,0.2+x*0.5));V.duel=clamp(-(sx*V.dir.z-sz*V.dir.x),-1,1)*0.25;if(x<0.4)return;
- const behind=V.dir.x*sx+V.dir.z*sz>0.65,far=hyp(ball.pos.x-V.pos.x,ball.pos.z-V.pos.z)>2.6,own=ball.owner===V,full=x>0.85;
+ const behind=V.dir.x*sx+V.dir.z*sz>0.65,far=hyp(ball.pos.x-V.pos.x,ball.pos.z-V.pos.z)>2.6,own=ball.owner===V,full=x>1.15;
  const box=Math.abs(V.pos.x-AD[V.team]*HW)<16.5&&Math.abs(V.pos.z)<20.16; // a saját tizenhatosában óvatosabb a védő
  if(box&&(behind||far)&&Math.random()<0.86)return; // a saját tizenhatosában visszafogja magát a védő
- if((behind&&(full||x>0.62)||far&&x>0.7)&&H.role!=='GK'){fall(V,sx,sz);foul(H,V,1);return}
+ if((behind&&(full||x>0.8)||far&&x>0.9)&&H.role!=='GK'){fall(V,sx,sz);foul(H,V,1);return}
  knock(V,sx,sz,full);if(own)offEv('adv',V.team);if(own)say(full?`${H.name} knocks ${V.name} to the ground. Play on!`:`${H.name} shoulders ${V.name} off the ball.`,true)}
 function separate(){const C=0.78;for(let i=0;i<players.length;i++){const A=players[i];if(A.out)continue;for(let j=i+1;j<players.length;j++){const B=players[j];if(B.out)continue;
  const a=A.pos,b=B.pos,dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz);if(d>=C||d<0.001||CIN.on&&d>0.42&&(cinSlip(A)||cinSlip(B)))continue;

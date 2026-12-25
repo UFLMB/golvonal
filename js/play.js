@@ -23,21 +23,25 @@ function laneBlocked(a,b,t){const dx=b.x-a.x,dz=b.z-a.z,L=dx*dx+dz*dz||1;for(con
 function isOff(p,m){const ad=AD[p.team],mx=m.pos.x*ad;if(mx<=0||mx<=ball.pos.x*ad)return false;const ds=act(teams[1-p.team]).map(o=>o.pos.x*ad).sort((a,b)=>b-a);return mx>(ds[1]??-99)-0.05}
 const passErr=p=>(100-p.st.pas)*0.0022*(p===user&&!autoNow?0.35:1);
 function kdir(dx,dz,err){const a=Math.atan2(dz,dx)+rnd(-1,1)*err;return[Math.cos(a),Math.sin(a)]}
-function passTo(p,m,type){if(kq(p,()=>passTo(p,m,type),p===user&&!autoNow?0:0.07))return;if(state==='play'&&ball.owner===p&&inHands(p)&&(type==='g'||type==='drv')){if(p.thr)return;if(hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z)<36&&!(p.dvA>0)){gkThrow(p,m);return}}const ad=AD[p.team];let tx=m.pos.x+m.vel.x*0.5,tz=m.pos.z+m.vel.z*0.5;
+// Automata rásegítés (Settings: Auto assist): a te passzaidnál és lövéseidnél a gép céloz és adagol, te az irányt és a szándékot adod meg
+const helpOn=p=>assistOn&&p===user&&!autoNow;
+// Hol találkozik a labda a futó társsal: a labda valódi gurulási idejével számol
+function leadTo(p,m,type,va){const s=hyp(m.vel.x,m.vel.z),q=s>0.5?0.85:0;let x=m.pos.x,z=m.pos.z;for(let i=0;i<3;i++){const d=hyp(x-p.pos.x,z-p.pos.z),v=/lob/.test(type)?13:(va+solveGround(Math.max(d,2),va))/2,T=clamp(d/v,0.15,2.2);x=m.pos.x+m.vel.x*T*q;z=m.pos.z+m.vel.z*T*q}return[clamp(x,-HW+0.8,HW-0.8),clamp(z,-HH+0.8,HH-0.8)]}
+function passTo(p,m,type){if(kq(p,()=>passTo(p,m,type),p===user&&!autoNow?0:0.07))return;if(state==='play'&&ball.owner===p&&inHands(p)&&(type==='g'||type==='drv')){if(p.thr)return;if(hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z)<36&&!(p.dvA>0)){gkThrow(p,m);return}}const ad=AD[p.team];const hp=helpOn(p),va0=type==='drv'?11:type[0]==='t'?4:6.2,L=leadTo(p,m,type,va0);let tx=L[0],tz=L[1];
  const thr=type[0]==='t',air=/lob/.test(type),tri=type.startsWith('tri');
  if(thr&&m.path){const q=pathAhead(m,clamp(hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z)*0.42,5,12));tx=q[0];tz=q[1]}else if(thr){tx=clamp(m.pos.x+m.vel.x*0.8+ad*7,-HW+1,HW-1);tz=m.pos.z+m.vel.z*0.8}
- const off=!ball.noOff&&isOff(p,m),dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,[ux,uz]=kdir(dx,dz,passErr(p)*(air?1.3:1)*(tri?1.25:1)*(fogNow()&&d>26&&p!==user?1.4:1)),q=1+rnd(-1,1)*passErr(p)*0.4;
+ const off=!ball.noOff&&isOff(p,m),dx=tx-p.pos.x,dz=tz-p.pos.z,d=hyp(dx,dz)||1,[ux,uz]=kdir(dx,dz,passErr(p)*(hp?0.3:1)*(air?1.3:1)*(tri?1.25:1)*(fogNow()&&d>26&&p!==user?1.4:1)),q=1+rnd(-1,1)*passErr(p)*0.4;
  // Külsős (trivela) passz: oldalpörgés, a kezdőirány pedig ellentart a csavarodásnak
  const cs=tri?(Math.sign(tz-p.pos.z)||1)*(ux>=0?-1:1)*(air?15:34):0,ca=clamp(CM*cs*d/(air?26:46),-0.35,0.35),cx=ux-uz*ca,cz=uz+ux*ca;
  if(air||(d>30&&!thr)){const th=thr?0.45:0.6,v0=solveAir(d*(thr?0.8:0.92),th,22)*q,c=Math.cos(th);kick(p,cx*v0*c,cz*v0*c,v0*Math.sin(th),[-uz*22,cs,ux*22])}
- else{const v0=solveGround(d,thr?3:type==='drv'?11:5)*q;kick(p,cx*v0,cz*v0,0,[uz*v0/R,cs,-ux*v0/R])}
+ else{const v0=solveGround(d,va0)*q;kick(p,cx*v0,cz*v0,0,[uz*v0/R,cs,-ux*v0/R])}
  ball.target=m;ball.tgT=0;asPass(p,m);if(type==='g'||type==='drv'||type==='thr')followRun(p,m);ball.offside=null;if(ST.pass)ST.pass[p.team]++;p.ps=(p.ps||0)+1;ball.noOff=false;if(p.goN){p.goN=0;p.goT=2.6;p.path=null;followRun(p,m,1)}if(m.team===0)setUser(m)}
 // Kihez menne a passz a botkormány iránya szerint
 let mateP=null,mateF=0;
-function pickMate(p,type){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,ad=AD[p.team];let best=null,bs=-1e9;
- for(const m of teams[p.team]){if(m===p||m.out)continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);const cs=(dx*dir.x+dz*dir.z)/(d*l);if(cs<0.35||d>65)continue;
-  const s=cs*26-d*0.42-(type==='g'&&laneBlocked(p.pos,m.pos,p.team)?8:0)+(type[0]==='t'?dx*ad*0.3:0);if(s>bs){bs=s;best=m}}
- return best}
+function pickMate(p,type,wide){const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,ad=AD[p.team];let best=null,bs=-1e9;
+ for(const m of teams[p.team]){if(m===p||m.out)continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);const cs=(dx*dir.x+dz*dir.z)/(d*l);if(cs<(wide?-0.35:helpOn(p)?0.2:0.35)||d>65)continue;
+  const s=cs*26-d*(helpOn(p)?0.3:0.42)-(helpOn(p)&&!/lob/.test(type)?passRisk(p,m.pos.x+m.vel.x*0.5,m.pos.z+m.vel.z*0.5,13)*9:0)-(type==='g'&&laneBlocked(p.pos,m.pos,p.team)?8:0)+(type[0]==='t'?dx*ad*0.3:0);if(s>bs){bs=s;best=m}}
+ return best||(helpOn(p)&&!wide?pickMate(p,type,1):null)}
 function userPass(p,type){if(kq(p,()=>userPass(p,type),0.06))return;if(TR)TR.ev=type;const v=inputVec(),dir=hyp(v.x,v.z)>0.2?v:p.dir,l=hyp(dir.x,dir.z)||1,best=pickMate(p,type);
  if(best)passTo(p,best,type);else{const air=/lob/.test(type),s=air?12:type==='drv'?20:14;kick(p,dir.x/l*s,dir.z/l*s,air?6:0.3);ball.noOff=false}}
 function aiPass(p,long){const ad=AD[p.team],M=ment(p.team),ctr=counter(p.team);let best=null,bs=-1e9,bt='g';for(const m of teams[p.team]){if(m===p||m.out||m.role==='GK')continue;const dx=m.pos.x-p.pos.x,dz=m.pos.z-p.pos.z,d=hyp(dx,dz);if(d<6||d>(long?60:38)||(state==='play'&&isOff(p,m)&&Math.random()<0.6))continue;
@@ -74,9 +78,10 @@ function swCam(dt){const on=swOn(),fl=swFl&&state==='play'&&ball.shot&&!ball.own
 function shoot(p,pw,isUser,fin,vol,kind){if(!vol&&kq(p,()=>shoot(p,pw,isUser,fin,vol,kind),isUser?0.06:0))return;const ad=AD[p.team],gx=ad*HW;let tz;shots[p.team]++;pzShot(p);if(isUser)buzz(18);if(TR&&isUser){TR.ev=fin?'curl':'shoot';TR.kd=kind||''}
  if(isUser){const d=p.dir,iv=inputVec(),K=teams[1-p.team][0];tz=hyp(iv.x,iv.z)<0.3?(K.pos.z>p.pos.z*0.12?-1:1)*(GW-0.75):d.x*ad>0.15?p.pos.z+d.z*(gx-p.pos.x)/d.x:p.pos.z*0.3;tz=clamp(tz,-GW+0.45,GW-0.45)}else tz=(Math.random()<0.5?-1:1)*rnd(GW*0.3,GW-0.4);
  if(fin){tz=clamp(tz,-GW+0.5,GW-0.5);if(Math.abs(tz)<1.2)tz=(p.pos.z>0?-1:1)*(GW-0.7)}
- const k=(100-p.st.sho)*(vol?1.7:1);tz+=rnd(-1,1)*(0.3+k*0.045)*(fin?0.6:1)*(0.6+pw*0.8);
- const D0=hyp(gx-p.pos.x,p.pos.z)*(1+(85-p.st.sho)*0.012)*(vol?1.3:1),far=isUser?D0*(0.75+pw*0.5)*(fin?0.7:1)*(nearestOpp(p).d<1.8?1.35:1):D0;tz+=gauss()*far*(isUser?SV.us:0.12); // a gép lövései távolabbról jobban szórnak
- const th=Math.max(R,0.25+pw*1.5+(pw>0.9?(pw-0.9)*(isUser?6:15):0)+rnd(-1,1)*k*0.012*(0.5+pw)+gauss()*far*(isUser?SV.uv:0.07));
+ const hp=isUser&&helpOn(p)&&!SW;if(hp){const iv=inputVec(),K=teams[1-p.team][0],w=Math.abs(iv.z)>0.3?Math.sign(iv.z):K&&!K.out&&Math.abs(K.pos.z)>0.35?-Math.sign(K.pos.z):p.pos.z>0?-1:1;tz=w*(GW-(fin?0.45:0.6));pw=clamp(pw,0.25,0.82)} // a szabad sarokba, jól adagolva
+ const k=(100-p.st.sho)*(vol?1.7:1);tz+=rnd(-1,1)*(0.3+k*0.045)*(fin?0.6:1)*(0.6+pw*0.8)*(hp?0.45:1);
+ const D0=hyp(gx-p.pos.x,p.pos.z)*(1+(85-p.st.sho)*0.012)*(vol?1.3:1),far=isUser?D0*(0.75+pw*0.5)*(fin?0.7:1)*(nearestOpp(p).d<1.8?1.35:1):D0;tz+=gauss()*far*(hp?SV.us*0.5:isUser?SV.us:0.12); // a gép lövései távolabbról jobban szórnak
+ const th=Math.max(R,0.25+pw*1.5+(pw>0.9?(pw-0.9)*(isUser?6:15):0)+rnd(-1,1)*k*0.012*(0.5+pw)+gauss()*far*(hp?SV.uv*0.5:isUser?SV.uv:0.07));if(hp)tz=clamp(tz,-GW-0.6,GW+0.6);
  const b=ball.pos,PEN=state==='set'&&setType==='pen',kp=PEN?1+(85-p.st.sho)*0.02:1; // tizenegyes: nyugodt, célzott rúgás, kis szórással
  if(PEN&&!isUser)tz=(gkTell()&&p.team===1&&Math.random()<0.78?p.lean:Math.random()<0.5?-1:1)*(Math.random()<0.12?rnd(0,0.8):rnd(1.9,GW-0.4))+gauss()*0.45*kp;
  if(SW&&isUser)tz=SW.z+gauss()*(0.12+k*0.006+SW.pw*SW.pw*0.2+Math.abs(SW.curl)*0.0022)*(PEN?0.85:1); // minél erősebb és csavartabb, annál nehezebb pontosan eltalálni

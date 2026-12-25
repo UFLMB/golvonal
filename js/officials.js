@@ -48,13 +48,16 @@ function turn(r,a,m){let d=a-r.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d)
 function refGo(r,x,z,dt,max,face,slow){const dx=x-r.pos.x,dz=z-r.pos.z,d=hyp(dx,dz),go=r.go=d>(r.go?0.5:slow),sp=go?Math.min(max,r.ar?0.7+d*2.4:0.9+d*0.9,Math.sqrt(2*5*d)):0,ax=(d>0.01?dx/d*sp:0)-r.vel.x,az=(d>0.01?dz/d*sp:0)-r.vel.z,l=hyp(ax,az),m=Math.min(1,(sp>hyp(r.vel.x,r.vel.z)?5:7)*dt/(l||1));r.vel.x+=ax*m;r.vel.z+=az*m;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
  const s=hyp(r.vel.x,r.vel.z),fa=Math.atan2(face[0]-r.pos.x,face[1]-r.pos.z),va=Math.atan2(r.vel.x,r.vel.z),df=Math.abs(Math.atan2(Math.sin(va-fa),Math.cos(va-fa)));turn(r,s>(r.ar?4.4:df<1.1?0.8:3.7)?va:fa,dt*7.5);refAnim(r,dt,oT)}
 const oI={x:0,z:10,t:3,w:0};
+// A játékvezető sosem megy át senkin: oldalra kitér, közelről hátrál
+function refApart(dt){for(const r of refs)for(const p of players){if(p.out||!p.g.visible)continue;const px=p.vel.x*0.35,pz=p.vel.z*0.35;let x=r.pos.x-p.pos.x-px,z=r.pos.z-p.pos.z-pz,l=hyp(x,z)||0.1;if(l<2.2){const k=(2.2-l)*5*dt;r.vel.x+=(x/l-z/l*0.5)*k*3;r.vel.z+=(z/l+x/l*0.5)*k*3}x=r.pos.x-p.pos.x;z=r.pos.z-p.pos.z;l=hyp(x,z)||0.1;if(l<0.85){r.pos.x=p.pos.x+x/l*0.85;r.pos.z=p.pos.z+z/l*0.85}}}
 function updOfficials(dt){if(!refs.length)return;oT+=dt;const b=ball.pos,R0=refs[0],set=state==='set',o=ball.owner,ad=AD[set&&setTaker?setTaker.team:o?o.team:ball.lastTouch||0],f=[b.x,b.z],sd=Math.tanh(b.x/10)||0.3;
  // átlós rendszer: a labda mögött-mellett, közte és az asszisztens közt legyen a játék
  let x=b.x+(o?o.vel.x*0.5:0)-ad*10,z=b.z+(sd>=0?1:-1)*(6+4*Math.abs(sd)),mx=7.3,sl=3.2;if(Math.abs(z)>HH-9)z=clamp(z,-HH+9,HH-9);
  if(set){sl=1.4;mx=5.2;const g=ad*HW;if(setType==='corner'){x=g-ad*15;z=(sd>=0?1:-1)*10}else if(setType==='pen'){x=g-ad*9.5;z=(sd>=0?1:-1)*8.5}else if(setType==='gk'){x=g-ad*46;z=(sd>=0?-1:1)*6;mx=6.5}else if(setType==='fk'&&hyp(g-b.x,b.z)<32){x=b.x+ad*4;z=b.z+(sd>=0?1:-1)*8}else if(setType==='thr'){x=b.x-ad*4;z=b.z-Math.sign(b.z)*13}}
  const k=1-Math.exp(-dt*(set?3:2.2));oI.x+=(clamp(x,-HW+6,HW-6)-oI.x)*k;oI.z+=(clamp(z,-HH+3,HH-3)-oI.z)*k;let tx=oI.x,tz=oI.z;
  {const ex=tx-b.x,ez2=tz-b.z,l=hyp(ex,ez2)||1;if(l<7){tx=b.x+ex/l*7;tz=b.z+ez2/l*7}} // nem áll a labda útjába
- refGo(R0,tx,tz,dt,mx,f,sl);
+ for(const p of players){if(p.out||!p.g.visible)continue;const ex=tx-p.pos.x,ez=tz-p.pos.z,l=hyp(ex,ez)||0.1;if(l<1.8){tx+=ex/l*(1.8-l);tz+=ez/l*(1.8-l)}}
+ refGo(R0,tx,tz,dt,mx,f,sl);refApart(dt);
  // asszisztensek: végig a lesvonalon; szögletnél, tizenegyesnél az alapvonalon; gól után a felező felé fut
  for(const i of[1,2]){const r=refs[i],s=i===1?1:-1,z0=-s*(HH+1),t=i-1;let ax=clamp(Math.max(offLine[t],b.x*s),0,HW)*s;if(set&&(setType==='corner'||setType==='pen')&&b.x*s>0)ax=HW*s;if(r.gT2>0){r.gT2-=dt;ax=r.gx}if(r.sg&&(r.sg.k==='fup'||r.sg.k==='fwave')&&r.sg.d<3)ax=r.pos.x;refGo(r,ax,z0,dt,7.6,[r.pos.x+clamp((b.x-r.pos.x)*0.25,-6,6),0],0.55)}
  // apró, valódi szokások szünetekben

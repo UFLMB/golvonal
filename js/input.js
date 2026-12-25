@@ -31,7 +31,7 @@ const SWD={att:{b1:{u:'LOB PASS',l:'DRIVEN PASS',d:'PASS & GO'},b2:{u:'CHIP SHOT
  def:{b1:{u:'SWITCH',l:'SWITCH',r:'SWITCH',d:'SWITCH'},b3:{u:'KEEPER RUSH'},b5:{l:'JOCKEY'}},free:{b1:{u:'SWITCH',l:'SWITCH',r:'SWITCH',d:'SWITCH'},b3:{u:'KEEPER RUSH'}},gkd:{b2:{l:'DIVE LEFT',r:'DIVE RIGHT',u:'HIGH SAVE',d:'LOW SAVE'}},gkb:{b1:{u:'LONG PASS'}}};
 const swN=document.createElement('div');swN.id='swn';document.body.appendChild(swN);
 function swName(id,d){const M=SWD[btnLabels.m],t=d&&M&&M[id]&&M[id][d],el=$(id);for(const k of'udlr')el.classList.toggle('s'+k,!!t&&k===d);if(!t){swN.className='';return}let n=t;if(t==='SWITCH'&&user&&slideV){const p=pickDir(user,slideV);if(p)n='SWITCH: '+p.name.toUpperCase()}
- swN.textContent=n;swN.className='on';const r=el.getBoundingClientRect(),w=swN.offsetWidth/2+6;swN.style.left=clamp(r.left+r.width/2,w,innerWidth-w)+'px';swN.style.top=Math.max(4,r.top-46)+'px'}
+ swN.textContent=n;swN.className='on';const r=el.getBoundingClientRect();let L=1e9;for(const b of['b1','b2','b3','b5']){const q=$(b).getBoundingClientRect();if(q.width&&q.bottom>r.top-4&&q.top<r.bottom+4)L=Math.min(L,q.left)}swN.style.left=Math.max(6,L-swN.offsetWidth-16)+'px';swN.style.top=r.top+r.height/2-16+'px'}
 function btnLabels(m){if(btnLabels.m===m)return;btnLabels.m=m;$('btns').classList.toggle('def',m!=='att'&&m!=='hdr');for(const k in LBL[m]){const t=LBL[m][k];$(k).innerHTML=`<svg viewBox="0 0 24 24">${ICO[t]}</svg><span>${t}</span>${Object.keys((SWD[m]||{})[k]||{}).map(d=>`<i class="ar ${d}"></i>`).join('')}`}}
 btnLabels('att');
 
