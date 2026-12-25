@@ -34,7 +34,7 @@ function shakeAll(L){for(let a=0;a<L.length;a++){const p=L[a];if(p.pose!=='shake
 const cineSt=()=>state==='cine'||state==='menu';
 function gripApply(){if(!refs.length)return;const c=cam.position,nr=p=>p&&p.g.visible&&p.b.visible&&!p.out&&(p.pos.x-c.x)**2+(p.pos.z-c.z)**2<240,L=[...players,...extras,...refs,...coaches,fo4].filter(nr),o=ball.owner,add=(p,k,q)=>{if(!GR.has(p))GR.set(p,{k,o:q||{}})};
  if(bm.visible&&!cineSt()){if(state==='replay'||state==='rview'){for(const p of L){if(p.role==='GK'&&(ball.pos.x-p.pos.x)**2+(ball.pos.z-p.pos.z)**2<1.4){const q=heldBall(p);if(hyp(q[0]-ball.pos.x,q[2]-ball.pos.z)<0.24&&Math.abs(q[1]-ball.pos.y)<0.2)add(p,'ball')}else if(ball.pos.y>1.85&&ball.pos.y<2.35&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)<0.2)add(p,'ball',{at:1})}}
-  else if(o&&nr(o)){if(state==='set'&&setType==='thr'&&o===setTaker)add(o,'ball',{at:1});else if(inHands(o)&&state==='play')add(o,o.thr?'ball1':'ball')}}
+  else if(o&&nr(o)){if(state==='set'&&setType==='thr'&&o===setTaker)add(o,'ball',{at:1});else if(inHands(o)&&state==='play')add(o,o.thr?'ball1':'ball',o.ct?{at:1}:undefined)}}
  if(cardM&&cardM.visible&&nr(refs[0])&&refs[0].pose==='card')add(refs[0],'card');
  if(board4&&board4.visible){const p=L.find(q=>q.pose==='board'&&hyp(q.pos.x-board4.position.x,q.pos.z-board4.position.z)<1.6);if(p)add(p,'board',{m:board4})}
  for(const p of L)if(p.pose==='fist'&&p.elbows&&!GR.has(p)){grSave(p,1);curl(p,1,1.45,1.5,0.9)}
