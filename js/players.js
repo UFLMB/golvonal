@@ -25,13 +25,13 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
  M(gLip,tthM,0.03,0.0075,0.022,0,-0.0524,mZ-0.0168,head);
  // arccsontok: állkapocs, két szájsarok, két felső szemhéj
  const face=[[0,-0.008,-0.012],[-0.021,-0.0525,mZ-0.006],[0.021,-0.0525,mZ-0.006],[-0.0322,0.0155,faceZ(0.032,0.0155,V)-0.0078],[0.0322,0.0155,faceZ(0.032,0.0155,V)-0.0078]].map(r=>{const g=new THREE.Group();g.position.set(...r);g.userData.r=r;head.add(g);return g});mouth.userData.face=face;
- const legs=[],knees=[],arms=[],elbows=[],fing=[];
- for(const sd of[-1,1]){const th=new THREE.Group();th.position.set(sd*0.09*bd,hy,0);b.add(th);const kn=new THREE.Group();kn.position.y=-0.45*k;th.add(kn);legs.push(th);knees.push(kn);
+ const legs=[],knees=[],arms=[],elbows=[],fing=[],feet=[];
+ for(const sd of[-1,1]){const th=new THREE.Group();th.position.set(sd*0.09*bd,hy,0);b.add(th);const kn=new THREE.Group();kn.position.y=-0.45*k;th.add(kn);{const f=new THREE.Group();f.position.y=-0.415*k;kn.add(f);feet.push(f)}legs.push(th);knees.push(kn);
   const sh=new THREE.Group();sh.position.set(sd*0.24*bd,hy+0.53*k,0);sh.rotation.z=sd*0.15;b.add(sh);const el=new THREE.Group();el.position.y=-0.29*k;sh.add(el);arms.push(sh);elbows.push(el);const G=(x,y,z,q)=>{const g=new THREE.Group();g.position.set(x,y,z);q.add(g);return g},f1=G(0,-0.308*k,0.012,el),f2=G(0,-0.034*k,0.007,f1);fing.push([f1,f2,G(-sd*0.004,-0.258*k,0.028,el)])}
  if(num!==''){const nc=document.createElement('canvas');nc.width=nc.height=256;const n2=nc.getContext('2d');n2.fillStyle=hex(kit.num);n2.textAlign='center';let fs=38;const nm0=(name||'').toUpperCase();do{n2.font=`700 ${fs}px 'Barlow Condensed',system-ui`;fs-=2}while(n2.measureText(nm0).width>216&&fs>16);n2.fillText(nm0,128,54);n2.font="800 176px 'Barlow Condensed',system-ui";n2.fillText(num,128,214);
   const tx=new THREE.CanvasTexture(nc);tx.anisotropy=4;const g=new THREE.PlaneGeometry(0.3*bd,0.32*k,8,6),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/k+1.32,rx=(y>1.4?0.198:0.168+0.03*clamp((y-1.2)/0.2,0,1))*bd,rz=y>1.42?0.122-0.2*(y-1.45):y<1.25?0.121:0.129;q.setZ(i,rz*Math.sqrt(Math.max(0.05,1-(x/rx)**2))-0.002+0.004)}g.computeVertexNormals(); // a hát ívére simul
   const nm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));nm.position.set(0,1.32*k,0);nm.rotation.y=Math.PI;nm.userData.kn=1;b.add(nm)}if(kit.cr)kitFront(kit,b,bd,k,gk);
- const _d={b,det,on:true,rig:{fing,legs,knees,arms,elbows,head,face},body:{L,kit,gk,cap},m:null,hi:null,lo:null};DETS.push(_d);lodF=5;b.userData.det=_d;if(DETS.length>500)DETS=DETS.filter(d=>{let o=d.b;while(o.parent)o=o.parent;if(o===scene||d===_d)return true;bodyDrop(d);return false});
+ const _d={b,det,on:true,rig:{fing,feet,legs,knees,arms,elbows,head,face},body:{L,kit,gk,cap},m:null,hi:null,lo:null};DETS.push(_d);lodF=5;b.userData.det=_d;if(DETS.length>500)DETS=DETS.filter(d=>{let o=d.b;while(o.parent)o=o.parent;if(o===scene||d===_d)return true;bodyDrop(d);return false});
  return{b,legs,knees,arms,elbows,head,eyes,mouth}}
 // LOD: közelről részletes, távolról egyszerűbb háló; mindkettő egyetlen rajzolás
 const farMat=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),farId=new THREE.Matrix4();

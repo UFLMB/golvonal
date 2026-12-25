@@ -3,8 +3,13 @@
 const mix=(o,k,v,f)=>{o[k]+=(v-o[k])*f};
 // Futólépés: ph = lépésfázis, s = sebesség. Csípő: + hátra, - előre; térd: + hajlít
 const stride=s=>1.1+0.38*s;
-function gait(ph,s){const r=Math.min(1,s/8.5),m=Math.min(1,s/1.2),A=(0.4+0.55*r)*m,K=(0.75+1.35*r)*m,h=q=>A*Math.sin(q)-0.2*r,k=q=>0.1+0.12*r+K*Math.pow(Math.max(0,Math.cos(q-0.85*Math.PI)),1.4);
- return{h:[h(ph),h(ph+Math.PI)],k:[k(ph),k(ph+Math.PI)],arm:(0.35+0.65*r)*m*Math.sin(ph),el:-(0.2+1.25*Math.min(1,s/4.5)),y:(0.02+0.06*r)*m*(1-Math.cos(2*ph))/2}}
+// Lépésciklus valódi futásmérések alapján: járás, futás, sprint csípő- és térdszöge (fok), talajfogástól talajfogásig; d: a talajon töltött rész
+const GAIT=[[1.4,0.62,[27,24,16,7,-2,-10,-8,10,24,29],[5,15,17,10,6,13,36,61,50,16]],[4,0.35,[36,31,18,2,-19,-18,2,25,40,42],[14,33,40,30,15,44,84,96,68,28]],[8.5,0.24,[37,20,-4,-25,-24,2,37,62,66,52],[22,35,31,18,42,92,122,110,68,30]]].map(([v,d,H,K])=>{const N=128,cr=(a,u)=>{const x=(u%1)*10,i=Math.floor(x),t=x-i,q=j=>a[(i+j+10)%10],A=q(-1),B=q(0),C=q(1),D=q(2);return(0.5*(2*B+(C-A)*t+(2*A-5*B+4*C-D)*t*t+(3*B-A-3*C+D)*t*t*t))*Math.PI/180},h=[],k=[],y=[],dep=u=>{const a=cr(H,u),b=cr(K,u);return 0.45*Math.cos(a)+0.48*Math.cos(a-b)-0.93};
+ for(let i=0;i<=N;i++){const u=i/N;h.push(-cr(H,u));k.push(cr(K,u));const w=u%0.5;let q;if(d>=0.5)q=Math.max(dep(w),dep(w+0.5));else if(w<=d)q=dep(w);else{const e=(w-d)/(0.5-d);q=dep(d)+(dep(0)-dep(d))*e*e*(3-2*e)+4*e*(1-e)*0.018}y.push(q)}
+ for(let z=0;z<4;z++){const c=y.slice();for(let i=0;i<N;i++)y[i]=(c[(i+N-1)%N]+2*c[i]+c[(i+1)%N])/4;y[N]=y[0]}return{h,k,y}});
+const gaR=(a,u)=>{const x=u*128,i=Math.floor(x);return a[i]+(a[i+1]-a[i])*(x-i)};
+function gait(ph,s){const r=Math.min(1,s/8.5),m=Math.min(1,s/1.2),mm=m*m*(3-2*m),x=clamp(s<4?(s-1.4)/2.6:1+(s-4)/4.5,0,2),i=x<1?0:1,t=x-i,w=t*t*(3-2*t),A=GAIT[i],B=GAIT[i+1],u0=((ph/(Math.PI*2)+0.13)%1+1)%1,u1=(u0+0.5)%1,q=(k,u)=>gaR(A[k],u)*(1-w)+gaR(B[k],u)*w;
+ return{h:[q('h',u0)*mm,q('h',u1)*mm],k:[0.1*(1-mm)+q('k',u0)*mm,0.1*(1-mm)+q('k',u1)*mm],arm:(0.35+0.65*r)*m*Math.sin(ph),el:-(0.2+1.25*Math.min(1,s/4.5)),y:q('y',u0)*mm}}
 // ==== Mindenki él: érzelmek, személyzet, folyamatos apró mozgás ====
 // Esemény -> ki mit érez: gól, helyzet, védés, szabálytalanság, lap
 function emo(ev,team,x=ball.pos.x,z=ball.pos.z){sndEv(ev,team);const A=act(teams[team]||[]),B=act(teams[1-team]||[]),some=(L,n,k,r=26)=>{let c=0;for(const p of near(L,x,z,L.length)){if(c>=n)break;if(p===ball.owner||(p===user&&state==='play')||p.acT>0||p.poseT>0||hyp(p.pos.x-x,p.pos.z-z)>r)continue;act1(p,pick(k),rnd(0.9,1.6));if(!k.includes('clap'))p.talkT=1;c++}};
@@ -41,10 +46,10 @@ function lifeOn(dt,T){lifeL.length=0;const f=(h,i,sta)=>{const b=h.b;if(!b)retur
 const gndL=[],LOWP=new Set(['grass','slide','down','meditate','dive','pushup']);
 function groundOn(){gndL.length=0;for(const p of players)if(p.b){const d=p.b.userData.det;if(d)d.low=state==='replay'?0:p.dvA>0?ez((p.dvA-(p.dvH<0.7?0.32:0.52))/0.2):p.slW>0.02?p.slW:+(p.fallT>0||(p.spA>0&&p.spK==='block')||(p.poseT>0&&LOWP.has(p.pose)))}
  for(const d of DETS){if(!d.on||!d.m||!d.m.visible||!d.b.parent)continue;const g=d.b.parent,k=d.body.L.h/1.8,r=d.rig;g.updateMatrixWorld(true);if(Math.abs(g.matrixWorld.elements[13])>0.2)continue;let lo=9,hn=9;const P=(o,x,y,z,s)=>{const e=o.matrixWorld.elements;return(e[1]*x+e[5]*y+e[9]*z)*k+e[13]-s*k},q=v=>{if(v<lo)lo=v};
-  for(const i of[0,1]){const n=r.knees[i],s=i?1:-1;q(P(n,0,-0.47,-0.06,0.015));q(P(n,0,-0.47,0.17,0.015));q(P(n,0,0,0.01,0.055));q(P(d.b,s*0.1,0.95,-0.09,0.03));q(P(d.b,s*0.1,0.95,0.08,0.03));q(P(d.b,s*0.2,1.44,0,0.075));q(P(d.b,s*0.155,0.93,0,0.035));q(P(d.b,s*0.09,1.32,0.115,0.02));q(P(n,s*0.05,-0.45,0.03,0.03));q(P(r.elbows[i],0,0,0,0.04));hn=Math.min(hn,P(r.elbows[i],0,-0.37,0,0.02))}
+  for(const i of[0,1]){const n=r.knees[i],s=i?1:-1;{const t=r.feet[i];q(P(t,0,-0.055,-0.06,0.015));q(P(t,0,-0.055,0.17,0.015))}q(P(n,0,0,0.01,0.055));q(P(d.b,s*0.1,0.95,-0.09,0.03));q(P(d.b,s*0.1,0.95,0.08,0.03));q(P(d.b,s*0.2,1.44,0,0.075));q(P(d.b,s*0.155,0.93,0,0.035));q(P(d.b,s*0.09,1.32,0.115,0.02));q(P(n,s*0.05,-0.45,0.03,0.03));q(P(r.elbows[i],0,0,0,0.04));hn=Math.min(hn,P(r.elbows[i],0,-0.37,0,0.02))}
   q(P(r.head,0,0,0,0.115));const y=lo<-0.012?-lo-0.006:d.low&&lo>0.012?-Math.min(lo,0.3)*d.low:0,h=hn+y<0?Math.min(0.3,-hn-y):0;if(y+h){d.b.position.y+=y+h;gndL.push(d.b,y+h)}}}
 function groundOff(){for(let i=0;i<gndL.length;i+=2)gndL[i].position.y-=gndL[i+1];gndL.length=0}
-function lifeOff(){groundOff();for(const o of lifeL){o.b.rotation.x-=o.x;o.b.rotation.z-=o.z;o.b.position.y-=o.y;if(o.l){o.l[0].rotation.z+=o.z;o.l[1].rotation.z+=o.z}if(o.r){o.r[0].rotation.z+=o.a;o.r[1].rotation.z-=o.a;o.r[0].rotation.x-=o.ax;o.r[1].rotation.x+=o.ax}if(o.h){o.h.rotation.y-=o.hy;o.h.rotation.x-=o.hx}}lifeL.length=0}
+function lifeOff(){groundOff();fluidOff();for(const o of lifeL){o.b.rotation.x-=o.x;o.b.rotation.z-=o.z;o.b.position.y-=o.y;if(o.l){o.l[0].rotation.z+=o.z;o.l[1].rotation.z+=o.z}if(o.r){o.r[0].rotation.z+=o.a;o.r[1].rotation.z-=o.a;o.r[0].rotation.x-=o.ax;o.r[1].rotation.x+=o.ax}if(o.h){o.h.rotation.y-=o.hy;o.h.rotation.x-=o.hx}}lifeL.length=0}
 function gestures(p,dt){if(p.pleadT>0&&state!=='play'){p.pleadT=0;act1(p,'plead',1.5)}
  if((p.callT-=dt)>0)return;p.callT=3+Math.random()*5;const o=ball.owner;if(p.acT>0||p.stun>0||p===user&&!autoNow||state==='set'&&setTaker===p)return;
  if(p.role==='GK'){if((!o||o!==p)&&hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z)>30&&Math.random()<0.6)act1(p,'order',1.4);return}
@@ -52,7 +57,7 @@ function gestures(p,dt){if(p.pleadT>0&&state!=='play'){p.pleadT=0;act1(p,'plead'
 function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.knees,A=p.arms,E=p.elbows,b=p.b,dx=p.dir.x,dz=p.dir.z,fw=s>0.3?(p.vel.x*dx+p.vel.z*dz)/s:1,sd=s>0.3?(p.vel.x*dz-p.vel.z*dx)/s:0;
  p.ph+=(fw<-0.3?-1:1)*Math.PI*2/stride(s)*s*dt;const g=gait(p.ph,s),ca=Math.max(0.35,Math.abs(fw)),T=performance.now()/1000+p.i;
  // alap: futás vagy álló testtartás
- let h0=g.h[0]*ca,h1=g.h[1]*ca,k0=g.k[0],k1=g.k[1],z0=0,z1=0,y0=0,y1=0,a0=-g.arm,a1=g.arm,e0=g.el+g.arm*0.3,e1=g.el-g.arm*0.3,w0=-0.15,w1=0.15,by=g.y,lean=0.04+0.17*Math.min(1,s/9),f=1-Math.exp(-dt*30),bf=1-Math.exp(-dt*9);
+ let h0=g.h[0]*ca,h1=g.h[1]*ca,k0=g.k[0],k1=g.k[1],z0=0,z1=0,y0=0,y1=0,a0=-g.arm,a1=g.arm,e0=g.el+g.arm*0.3,e1=g.el-g.arm*0.3,w0=-0.15,w1=0.15,by=g.y,lean=0.04+0.17*Math.min(1,s/9),f=1-Math.exp(-dt*48),bf=1-Math.exp(-dt*9);
  if(Math.abs(sd)>0.4){const q=Math.sin(p.ph)*0.38*Math.abs(sd)*Math.min(1,s/2);z0=-q*Math.sign(sd);z1=q*Math.sign(sd)} // oldalazás
  if(s<0.4){a0=Math.sin(T*1.7)*0.04;a1=-a0;const q=Math.sin(T*0.6)*0.03;h0-=q;h1+=q}
  const ax=(p.vel.x-(p.lvx||0))/Math.max(dt,1e-3),az=(p.vel.z-(p.lvz||0))/Math.max(dt,1e-3);p.lvx=p.vel.x;p.lvz=p.vel.z;
@@ -133,7 +138,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  if(K){mix(K[0].rotation,'x',k0,f);mix(K[1].rotation,'x',k1,f);mix(E[0].rotation,'x',e0,f);mix(E[1].rotation,'x',e1,f)}
  if(p.head&&(hx||hy||p.hdA)){mix(p.head.rotation,'x',hx,f);mix(p.head.rotation,'y',hy,f);p.hdA=hx||hy||Math.abs(p.head.rotation.y)+Math.abs(p.head.rotation.x)>0.01}
  mix(A[0].rotation,'y',r0,f);mix(A[1].rotation,'y',r1,f);mix(A[0].rotation,'x',a0,f);mix(A[1].rotation,'x',a1,f);mix(A[0].rotation,'z',w0,f);mix(A[1].rotation,'z',w1,f);
- mix(b.rotation,'x',lean,bf);mix(b.rotation,'z',roll,rf);mix(b.rotation,'y',s>1?Math.sin(p.ph)*0.07:0,f);mix(b.position,'y',by,f);if(bz||b.position.z)mix(b.position,'z',Math.abs(b.position.z)<0.002&&!bz?0:bz,bf)}
+ mix(b.rotation,'x',lean,bf);mix(b.rotation,'z',roll,rf);mix(b.rotation,'y',Math.sin(p.ph)*(0.05+0.07*Math.min(1,s/8.5))*Math.min(1,s/1.5),f);mix(b.position,'y',by,f);if(bz||b.position.z)mix(b.position,'z',Math.abs(b.position.z)<0.002&&!bz?0:bz,bf)}
 // Fejelés: előre látja a labda ívét, időben elrugaszkodik, és a homloka pontosan a labdánál van az érintéskor (csak a test látványa)
 function headPose(p,dt){const b=p.b,H=p.h||1.8;let w=0,c=null;
  if(p.hdQ>0){p.hdQ-=dt;c=p.hdP;const u=1-Math.max(0,p.hdQ)/0.3;w=1-u*u}

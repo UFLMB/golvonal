@@ -3,9 +3,9 @@ const GR=new Map(),grS=[],grT=[],grX=V3(),grY=V3(),grZ=V3(),grC=V3(),grP=V3(),gr
 // Kérés a jelenetből: ki (p), hogyan (k), mit (o); képkockánként meg kell ismételni
 const grab=(p,k,o)=>{if(p)GR.set(p,{k,o:o||{}})};
 const fingOf=p=>{const d=p.b.userData.det;return d&&d.rig&&d.rig.fing};
-function gripOff(){for(const s of grS){s.a.rotation.set(s.r[0],s.r[1],s.r[2]);s.e.rotation.set(s.r[3],s.r[4],s.r[5]);if(s.f)for(const q of s.f)q.rotation.set(0,0,0)}grS.length=0;for(let i=grT.length;i--;){const q=grT[i];q[0].rotation.y=q[1];if(q.length>2){q[0].position.set(q[2],q[3],q[4]);q[0].rotation.x=q[5]}}grT.length=0;if(grBon){ball.pos.copy(grB);grBon=false}GR.clear()}
+function gripOff(){fluidArmsOff();for(const s of grS){s.a.rotation.set(s.r[0],s.r[1],s.r[2]);s.e.rotation.set(s.r[3],s.r[4],s.r[5]);if(s.f)for(const q of s.f)q.rotation.set(0,0,0)}grS.length=0;for(let i=grT.length;i--;){const q=grT[i];q[0].rotation.y=q[1];if(q.length>2){q[0].position.set(q[2],q[3],q[4]);q[0].rotation.x=q[5]}}grT.length=0;if(grBon){ball.pos.copy(grB);grBon=false}GR.clear()}
 const grSave=(p,i)=>{const a=p.arms[i],e=p.elbows[i],F=fingOf(p);grS.push({a,e,f:F&&F[i],r:[a.rotation.x,a.rotation.y,a.rotation.z,e.rotation.x,e.rotation.y,e.rotation.z]})};
-function curl(p,i,c1,c2,th){const F=fingOf(p);if(!F)return;const s=i?-1:1,f=F[i];f[0].rotation.z=s*c1;f[1].rotation.z=s*c2;f[2].rotation.z=s*th}
+function curl(p,i,c1,c2,th){const F=fingOf(p);if(!F)return;const s=i?-1:1,f=F[i];f.cf=flN;f[0].rotation.z=s*c1;f[1].rotation.z=s*c2;f[2].rotation.z=s*th}
 // Két csontos kar: a tenyér a C középpontú, r sugarú felületet érinti. A csukló nem törik, ezért a fogás iránya (N) mindig merőleges az alkarra
 const grE=V3(),grH=V3();
 function reachTo(p,i,C,N,ra,po,c1,c2,th){const k=-p.elbows[i].position.y/0.29,s=i?1:-1,A=p.arms[i],E=p.elbows[i],n=N.clone().normalize();grSave(p,i);for(let z=0;z<3;z++){const T=C.clone().addScaledVector(n,-ra-0.0185*k);p.b.worldToLocal(T);ikC=0.285;const r=armIK(p,i,T.x/k,T.y/k,T.z/k,po?po[0]*s:s,po?po[1]:-0.8,po?po[2]:0);ikC=0.32;A.rotation.set(r[0],r[1],r[2]);E.rotation.set(r[3],0,0);A.updateMatrixWorld(true);E.getWorldPosition(grE);E.localToWorld(grH.set(0,-1,0)).sub(grE).normalize();n.copy(N).addScaledVector(grH,-N.dot(grH));if(n.lengthSq()<0.02)n.copy(N);n.normalize()}
