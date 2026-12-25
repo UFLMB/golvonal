@@ -4,7 +4,7 @@ function perOpen(k,go){if(TR||PZ.per)return go();ovlOff();crowd(0.1);PZ.per={k,g
 function perClose(){if(!PZ.per)return;PZ.per=null;$('pm').classList.remove('per');$('res').textContent='Resume Match'}
 function perGo(){const go=PZ.per&&PZ.per.go;if(!go)return;perClose();pzOff();faceQ.length=0;$('pm').style.display='none';const n=cineQ.length;pzSubs();cineQ.length=n;state='play';crowd(0.08);go()}
 // Gépi játéknál magától továbbmegy
-function perTick(dt){const p=PZ.per;if(!p)return;p.t+=dt;const L=autoOn||!user?4:autoSk;if(!L){if(p.n){p.n=0;$('res').textContent=PERT[p.k][2]}return}const n=Math.ceil(L-p.t);if(n!==p.n){p.n=n;$('res').textContent=PERT[p.k][2]+(n<=15?` (${Math.max(0,n)})`:'')}if(p.t>L)perGo()}
+function perTick(dt){const p=PZ.per;if(!p)return;p.t+=dt;const L=autoOn||!user?4:autoSk;if(!L){if(p.n){p.n=0;$('res').textContent=PERT[p.k][2]}return}const n=Math.ceil(L-p.t);if(n!==p.n){p.n=n;$('res').textContent=PERT[p.k][2]+(n<=15&&n>0?` (${n})`:'')}if(p.t<=L){p.hs=PB.sh;return}if(L===4||PB.sh!==p.hs||p.t>L+15)perGo()}
 addEventListener('pointerdown',()=>{if(PZ.per)PZ.per.t=0},true);
 const perBest=()=>[...players].filter(p=>!p.out).map(p=>[p,rating(p)]).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([p,v])=>`<div class="prb"><img src="${crestURL(CLUBS[kits[p.team].ci])}" alt=""><span><b>${esc(p.name)}</b><small>${p.goals?`${p.goals} goal${p.goals>1?'s':''} · `:''}${p.role==='GK'?`${p.sv||0} save${p.sv===1?'':'s'}`:`${p.ps||0} pass${p.ps===1?"":"es"} · ${p.tkl||0} tackle${p.tkl===1?'':'s'}`}</small></span><u class="${rtC(v)}">${v.toFixed(1)}</u></div>`).join('');
 // Rövid elemzés a félidő számaiból

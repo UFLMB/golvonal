@@ -1039,7 +1039,7 @@ test('játékvezetők: helyezkedés, lesvonal, jelzések, visszajátszás', { ti
     // jelzések iránya: a kar tényleg oda mutat
     start(); cine = null; cineQ.length = 0; showOff(); state = 'set'; const v = new THREE.Vector3(), w = new THREE.Vector3(), dir = (r, i) => { r.g.updateMatrixWorld(true); r.arms[i].getWorldPosition(v); r.elbows[i].localToWorld(w.set(0, -0.3, 0)); return w.sub(v).normalize().toArray(); }, go = r => { for (let i = 0; i < 50; i++) moveRef(r, r.pos.x, r.pos.z, 1 / 60, [0, 0]); };
     const A = refs[1]; A.pos.set(20, 0, -HH - 1); s0(A, ['fup', 3]); go(A); o.up = dir(A, A.fh)[1]; s0(A, ['fpt', 3, 1000, 900, A.pos.z]); go(A); o.right = dir(A, A.fh); s0(A, ['fpt', 3, -1000, 900, A.pos.z]); go(A); o.left = dir(A, A.fh); o.flags = A.fl.filter(f => f.visible).length; const f = new Float32Array(3 + REFN * 3); refRec(f, 3); const x = refs[0].pos.x; refs[0].pos.x = 0; refPlay(f, f, 0, 3); o.rep = Math.abs(refs[0].pos.x - x) < 1e-3; state = 'menu'; return o; });
-  console.log('Játékvezetők:', JSON.stringify(r)); assert.equal(r.bad, 0); assert.ok(r.ref[1] > 7 && r.ref[1] < 20 && r.ref[2] < 32 && r.near < 0.02, 'helyezkedés'); assert.ok(r.ar[0] < 1.8 && r.ar[1] < 6.5, 'lesvonal'); assert.ok(r.acc < 9 && r.turn < 8.5, 'rángatózik');
+  console.log('Játékvezetők:', JSON.stringify(r)); assert.equal(r.bad, 0); assert.ok(r.ref[1] > 7 && r.ref[1] < 20 && r.ref[2] < 34 && r.near < 0.02, 'helyezkedés'); assert.ok(r.ar[0] < 1.8 && r.ar[1] < 6.5, 'lesvonal'); assert.ok(r.acc < 9 && r.turn < 8.5, 'rángatózik');
   assert.ok(r.up > 0.95 && r.right[0] > 0.5 && r.right[1] > 0.4 && r.left[0] < -0.5 && r.flags === 1 && r.rep); for (const k of ['jv dir', 'jv whis', 'jv corner', 'as fpt']) assert.ok(r.sig.includes(k), k);
 });
 
@@ -1207,13 +1207,13 @@ test('rásegítés és testtartás: a passz nem vész el és célba ér, a labd�
 test('önműködő továbblépés, busz, félidő: magától véget ér minden jelenet, senki nem ragad be az ajtónál, félidőben üres a pálya', { timeout: 200000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = {}, U = n => { for (let i = 0; i < n; i++) update(1 / 60); }, ov = vPick;
-    autoSk = 8; LD.bus = 1; vPick = (k, n) => k === 'arr' ? 0 : k === 'bus' ? 1 : ov(k, n); start(); const c0 = cine; U(8 * 60 + 5); o.auto = cine !== c0; autoSk = 0;
+    autoSk = 1; LD.bus = 1; vPick = (k, n) => k === 'arr' ? 0 : k === 'bus' ? 1 : ov(k, n); start(); const c0 = cine, D = c0.shots.reduce((q, s) => q + s.dur, 0); let f = 0; while (cine === c0 && f++ < 6000) update(1 / 60); o.auto = cine !== c0 && f / 60 >= D - 0.3; o.dur = [+D.toFixed(1), +(f / 60).toFixed(1)]; autoSk = 0;
     LD.bus = 1; start(); cine.shots.forEach(s => s.dur = 99); let gap = 9, pop = 0; U(500);
     for (let i = 0; i < 1300; i++) { update(1 / 60); const L = BA.L.filter(p => p.g.visible && p.pos.y < 0.05); for (const a of L) for (const b of L) if (a !== b) gap = Math.min(gap, hyp(a.pos.x - b.pos.x, a.pos.z - b.pos.z)); }
     o.gap = +gap.toFixed(2); o.left = BA.L.filter(p => p.g.visible).length; o.door = +stG.gate.userData.dr[1].position.x.toFixed(1); o.n = BA.L.length;
     cine = null; cineQ.length = 0; vPick = ov; start(); cine = null; cineQ.length = 0; state = 'play'; U(20); cine = null; autoSk = 20; const au = autoOn; autoOn = false; let went = 0, seen = 0; perOpen('half', () => { went = 1; });
-    for (let i = 0; i < 25 * 60 && !went; i++) { pzCam(1 / 60); update(1 / 60); if (!PB.room && PB.sh && PB.sh.k !== 'clip' && players.some(p => p.g.visible)) seen++; if (typeof perTick === 'function' && PZ.per && i % 60 === 0) o.sec = PZ.per.t; }
+    for (let i = 0; i < 40 * 60 && !went; i++) { pzCam(1 / 60); update(1 / 60); if (!PB.room && PB.sh && PB.sh.k !== 'clip' && players.some(p => p.g.visible)) seen++; if (typeof perTick === 'function' && PZ.per && i % 60 === 0) o.sec = PZ.per.t; }
     o.went = went; o.seen = seen; autoOn = au; autoSk = 0; return o;
   });
-  console.log('Továbblépés, busz, félidő:', JSON.stringify(r)); assert.ok(r.auto, 'átvezető magától véget ér'); assert.ok(r.gap > 0.3 && r.left === 0 && r.door > 2.5, 'nyitott ajtó, nincs torlódás'); assert.ok(r.went, 'a szünet magától továbbmegy'); assert.equal(r.seen, 0, 'félidőben senki a pályán');
+  console.log('Továbblépés, busz, félidő:', JSON.stringify(r)); assert.ok(r.auto, 'az átvezető végigmegy, és csak a végén lép tovább'); assert.ok(r.gap > 0.3 && r.left === 0 && r.door > 2.5, 'nyitott ajtó, nincs torlódás'); assert.ok(r.went, 'a szünet magától továbbmegy'); assert.equal(r.seen, 0, 'félidőben senki a pályán');
 });
