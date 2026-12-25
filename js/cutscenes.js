@@ -63,6 +63,7 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
  if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.set(0,0,0);A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);if(E)E.forEach(q=>q.rotation.x=0);if(Lg)Lg.forEach(q=>{q.rotation.y=q.rotation.z=0});if(p.head)p.head.rotation.x=0;return}
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
+  case'fn':if(p.pfn)p.pfn(p,T);break;
   case'fist':A[0].rotation.set(0,0,-0.15);A[1].rotation.set(-2.05+Math.sin(T*9)*0.28,0,0.16);e(0,-0.35);e(1,-1.15-Math.sin(T*9)*0.25);break;
   case'head':hd(p,0,-0.1,1.73,0.03,-1,0.25,0.1);hd(p,1,0.1,1.73,0.03,1,0.25,0.1);b.rotation.x=0.06+0.03*Math.sin(T*1.7);if(p.head)p.head.rotation.x=0.18;break;
   case'down':{const v=p.vel&&hyp(p.vel.x,p.vel.z)>0.35?1:0,w=p.dnW=p.age<0.05||p.dnW===undefined?v:p.dnW+(v-p.dnW)*Math.min(1,dt*7),l=Lg&&w>0?[...Lg,...(K||[])].map(q=>q.rotation.x):null;hunch(p,0.5);b.rotation.x=0.5-0.3*w;b.position.y*=1-w;b.position.z*=1-w;if(l)[...Lg,...(K||[])].forEach((q,i)=>q.rotation.x+=(l[i]-q.rotation.x)*w)} // járás közben a láb tovább lép

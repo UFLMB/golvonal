@@ -60,7 +60,7 @@ function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',
 function applyForm(t,k){formOf(k).forEach(([role,x,z],j)=>{const p=teams[t][j+1];if(!p)return;p.role=role;p.base={x:x*AD[t],z:z*AD[t]}})}
 function buildTeams(hi,ai){subClear();players.forEach(p=>scene.remove(p.g));players=[];teams=[[],[]];benches=[[],[]];subsLeft=[5,5];aiSubStage=0;
  const hc=ocKit(CLUBS[hi]),acl=CLUBS[ai],cd=(a,b)=>Math.abs((a>>16)-(b>>16))+Math.abs((a>>8&255)-(b>>8&255))+Math.abs((a&255)-(b&255));
- const away=cd(hc.c,acl.c)<150?{pt:0,c:hc.c===0xf2f2f2?0x252525:0xf2f2f2,sh:hc.c===0xf2f2f2?0x252525:0xf2f2f2,num:acl.c===0xf2f2f2?0x111111:acl.c}:acl;
+ const lite=cd(hc.c,0xf2f2f2)<200,away=cd(hc.c,acl.c)<150?{pt:0,c:lite?0x252525:0xf2f2f2,sh:lite?0x252525:0xf2f2f2,num:lite?(cd(acl.c,0x252525)<240?0xf2f2f2:acl.c):acl.c}:acl;
  kits=[{...hc,ci:hi,form:formKey},{...acl,...away,n:acl.n,s:acl.s,ci:ai,form:AIF[ai%5]}];
  [hi,ai].forEach((ci,t)=>{const r=rng(ci*977+13),club=CLUBS[ci];F.forEach(([role,x,z],i)=>{
   const R0=club.roster&&club.roster[i],st=R0?{...R0.st}:mkStats(r,club.ovr,role),g0=SUR[Math.floor(r()*SUR.length)],name=R0?R0.name:g0,LK=club.car?{}:LOOKS[club.n]||{},sv=LK[i],look=celIdx(sv?{...sv}:{...genLook(rng(ci*131+i*7+5),role),...(R0?R0.look:{})});if(!sv&&!(R0&&'cap'in R0.look))look.cap=i===6&&!Object.values(LK).some(v=>v.cap)&&!(club.roster&&club.roster.some(q=>q.look.cap));const p=makeP(t,role,{x:x*AD[t],z:z*AD[t]},st,sv&&sv.nm?sv.nm:name,R0?R0.num:NUMS[i],i,r,look);p.name0=name;p.club=R0&&R0.club||'';players.push(p);teams[t].push(p)});
