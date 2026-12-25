@@ -2,8 +2,8 @@
 const W=105,H=68,HW=W/2,HH=H/2,GW=3.66,GH=2.44,R=0.11,AD=[1,-1];
 const $=i=>document.getElementById(i),rnd=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hyp=Math.hypot,pick=a=>a[Math.floor(Math.random()*a.length)];
 const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
-// Az 1.04-ben átnevezett klubok a meglévő mentésekben is átíródnak
-try{const M={'Helsinki Ice':'Munich Red','Dublin Harps':'Dortmund Yellow-Black','Krakow Dragons':'Leipzig White-Red','Bucharest Wolves':'Stuttgart White','Oslo Fjord':'Birmingham Claret','Stockholm Lights':'Madrid Red-White','Kyiv Domes':'London Blue','Basel Rhine':'Rome Red-Gold','Zurich Peaks':'Castellon Yellow'};for(const k of['pitch11_comp','pitch11_car','pitch11_pcar','pitch11_ccar','pitch11_live']){const s=localStorage.getItem(k);if(!s)continue;let t=s;for(const o in M)t=t.split(o).join(M[o]);if(t!==s)localStorage.setItem(k,t)}}catch(e){}
+// Az 1.04–1.05-ben átnevezett klubok a meglévő mentésekben is átíródnak
+try{const M={'Helsinki Ice':'Munich Red','Dublin Harps':'Dortmund Yellow-Black','Krakow Dragons':'Leipzig White-Red','Bucharest Wolves':'Stuttgart White','Oslo Fjord':'Birmingham Claret','Stockholm Lights':'Madrid Red-White','Kyiv Domes':'London Blue','Basel Rhine':'Rome Red-Gold','Zurich Peaks':'Castellon Yellow','Leeds Roses':'Tyneside Black-White','Belgrade Falcons':'Leverkusen Red-Black','Zagreb Foxes':'Lisbon Red','Antwerp Diamonds':'Istanbul Yellow-Navy','Copenhagen Harbour':'Como Lake Blue'};for(const k of['pitch11_comp','pitch11_car','pitch11_pcar','pitch11_ccar','pitch11_live']){const s=localStorage.getItem(k);if(!s)continue;let t=s;for(const o in M)t=t.split(o).join(M[o]);if(t!==s)localStorage.setItem(k,t)}}catch(e){}
 // Kitalált csapatok
 const CLUBS=[
  {n:'Budapest Blue',s:'BPB',c:0x1f5fd1,sh:0x0d2a66,num:0xffffff,ovr:84},
