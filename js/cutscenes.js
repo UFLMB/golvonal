@@ -72,7 +72,7 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'card':A[1].rotation.set(-2.95+0.035*Math.sin(T*3.1),0,0.06+0.03*Math.sin(T*2.3));e(1,-0.05);A[0].rotation.set(0.05,0,-0.15);if(p.head)p.head.rotation.x=0.05*Math.sin(T*2);break;
   case'talk':A[0].rotation.set(-0.6-0.45*Math.sin(T*5),0,-0.22);A[1].rotation.set(-0.7-0.5*Math.sin(T*3.9+1),0,0.22);e(0,-1.1);e(1,-0.9);if(p.head)p.head.rotation.y=0.25*Math.sin(T*1.7);break;
   case'aim':hd(p,0,-0.185,1,0.05,-1,0,-0.5);A[1].rotation.set(-1.45+Math.sin(T*6)*0.12,0,0.15+Math.sin(T*1.3)*0.3);e(1,-0.08);break;
-  case'claps':{const c=Math.abs(Math.sin(T*8.5));A[0].rotation.set(-1.1,0,0.36-0.34*c);A[1].rotation.set(-1.1,0,-0.36+0.34*c);e(0,-0.75);e(1,-0.75);break}
+  case'claps':{const c=.5+.5*Math.sin(T*(11+(p.num||0)%3)+(p.num||0)*1.7),x=.035+.15*c;hd(p,0,-x,1.3-.02*c,.36,-1,-.75,-.1);hd(p,1,x,1.27-.02*c,.36,1,-.75,-.1);break}
   case'hips':hd(p,0,-0.185,1,0.05,-1,0,-0.5);hd(p,1,0.185,1,0.05,1,0,-0.5);if(p.head)p.head.rotation.x=0.08*Math.sin(T*1.4);break;
   case'calm':{const c=Math.sin(T*4.5)*0.16;A[0].rotation.set(-1.05+c,0,-0.22);A[1].rotation.set(-1.05+c,0,0.22);e(0,-0.35);e(1,-0.35);break}
   case'watch':hd(p,0,0.04,1.28,0.27,-1,-0.7,0);A[1].rotation.set(-0.1,0,0.15);e(1,-0.2);if(p.head)p.head.rotation.x=0.4;b.rotation.x=0.05;break;
@@ -83,7 +83,7 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'anthem':hd(p,1,-.05,1.37,.15,1,-.7,0);A[0].rotation.set(0.05,0,-0.12);e(0,-0.1);b.rotation.z=0.028*Math.sin(T*1.6+(p.num||0));b.rotation.x=0.025*Math.sin(T*2.1+(p.num||0)*2);break;
   case'huddle':hunch(p,0.45);A[0].rotation.set(-0.25,0,-1.5);A[1].rotation.set(-0.25,0,1.5);e(0,-0.35);e(1,-0.35);b.position.y+=0.02*Math.abs(Math.sin(T*5));if(p.head)p.head.rotation.x=0.2;break;
   case'toss':hd(p,1,.06,1.12,.36,1,-.7,0);A[0].rotation.set(0.05,0,-0.15);e(0,-0.2);if(p.head)p.head.rotation.x=0.1;break;
-  case'bow':hunch(p,0.75);A[0].rotation.set(-0.9,0,-0.55);A[1].rotation.set(-0.9,0,0.55);e(0,-0.1);e(1,-0.1);break;
+  case'bow':hunch(p,0.75);A[0].rotation.set(-0.95,0,-0.16);A[1].rotation.set(-0.95,0,0.16);e(0,-0.35);e(1,-0.35);break;
   case'cup':hd(p,0,-.07,1.27,.33,-1,-.7,0);hd(p,1,.07,1.27,.33,1,-.7,0);if(p.head)p.head.rotation.x=0.25;break;
   case'cupup':hd(p,0,-.08,2.0,.14,-1,.1,.3);hd(p,1,.08,2.0,.14,1,.1,.3);b.rotation.x=-0.06;if(p.head)p.head.rotation.x=-0.2;break;
   case'agony':{const w=Math.sin(T*2.6),q=Math.sin(T*4.1);b.rotation.set(-1.47,0.32*w,0);b.position.y=0.13+0.03*Math.abs(w);legDir(p,0,-0.05,0.2,0.98,0.02,-0.62,-0.5-0.1*q);legDir(p,1,0.1,-0.9,0.42+0.1*q,0.02,-0.95,-0.3);hd(p,0,-0.16,1.0,0.44,-1,0.2,0.2);hd(p,1,0.02,1.02,0.47,1,0.2,0.2);if(p.head)p.head.rotation.x=0.3+0.25*q;break} // hanyatt, a térdét fogja, ide-oda gurul

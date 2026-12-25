@@ -1,6 +1,6 @@
 // PITCH11 – Hangszintézis: minden hang itt születik, számolva (nincs hangfájl). Háttérszálon (Worker) fut, a játékot nem fékezi.
 // Szurkolói „emberek”: hangszalag-modell + formánsok, külön-külön hangmagassággal, késéssel és magánhangzóval.
-function SYN(sr,post){
+function SYN(sr,post,only){
  let sd=20260;const R=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296},rr=(a,b)=>a+R()*(b-a),pk=a=>a[R()*a.length|0],PI=Math.PI,TAU=PI*2;
  const buf=s=>new Float32Array(Math.round(s*sr));
  const V={a:[760,1180,2500],A:[850,1400,2650],e:[600,1800,2550],E:[430,2050,2700],i:[310,2250,2950],o:[540,900,2450],O:[450,800,2400],u:[340,760,2300],m:[260,1000,2200]};
@@ -27,7 +27,7 @@ function SYN(sr,post){
  function clap(o,t,g,wr){const n=0.016*sr|0,f=rr(750,2300),w=TAU*f/sr,r=Math.exp(-PI*f*0.55/sr),b=2*r*Math.cos(w),c=-r*r;let y1=0,y2=0,m=Math.round(t*sr);for(let i=0;i<n*2;i++,m++){const y=(i<n?(R()-0.5)*Math.exp(-i/(n*0.22)):0)+b*y1+c*y2;y2=y1;y1=y;const k=wr?m%o.length:m;if(k<o.length)o[k]+=y*g*(1-r)*2}}
  function drum(o,t,g){let m=Math.round(t*sr),p=0,z=0;for(let i=0;i<0.42*sr;i++,m++){const s=i/sr;p+=(58+75*Math.exp(-s*38))/sr;z+=((R()-0.5)-z)*0.25;o[m%o.length]+=g*(Math.sin(TAU*p)*Math.exp(-s*9)+0.45*Math.sin(TAU*p*2.9)*Math.exp(-s*20)+z*1.6*Math.exp(-s*60))}}
  const who=()=>R()<0.78?{f:rr(0.85,1.2),s:rr(0.95,1.06)}:{f:rr(1.5,2.1),s:rr(1.12,1.24)},dist=()=>0.25+0.75*R()*R();
-
+ if(only){anthem(only);return}
  // --- Labda, síp, kapu ---
  {const o=buf(0.22);let p=0,z=0,l=0;for(let i=0;i<o.length;i++){const s=i/sr,n=R()-0.5;p+=(72+130*Math.exp(-s*70))/sr;z+=(n-z)*0.5;l+=(z-l)*0.08;o[i]=Math.sin(TAU*p)*Math.exp(-s*26)*0.8+(z-l)*5*Math.exp(-s*85)+Math.sin(TAU*(260+240*Math.exp(-s*90))*s)*Math.exp(-s*48)*0.8}post('kick',fade(lev(o,0.3,0,0.4),0.0005,0.03))}
  {const o=buf(0.2);let p=0,z=0;for(let i=0;i<o.length;i++){const s=i/sr;p+=(95+60*Math.exp(-s*60))/sr;z+=((R()-0.5)-z)*0.2;o[i]=Math.sin(TAU*p)*Math.exp(-s*34)+z*3*Math.exp(-s*40)+Math.sin(TAU*230*s)*Math.exp(-s*50)*0.5}post('bounce',fade(lev(o,0.22,0,0.5),0.001,0.03))}
@@ -74,4 +74,19 @@ function SYN(sr,post){
  // --- Edzőpálya: szellő és madarak ---
  {const T=9,o=buf(T);let z=0,y=0;for(let i=0;i<o.length;i++){z+=((R()-0.5)-z)*0.05;y+=(z-y)*0.2;o[i]=y*(0.6+0.4*Math.sin(TAU*i/o.length))}bq(o,'hp',160,0.7,1);lev(o,0.03);const X=0.5*sr|0,N=o.length;for(let i=0;i<X;i++)o[N-X+i]=o[N-X+i]*(1-i/X)+o[X-i]*(i/X);
   for(let b=0;b<9;b++){let t=rr(0,T-1.6);const f=rr(2600,5200),n=2+R()*6|0,d=rr(0.05,0.13),sw=rr(-0.3,0.35),g=rr(0.015,0.06);for(let c=0;c<n;c++){let p=0,m=t*sr|0;for(let i=0;i<d*sr;i++,m++){const u=i/d/sr;p+=f*(1+sw*Math.sin(PI*u))/sr;if(m<N)o[m]+=Math.sin(TAU*p)*g*Math.sin(PI*u)}t+=d*rr(1.25,1.7)}}post('birds',rev(o,0.2,0.8,1))}
+ // --- Tornahimnuszok (saját szerzemények): vonósok, rezek, kórus, üstdob, cintányér ---
+ // ch: [ütem hossza, félhangok...]; m: [kezdés, hossz, félhang]; hit: a csúcspont üteme
+ function anthem(k){const A={
+  cl:{b:76,f:146.83,p:[2,2.8],ch:[[4,0,3,7],[4,-4,0,3],[4,3,7,10],[4,-2,2,5],[4,0,4,7],[4,-7,-3,0],[4,-5,-1,2],[6,0,4,7]],m:[[0,2,0],[2,1,3],[3,1,7],[4,3,8],[7,1,7],[8,2,10],[10,1,7],[11,1,3],[12,3,5],[15,.5,5],[15.5,.5,7],[16,3,12],[19,1,11],[20,2,9],[22,1,7],[23,1,5],[24,2,7],[26,1,9],[27,1,11],[28,6,12]],hit:16,dr:[0,8,12,14,15,15.5,16,17,18,20,22,24,25,26,27,27.5,28,30]},
+  wc:{b:108,f:98,p:[2,3],ch:[[4,0,4,7],[4,5,9,12],[4,-3,0,4],[4,-5,-1,2],[4,0,4,7],[4,5,9,12],[4,2,6,9],[4,0,4,7],[4,5,9,12],[4,2,5,9],[4,7,11,14],[6,0,4,7]],m:[[0,1.5,7],[1.5,.5,9],[2,2,12],[4,1.5,14],[5.5,.5,12],[6,2,9],[8,1.5,7],[9.5,.5,9],[10,1,12],[11,1,16],[12,3,14],[16,1.5,7],[17.5,.5,9],[18,2,12],[20,1.5,17],[21.5,.5,16],[22,2,12],[24,1.5,14],[25.5,.5,16],[26,1,18],[27,1,21],[28,3,19],[31,1,16],[32,2,17],[34,2,21],[36,2,17],[38,2,14],[40,2,19],[42,1,21],[43,1,23],[44,6,24]],hit:24,groove:1},
+  eu:{b:92,f:116.54,p:[2,3],ch:[[4,0,4,7],[4,-3,0,4],[4,5,9,12],[4,-5,-1,2],[4,-3,0,4],[4,5,9,12],[4,0,4,7],[4,-5,-1,2],[6,0,4,7]],m:[[0,3,4],[3,1,5],[4,2,7],[6,2,12],[8,3,9],[11,1,12],[12,3,11],[15,1,7],[16,2,12],[18,1,11],[19,1,9],[20,3,17],[23,1,16],[24,2,16],[26,1,14],[27,1,12],[28,2,14],[30,1,16],[31,1,11],[32,6,12]],hit:20,arp:1}}[k],B=60/A.b,N=A.ch.reduce((a,c)=>a+c[0],0),T=N*B+2.6,o=buf(T),hz=n=>A.f*Math.pow(2,n/12);
+  const saw=(d,t,l,f,g,at,re)=>{for(const u of[-.0045,0,.005]){let p=R(),m=t*sr|0;const s=f*(1+u)/sr,L=(l+re)*sr|0;for(let i=0;i<L;i++,m++){if(m>=d.length)break;p+=s*(1+.0035*Math.sin(TAU*5.2*i/sr)*Math.min(1,i/sr/.5));if(p>=1)p-=1;let y=2*p-1;if(p<s){const q=p/s;y-=q+q-q*q-1}else if(p>1-s){const q=(p-1)/s;y-=q*q+q+q+1}const x=i/sr;d[m]+=y*g*Math.min(1,x/at)*(x>l?Math.max(0,1-(x-l)/re):1)}}};
+  const S=buf(T),H=buf(T),L=buf(T),C=buf(T),big=t=>t>=A.hit?1:.55+.3*t/A.hit;let t=0;
+  for(const[d,...n]of A.ch){const v=big(t);n.forEach((s,i)=>{for(const oc of A.p)saw(S,t*B,d*B-.05,hz(s)*oc,(.12-.02*i)*v,.16,.45)});saw(L,t*B,d*B-.05,hz(n[0])*(A.f>120?.5:1),.3*v,.05,.3);if(A.arp)for(let i=0;i<d*2;i++)saw(S,(t+i/2)*B,.09,hz(n[[0,1,2,1][i%4]])*4,.13*v,.01,.12);
+   if(t>=A.hit||k==='cl')for(let s=0;s<9;s++){const w=s%3===2?1:.5,f=hz(n[s%3])*(A.f>120?w*2:w*4),V0=s%2?'A':'O',l=d*B;voice(C,t*B+R()*.05,[[0,f*.98,V0,0],[.22,f,V0,.9],[l*.6,f*1.002,s%2?'a':'O',.85],[l-.1,f,V0,.6],[l+.25,f*.99,'u',0]],{s:w>.9?1.12:1,g:(t>=A.hit?.9:.45)*(1-.05*s),br:.1,cl:.09,jt:.014})}t+=d}
+  for(const[s,d,n]of A.m){const v=big(s),f=hz(n)*(A.f>120?2:4);saw(H,s*B,d*B-.06,f,.17*v,.035,.16);if(s>=A.hit)saw(H,s*B,d*B-.06,f/2,.16,.04,.18);saw(S,s*B,d*B-.04,f*(s>=A.hit?2:1),.07*v,.08,.25)}
+  bq(S,'lp',2600,.6);bq(S,'hp',170);bq(H,'lp',2100,.8);bq(L,'lp',420,.7);hv(C);lev(S,.1);lev(H,.09);lev(L,.075);lev(C,.075);for(let i=0;i<o.length;i++)o[i]=S[i]+H[i]+L[i]+C[i];
+  if(A.groove)for(let b=0;b<N-6;b++){const g=(b>=A.hit?.34:.2);drum(o,b*B,g);if(b%4===3)drum(o,(b+.5)*B,g*.8);if(b%2)for(let c=0;c<7;c++)clap(o,b*B+R()*.025,g*.9);if(b>=8)for(const e of[.25,.5,.75])clap(o,(b+e)*B,g*.35)}else for(const b of A.dr||[0,8,12,15,16,18,19,19.5,20,22,24,26,28,30,31,31.5,32])drum(o,b*B,b>=A.hit?.4:.26);
+  for(const b of[A.hit,N-6]){let z=0,m=(b*B-1.4)*sr|0;for(let i=0;i<4.4*sr;i++,m++){if(m<0||m>=o.length)continue;const s=i/sr,x=R()-.5;z=z*.35+x*.65;o[m]+=(x-z)*.55*(s<1.4?Math.pow(s/1.4,3)*.55:Math.exp(-(s-1.4)*1.5))}}
+  post('an_'+k,fade(lev(rev(o,.45,2.6),.2),.01,1.6))}
 }

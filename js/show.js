@@ -3,7 +3,7 @@ const SHB=[];let shDrill=null,shCount=0;
 const shX=(t,d)=>-AD[t]*HW+AD[t]*d,far40=new THREE.Vector3(0,1.6,60);
 function shBall(i){while(SHB.length<=i){const m=bm.clone();m.visible=false;scene.add(m);SHB.push({m,p:new THREE.Vector3(),v:new THREE.Vector3(),on:false})}const b=SHB[i];b.on=b.m.visible=true;b.v.set(0,0,0);return b}
 // Takarítás: átugráskor, kezdéskor, új meccsnél
-function showOff(){ceremonyOff();if(!tgOn)suitAll(false);for(const b of SHB)b.on=b.m.visible=false;shDrill=null;coin.visible=cup.visible=false;for(const t of teams)for(const p of t)p.eye=null;if(shCount){crowdFar.count=shCount;shCount=0}bm.visible=true}
+function showOff(){tuOff();ceremonyOff();if(!tgOn)suitAll(false);for(const b of SHB)b.on=b.m.visible=false;shDrill=null;coin.visible=cup.visible=false;for(const t of teams)for(const p of t)p.eye=null;if(shCount){crowdFar.count=shCount;shCount=0}bm.visible=true}
 function shSnd(b,v){const w=where(b.p.x,b.p.y,b.p.z);snd('kick',{g:(0.2+0.6*v)*w.k,r:srr(0.93,1.05),lp:900+v*v*9000,pan:w.pan})}
 function shKick(b,p,vx,vy,vz,k){b.v.set(vx,vy,vz);b.sp=null;p.kK=k;p.kickT=p.kD=k==='pass'?0.3:0.5;shSnd(b,k==='shot'?1:0.35)}
 function shPhys(b,dt){const v=b.v,p=b.p;if(b.sp){const q=b.sp,f=1-Math.exp(-dt*12);p.x+=(q.pos.x+q.dir.x*0.48-p.x)*f;p.z+=(q.pos.z+q.dir.z*0.48-p.z)*f;p.y+=(R-p.y)*f}
@@ -50,19 +50,19 @@ function cineShow(done){const k=Math.random()<0.65?0:1,v=Math.floor(Math.random(
   walk=dt=>{teams.forEach((tm,t)=>act(tm).forEach((p,i)=>{if(p.pos.z<-(HH+1.5))steer(p,t?0.9:-0.9,-(HH+1),2.1);else{steer(p,lineX(t,i),-3,2.1);chat(p,dt,['clap','wavehi','clap'],2)}}));refs.forEach((r,i)=>moveRef(r,i-1,r.pos.z<-(HH+1.5)?-(HH+1):-1,dt,[0,0]));kidsTick();crowd(0.4);exc[0]=Math.max(exc[0],0.8);exc[1]=Math.max(exc[1],0.6)},
   room=roomShot(k,false),q=[capOf(0),capOf(1)],hud0=(dt,t)=>{act(teams[0]).forEach((p,i,A)=>{const a=i*Math.PI*2/A.length;p.pos.x+=(-10+Math.cos(a)*1.24-p.pos.x)*Math.min(1,dt*8);p.pos.z+=(3+Math.sin(a)*1.24-p.pos.z)*Math.min(1,dt*8);p.want.set(0,0,0);faceTo(p,-10,3);setPose(p,'huddle',0.4);if(i===(t*1.4|0)%A.length||p===q[0])p.talkT=0.3});act(teams[1]).forEach(p=>{if(steer(p,p.base.x,p.base.z,3.6)<0.8)chat(p,dt,['clap','order','stretch'],1.5)});refs.forEach((r,i)=>npcWalk(r,(i-1)*3,-8-i,dt,0,0));crowd(0.2)};
  room.dur=3.4;
- playCine(vary('show',[
+ playCine(tuShow(vary('show',[
   {dur:3,start:()=>{for(const p of players)p.eye=null;put();kidsClear();ovl(matchCard());exc[0]=0.6;exc[1]=0.5;chGo(0,1)},noMove:true,upd:dt=>{crowd(0.15);for(const p of players)if(!p.out){restless(p,dt);chat(p,dt,['talk','jog','stretch','nod'],0.8);animate(p,dt)}},cam:v===0?t=>{const a=-0.5+t*0.42,r=1-t/3;return[V3(Math.cos(a)*(40+12*r),10+12*r,Math.sin(a)*(30+8*r)+14*(1-r)),V3(0,3*r,0)]}:v===1?t=>{const q=t/3,e=q*q*(3-2*q);return[V3(-44+44*e,27-9*e,47-6*e),V3(0,0,-7*e)]}:t=>[V3(HW+4.5,2.6,-13+t*1.4),V3(HW+12,3.4,-7+t)]},
   room,
   {dur:3.4,noMove:true,start:put,upd:dt=>{kidsTick();crowd(0.12);for(const p of players)chat(p,dt,['talk','nod','clap','no','jog'],1);refs.forEach((r,i)=>npcWalk(r,i-1,-(HH+7.6),dt,0,0))},cam:w2?t=>[V3(2.15,1.6,-(HH+8.6)-t*0.35),V3(-0.5,1.35,-(HH+15))]:t=>[V3(0.5-t*0.28,1.68,-(HH+5.3)-t*0.12),V3(0,1.4,-(HH+12))]},
   {dur:3,shake:1,start:()=>{wide('roar',{g:0.8});confStart(0);fxTeam=0;fxT=4;chGo(0,1)},upd:walk,cam:t=>[V3(0.2,1.75,-(HH+20)+t*3.4),V3(0,1.45,-(HH+9)+t*3)]},
   {dur:3.2,upd:walk,cam:t=>[V3(4.2-t*0.7,1.45,-(HH-6)+t*1.7),V3(0,1.35,-(HH+1)+t*2)]},
-  {dur:2.5,start:()=>{lineSet();ovl(lineup(0))},upd:dt=>{lineLive(dt);crowd(0.12)},cam:t=>[V3(lineX(0,8)+t*3,1.62,0.1),V3(lineX(0,6)+t*3,1.45,-3)]},
-  {dur:2.5,start:()=>ovl(lineup(1)),upd:dt=>{lineLive(dt);crowd(0.12)},cam:t=>[V3(lineX(1,8)-t*3,1.62,0.1),V3(lineX(1,6)-t*3,1.45,-3)]},
+  {ln:1,dur:2.5,start:()=>{lineSet();ovl(lineup(0))},upd:dt=>{lineLive(dt);crowd(0.12)},cam:t=>[V3(lineX(0,8)+t*3,1.62,0.1),V3(lineX(0,6)+t*3,1.45,-3)]},
+  {ln:1,dur:2.5,start:()=>ovl(lineup(1)),upd:dt=>{lineLive(dt);crowd(0.12)},cam:t=>[V3(lineX(1,8)-t*3,1.62,0.1),V3(lineX(1,6)-t*3,1.45,-3)]},
   {dur:3,noMove:true,start:()=>{kidsClear();ovlOff();lineSet();refs.forEach((r,i)=>r.pos.set(1.6+i*0.9,0,-3.3));for(const p of act(teams[1])){p.vel.set(-1.9,0,0);p.dir.set(-1,0,0);p.g.rotation.y=-Math.PI/2}},upd:(dt,t)=>{crowd(0.15);act(teams[1]).forEach((p,j)=>{const x=5.2-t*1.9-j*1.3;p.pos.set(x,0,-2.12);p.eye=null;for(const h of act(teams[0]))if(Math.abs(h.pos.x-x)<0.55){setPose(p,'shake',0.3);setPose(h,'shake',0.3);p.talkT=h.talkT=0.3;break}});for(const h of act(teams[0]))chat(h,dt,['nod','talk'],2);refs.forEach((r,i)=>moveRef(r,1.6+i*0.9,-3.3,dt,[r.pos.x,20]))},cam:t=>[V3(-5.4-t*1.1,1.62,-1),V3(-1.4-t*1.1,1.3,-2.75)]},
   {dur:3.3,start:()=>{for(const p of players)if(!p.out){p.eye=null;p.pose=null;if(!q.includes(p)){p.pos.set(p.base.x*0.9,0,p.base.z*0.9+(Math.abs(p.base.z)<5?7:0))}}q.forEach((c,i)=>{c.pos.set(i?0.45:-0.45,0,0.1);c.vel.set(0,0,0);c.eye=coin.position});refs[0].pos.set(0,0,-0.75);refs[0].vel.set(0,0,0);coin.position.set(0,1.1,-0.35);ovl(`<h3>COIN TOSS</h3>${crest(0)}${esc(q[0].name)} · ${crest(1)}${esc(q[1].name)} · Referee: ${pick(SUR)}`)},
    upd:(dt,t)=>{const r=refs[0],u=t-0.7;coin.visible=t>0.55&&t<2.1;if(u>0&&u<1.02){coin.position.y=1.15+4.9*u-4.9*u*u;coin.rotation.x+=dt*32}else if(u>=1.02)coin.position.y=1.15;setPose(r,'toss',0.3);if(t<0.5||t>1.9)r.talkT=0.3;npcWalk(r,0,-0.75,dt,0,3);refs.slice(1).forEach((x,i)=>npcWalk(x,i?1.7:-1.7,-1.4,dt,0,0));q.forEach((c,i)=>{c.want.set(0,0,0);faceTo(c,0,-0.5);if(t>2.2){faceTo(c,i?-1:1,0.1);setPose(c,'shake',0.3)}else if(t<0.6)chat(c,dt,['nod','talk'],0.5)});for(const p of players)if(!p.out&&!q.includes(p)){p.want.set(0,0,0);chat(p,dt,['jog','stretch','clap','talk'],0.9)}crowd(0.18)},cam:t=>[V3(0.75-t*0.3,1.62,2.7-t*0.1),V3(0,1.32,-0.2)]},
   {dur:2.2,start:()=>{coin.visible=false;ovlOff();for(const p of players)p.eye=null;act(teams[0]).forEach((p,i,A)=>{const a=i*Math.PI*2/A.length;p.pos.set(-10+Math.cos(a)*1.24,0,3+Math.sin(a)*1.24);p.vel.set(0,0,0)})},upd:hud0,cam:w2?t=>[V3(-10+Math.cos(t*0.35+0.8)*4.6,1.5,3+Math.sin(t*0.35+0.8)*4.6),V3(-10,1.15,3)]:t=>[V3(-10+t*0.08,0.35,3),V3(-10,2.2,2.2+t*0.1)]}
- ],{k,q,walk,hud0}),()=>{ovlOff();kidsClear();showOff();done()},29)}
+ ],{k,q,walk,hud0})),()=>{ovlOff();kidsClear();showOff();done()},29)}
 
 // ---- Lefújás után: 5 mp sípszó (cineWhistle) + 10 mp érzelmek + 30 mp búcsú ----
 const fanSide=t=>{const P=teamPts[t];let x=0;for(const p of P)x+=p[0];return Math.abs(x/(P.length||1))>12?Math.sign(x):t?1:-1};

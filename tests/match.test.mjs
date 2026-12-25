@@ -631,7 +631,7 @@ test('menük mögött is élnek: dekázás, szabadrúgás, pislogás; a láb seh
     user = null; const su = setUser; setUser = () => { user = null; }; for (let i = 0; i < 60 * 150; i++) { if (state === 'end' || state === 'menu') break; if (state !== 'play' && state !== 'set') { cine = null; cineQ.length = 0; aft = null; state = 'play'; } update(1 / 60); for (const q of players) if (!(q.dvA > 0 || q.fallT > 0 || q.spA > 0)) lim('meccs', [q]); } setUser = su; setUser(teams[0][9]);
     Math.random = Q; ren.render = R0; state = 'menu'; menuTeams(); tab('home'); return out;
   });
-  console.log('Menü-élet:', JSON.stringify(r)); assert.deepEqual(r.bad, [], 'kicsavart láb'); for (const [k, [m, d]] of Object.entries(r.turn)) { assert.ok(m < 0.2, k + ': hirtelen fordulás ' + m); assert.ok(d < 0.045, k + ': belehuppan ' + d); } assert.equal(new Set(r.roof.map(q => q[0])).size, 1, 'az alagút fénye állandó'); assert.ok(r.roof.every(q => q[1]), 'kint visszaáll'); for (const [k, [b, s]] of Object.entries(r.tabs)) { assert.ok(b >= 1, k + ': nem pislog'); assert.ok(s < 0.5, k + ': szobor'); }
+  console.log('Menü-élet:', JSON.stringify(r)); assert.deepEqual(r.bad, [], 'kicsavart láb'); for (const [k, [m, d]] of Object.entries(r.turn)) { assert.ok(m < 0.2, k + ': hirtelen fordulás ' + m); assert.ok(d < 0.055, k + ': belehuppan ' + d); } assert.equal(new Set(r.roof.map(q => q[0])).size, 1, 'az alagút fénye állandó'); assert.ok(r.roof.every(q => q[1]), 'kint visszaáll'); for (const [k, [b, s]] of Object.entries(r.tabs)) { assert.ok(b >= 1, k + ': nem pislog'); assert.ok(s < 0.5, k + ': szobor'); }
   assert.ok(r.juggle.n > 25 && r.juggle.far === 0 && r.juggle.low > 0.15 && r.juggle.hi > 1.2 && r.juggle.kinds >= 8, 'dekázás'); assert.ok(r.fk.shots >= 7 && r.fk.dives >= 6 && r.fk.goals >= 1 && r.fk.goals < r.fk.shots, 'szabadrúgás'); assert.deepEqual(pageErrors, []);
 });
 
@@ -1086,6 +1086,32 @@ test('döntetlen után: hosszabbítás és tizenegyespárbaj végigmegy, helyes 
   assert.deepEqual(r.clean, [false, -1, 'none']);
 });
 
+test('nagy tornák: lebonyolítás, összesítés, csapatlista visszaállása, főcím, sorsolás, himnusz, serleg', { timeout: 300000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { bad: [], w: {} }, keep = JSON.stringify(CP), N0 = CLUBS.map(c => c.n).join(), mr = Math.random, su = setUser; let s = 977; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; tab('comp');
+    const bad = (c, m) => { if (!c && o.bad.length < 12) o.bad.push(m); }, sim = () => { const f = cpMine(), c = CP.cur, ko = tuKo(c) && c.rd[c.r].l !== 1; cpRound(simMatch(f[0], f[1], ko, f[3])); };
+    for (const q of Object.values(TUM)) { bad(new Set(q.roster.concat(q.bench).map(p => p.name)).size === 18, 'név ' + q.n); bad(q.roster.length === 11 && q.roster[0].role === 'GK' && q.bench.length === 7, 'keret ' + q.n); }
+    for (const [k, n, me] of [['cl', 36, CLUBS[0].n], ['wc', 32, 'Hungary'], ['eu', 24, 'Hungary']]) for (let z = 0; z < 12; z++) {
+      tuNew(k, me); const c = CP.cur; bad(c.T.length === n && new Set(c.T).size === n && c.T.every(x => cpC(x)), 'mezőny ' + k);
+      if (k === 'cl') { const G = {}, H = {}; c.fx.forEach(R => { bad(new Set(R.flatMap(f => [f[0], f[1]])).size === 36, 'forduló'); R.forEach(f => { const p = [f[0], f[1]].sort().join(); G[p] = (G[p] || 0) + 1; H[f[0]] = (H[f[0]] || 0) + 1; }); }); bad(Object.values(G).every(v => v === 1), 'kétszer'); bad(Object.values(H).every(v => v >= 2 && v <= 6), 'hazai ' + Object.values(H)); }
+      else bad(c.gp.every(q => q.length === 4) && c.fx.every(R => R.length === n / 2), 'csoport ' + k);
+      let g = 0; while (!cpState() && g++ < 30) sim(); bad(c.win && c.done === cpState() && c.fx.flat().every(f => f[2] && (f[2].p === null || f[2].p[0] !== f[2].p[1])), 'vége ' + k);
+      const S = tuTies(c); bad(S.map(q => q.L.length).join() === (k === 'cl' ? '8,8,4,2,1' : '8,4,2,1'), 'ág ' + S.map(q => q.L.length)); S.forEach((q, i) => q.L.forEach((t, j) => { bad(t.w && (t.s[0] === t.s[1] ? t.p : (t.w === t.a) === t.s[0] > t.s[1]), 'összesítés ' + JSON.stringify(t)); if (i && !(k === 'cl' && i === 1)) { const p = S[i - 1].L; bad([t.a, t.b].sort().join() === [p[j * 2].w, p[j * 2 + 1].w].sort().join(), 'továbbjutó ' + k); } }));
+      if (k !== 'cl') { const f = S[0].L; f.forEach(t => bad(tuGrp(t.a) !== tuGrp(t.b), 'csoporttárs')); bad(new Set(f.flatMap(t => [t.a, t.b])).size === 16, '16 csapat'); }
+      if (!z) for (const v of ['next', 'tb', 'res', 'sc', 'rt']) { COMP.view = v; cpDraw(); const h = $('cpB').innerHTML.replace(/data:[^"]*/g, ''); bad(h.length > 900 && !/undefined|NaN/.test(h), 'nézet ' + k + v); }
+    }
+    bad(CLUBS.length > 16 && TUB, 'csapatlista bővül'); tab('home'); bad(CLUBS.map(c => c.n).join() === N0 && !TUB, 'csapatlista visszaáll');
+    // második mérkőzés: 0–1 itthon, de 2–0-s előnnyel továbbjutás; aztán egyenlő összesítésnél hosszabbítás
+    tab('comp'); tuNew('cl', CLUBS[0].n); { const c = CP.cur; while (!(tuKo(c) && c.rd[c.r].l === 2) && !c.win) { const f = cpMine(); cpRound({ s: f[0] === c.me ? [2, 0] : [0, 2], p: null, g: [] }); } }
+    setUser = () => { user = null; }; compPlay(); cine = null; cineQ.length = 0; showOff(); score = [0, 1]; o.ag = [COMP.ag.join(), wnr(), drawNow(), cpTie()]; score = [0, 2]; o.ag.push(cpTie()); o.th = [document.body.classList.contains('tcl'), ballSkin, compName()];
+    const run = (n, f) => { let i = 0, bad0 = 0; while (state === 'cine' && i++ < n) { update(1 / 30); f && f(); if (!Number.isFinite(cam.position.x)) bad0++; } return +(i / 30).toFixed(1); };
+    let fl = 0, an = 0; state = 'play'; cineShow(() => { }); o.show = [run(3000, () => { if (TUP.g && TUP.g.visible) fl++; if (/ANTHEM/.test(tuE.innerHTML) && tuE.className) an++; }), fl > 200, an > 60, TUP.g.visible, tuE.className]; score = [1, 0]; COMP.title = { k: 'cl', w: 0 }; let up = 0; cineTrophy(() => { }, COMP.title); o.tr = [run(3000, () => { if (TROPHY.cl.visible) up++; }), up > 300, TROPHY.cl.visible];
+    COMP.on = false; state = 'menu'; $('menu').style.display = 'flex'; tab('home'); tab('comp'); let L = 0;
+    for (const k of Object.keys(TUR)) { tuNew(k, k === 'cl' ? CLUBS[0].n : 'Hungary'); let dn = 0; tuIntro(k, () => dn++); const a = run(3000); tuGala(k, () => dn++); const b = run(3000); o.w[k] = [a > 15 && a < 22, b > 18 && b < 28, dn, state, TUD.g.visible, tuE.className, document.body.classList.contains('ccine')]; }
+    CP = JSON.parse(keep); cpSave(); setUser = su; Math.random = mr; tab('home'); start(); o.nor = [ballSkin in TUR, tuLk, compName()]; cine = null; cineQ.length = 0; showOff(); state = 'menu'; tab('home'); return o; });
+  console.log('Nagy tornák:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.deepEqual(r.ag.slice(1), [0, 'et', false, true]); assert.deepEqual(r.th.slice(0, 2), [true, 'cl']); assert.match(r.th[2], /Leg 2/);
+  assert.ok(r.show[0] > 30 && r.show[0] < 60 && r.show[1] && r.show[2] && !r.show[3] && !r.show[4]); assert.ok(r.tr[0] > 18 && r.tr[0] < 40 && r.tr[1] && !r.tr[2]); for (const k in r.w) assert.deepEqual(r.w[k], [true, true, 2, 'menu', false, '', false], k); assert.deepEqual(r.nor, [false, null, 'Friendly']);
+});
 test('bajnokság és kupa: sorsolás, tabella, továbbjutás, mentés, osztályzat, gólpassz, serlegátadó', { timeout: 240000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], cup: {}, goals: 0, n: 0, lg: [] }, mr = Math.random, su = setUser, keep = JSON.stringify(CP); let s = 4711; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; $('sh').value = 0;

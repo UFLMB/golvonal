@@ -24,7 +24,7 @@ const ldCar=(l,f)=>{const m=/^go-(\w)/.exec(l),s=m&&caRead(m[1]==='p'?PCK:m[1]==
 let caHis=[];
 function carUp(){if(caPg==='o'&&OCD){ocRead();const T=OTAB.filter(t=>!OCE||t[0]!=='id'&&t[0]!=='st'),i=T.findIndex(t=>t[0]===OCT);if(i>0)ocAct('ob-'+T[i-1][0]);else ocClose();return true}if(caPg){caPg='';sqActor=null;carDraw();sceneSet('career');return true}
  if(!CA)return false;if(caPick){caPick=0;carDraw();return true}if(caP!=='hub'&&CA.phase==='play'){caP=caHis.pop()||'hub';caMsg='';carDraw();return true}caHis=[];plAct('modes');return true}
-function navBack(){if(LD.on)return true;if(state==='menu'){const t=$('menu').dataset.t||'home';if(t==='career'&&carUp())return true;if(t!=='home'){tab('home');return true}return false}
+function navBack(){if(LD.on)return true;if(state==='menu'){const t=$('menu').dataset.t||'home';if(t==='career'&&carUp())return true;if(t==='comp'&&tuPg&&!CP.cur){tuPg=null;cpDraw();return true}if(t!=='home'){tab('home');return true}return false}
  if(state==='play'||state==='set'){pauseGame();return true}if(state==='paused'){if(!TR&&PZ.v!=='home')pzAct('home');else if(!PZ.per)resume();return true}if(state==='cine'){endCine();return true}return true}
 // A telefon vissza gombja: egy üres lépés van a böngésző előzményében, amit érintéskor újra leteszünk
 let bkNeed=touch;const bkPut=()=>{if(bkNeed&&BOOT.done){bkNeed=false;try{history.pushState({p11:1},'')}catch(e){}}};addEventListener('pointerdown',bkPut,true);addEventListener('popstate',()=>{if(!touch)return;if(navBack())bkNeed=true});

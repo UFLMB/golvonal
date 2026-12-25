@@ -3,7 +3,7 @@ let drawMode='pen';try{drawMode=localStorage.getItem('pitch11_draw')||'pen'}catc
 const HL=[0,45,90,105,120],SO={on:false,w:-1,h:[[],[]],ord:[[],[]],t:0,k:0,tk:null,res:'',T:0,rt:0,miss:null};
 const soG=t=>SO.h[t].filter(v=>v).length,soTxt=()=>`${soG(0)}–${soG(1)}`;
 // A meccs győztese: rendes játékidőben az állás, döntetlennél a párbaj dönt (−1 = döntetlen)
-const wnr=()=>score[0]===score[1]?SO.w:score[0]>score[1]?0:1;
+const cpTie=()=>score[0]+(COMP.ag?COMP.ag[0]:0)===score[1]+(COMP.ag?COMP.ag[1]:0),wnr=()=>cpTie()?SO.w:score[0]+(COMP.ag?COMP.ag[0]:0)>score[1]+(COMP.ag?COMP.ag[1]:0)?0:1;
 function soReset(){SO.on=false;SO.w=-1;SO.h=[[],[]];SO.tk=SO.miss=null;SO.res='';AD[0]=1;AD[1]=-1;soHud()}
 let sohE=null;
 function soHud(){if(!sohE){sohE=document.createElement('div');sohE.id='soh';document.body.appendChild(sohE)}const on=SO.on||SO.w>=0;sohE.style.display=on?'block':'none';document.body.classList.toggle('so',on);if(!on)return;
