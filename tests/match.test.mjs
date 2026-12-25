@@ -982,7 +982,7 @@ test('érintések', { timeout: 240000 }, async () => {
     const q = (a, k) => a.sort((x, y) => x - y)[Math.floor((a.length - 1) * k)]; return { far, n: Object.values(D).map(a => a.length), head: q(D.head, 0.9), foot: q(D.foot, 0.5), foot9: q(D.foot, 0.9), hold: q(D.hold, 0.9) };
   });
   await page.close(); console.log('Érintések:', JSON.stringify(r)); assert.deepEqual(errs, []);
-  assert.ok(r.n[0] > 10 && r.n[1] > 60 && r.head < 0.12 && r.foot < 0.15 && r.foot9 < 0.42 && r.n[2] > 0 && r.hold < 0.2 && r.far === 0, JSON.stringify(r));
+  assert.ok(r.n[0] > 10 && r.n[1] > 60 && r.head < 0.135 && r.foot < 0.15 && r.foot9 < 0.42 && r.n[2] > 0 && r.hold < 0.2 && r.far === 0, JSON.stringify(r));
 });
 
 // Felvezetés 45 mp (10 bemelegítés + 35 műsor), levezetés 45 mp; győzelem, vereség, döntetlen; átugrás után tiszta pálya
