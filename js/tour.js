@@ -49,7 +49,16 @@ Egypt|EGY|h d0202c fff 151515|c0202c,f2f2f2,ffffff,8,151515|El Shenawy79d,Fatouh
 Algeria|ALG|v3 0a7a48 fff d02838|f2f2f2,f2f2f2,0a7a48,10,0a7a48|L. Zidane78c,Aït-Nouri84c,Bensebaini82c,Mandi79d,Belghali78c,Bennacer81d,Boudaoui80c,Aouar81c,Gouiri83c,Amoura83d,Mahrez83c,Guendouz76d,Belaïd77d,Hadjam79d,Chaïbi81c,Maza82b,Bounedjah79d,Hadj Moussa81c|980195910297999800009199990302059102`;
 const TUWC='HUN GER FRA ITA ESP POR NED BEL ENG CRO SUI DEN POL SWE ARG BRA URU COL CHI MEX USA CAN JPN KOR AUS MAR SEN NGA GHA CIV EGY ALG'.split(' ');
 // Kiegészítő klubok a 36-os mezőnyhöz (kitaláltak): név|rövid|mez,nadrág,szám,minta,2.|célerő|hazai válogatott
-const TUC=`Vienna Waltz|VIE|6a2c8c,f2f2f2,ffffff,3,8c4cb0|80|AUT
+const TUC=`Munich Red|MUR|c81e30,c81e30,ffffff,3,8a1220|88|GER
+Dortmund Yellow-Black|DYB|f8dc1c,151515,151515,1,151515|84|GER
+Leipzig White-Red|LWR|f4f4f4,c8202e,c8202e,8,c8202e|83|GER
+Stuttgart White|STW|f4f4f4,f4f4f4,c8202e,2,c8202e|82|GER
+Birmingham Claret|BIC|6a1430,9cc8ec,ffffff,4,9cc8ec|83|ENG
+Madrid Red-White|MRW|d0283a,1c3f94,ffffff,1,f4f4f4|85|ESP
+London Blue|LOB|1c46b4,1c46b4,ffffff,6,14308a|85|ENG
+Rome Red-Gold|RRG|8a1c2c,f4f4f4,f0b030,8,f0b030|83|ITA
+Castellon Yellow|CAY|f8e028,f8e028,1c3f94,0,e0c010|81|ESP
+Vienna Waltz|VIE|6a2c8c,f2f2f2,ffffff,3,8c4cb0|80|AUT
 Prague Towers|PRT|8a1f2c,f2f2f2,f3d060,1,601420|79|CZE
 Athens Owls|ATO|f0c830,151515,151515,1,151515|78|GRE
 Lisbon Caravels|LCA|12805a,f2f2f2,ffffff,2,f2f2f2|82|POR BRA
@@ -58,25 +67,30 @@ Amsterdam Canals|AMC|f2f2f2,f2f2f2,c8202e,10,c8202e|82|NED
 Rotterdam Docks|RDO|c8202e,151515,ffffff,3,f2f2f2|79|NED BEL
 Brussels Stars|BRS|5a2ca0,5a2ca0,f3d060,0,f3d060|78|BEL
 Glasgow Thistles|GTH|1f8a50,f2f2f2,ffffff,2,f2f2f2|78|SCO
-Dublin Harps|DHA|14603c,f2f2f2,f3d060,8,f3d060|74|IRL
 Copenhagen Harbour|CPH|f2f2f2,1c3f94,1c3f94,0,1c3f94|79|DEN
-Stockholm Lights|STL|5ab0e8,151515,151515,6,8cd0ff|76|SWE
-Oslo Fjord|OSF|1c2f5c,f2f2f2,ffffff,4,c8202e|76|NOR
-Zurich Peaks|ZUP|f2f2f2,1c4a9c,1c4a9c,3,1c4a9c|77|SUI
 Istanbul Crescents|ISC|d8a020,a01c2c,a01c2c,3,a01c2c|81|TUR
 Belgrade Falcons|BEF|c8202e,f2f2f2,ffffff,1,f2f2f2|78|SRB
 Zagreb Foxes|ZAF|2a62c0,2a62c0,ffffff,5,1c2f6c|77|CRO
-Krakow Dragons|KRD|c8243a,f2f2f2,ffffff,7,f2f2f2|76|POL
-Bucharest Wolves|BUW|1c2f7c,c8202e,ffffff,2,c8202e|75|ROU
-Helsinki Ice|HEI|bfe6f8,1c3f94,1c3f94,6,f2f2f2|73|SWE NOR DEN
 Seville Oranges|SEO|f08a28,f2f2f2,ffffff,1,f2f2f2|84|ESP URU
 Naples Volcano|NAV|2f9fe0,f2f2f2,ffffff,9,1c3f94|84|ITA
 Frankfurt Towers|FRT|151515,f2f2f2,ffffff,8,c8202e|84|GER
 Lille Lanterns|LIL|c8202e,1c2f5c,ffffff,4,1c2f5c|82|FRA CIV
 Leeds Roses|LER|f2f2f2,1c3f94,1c3f94,6,f0c830|82|ENG SCO
-Basel Rhine|BAR|1c3f94,c8202e,ffffff,1,c8202e|79|SUI AUT
-Antwerp Diamonds|AND|8a1f2c,f2f2f2,ffffff,5,f2f2f2|79|BEL NED
-Kyiv Domes|KYD|f2f2f2,2a68c8,2a68c8,2,2a68c8|79|UKR`;
+Antwerp Diamonds|AND|8a1f2c,f2f2f2,ffffff,5,f2f2f2|79|BEL NED`;
+// A valódi klubok jelenlegi kerete (2026 őszi nevezési listák és szezonoldalak) kitalált klubnév alatt; akinél nincs szám, az a válogatottakból vagy a régi klubokból jön: név[erő bőrtónus születési év]
+const TUQ=`MUR|Neuer83a86,A. Davies,Upamecano,Tah,Stanišić,Kimmich,Pavlović,Musiala,Gnabry,Kane,Olise,Urbig80b03,Kim Min-jae,H. Ito,Laimer,Saibari,Karl80b08,Bischof81b05
+DYB|Kobel,Svensson82b02,Schlotterbeck,Anton,Ryerson,Nmecha,Sabitzer,J. Bellingham80d05,Beier82b02,Guirassy86f96,Karetsas,A. Meyer76b91,Gadou78e07,Bensebaini,Veerman82b98,Nwaneri80e07,Fábio Silva80c02,Chukwuemeka80e03
+LWR|Vandevoordt81b02,Raum,Orbán,Lukeba84e02,Baku81d98,Seiwald,El Aynaoui,Baumgartner,Nusa,Nkunku85e97,Bakayoko81e03,Nyland,Estève82b02,Finkgräfe77b04,Ouédraogo80e06,Banzuzi79e05,Rômulo81d02,Gruda80b04
+STW|Bredlow78b95,Mittelstädt,Chabot81b98,Jeltsch79b06,Vagnoman80e00,Stiller,Karazor81b96,El Khannouss,Führich82b98,Undav85b96,Leweling83e01,Funk73b96,Hendriks78b01,Jaquez78b03,Prömel79b95,Nartey77b00,Demirović83b98,T. Tomás80d02
+BIC|Z. Suzuki,Maatsen81d02,Mings80d93,Pau Torres83b97,Cash,B. Kamara84e99,McGinn,Buendía,Garnacho81c04,N. Jackson,I. Mbaye,Bizot79b91,Lindelöf,Ruggeri80b02,Goretzka,Manzambi,Abraham81f97,Alysson76d06
+MRW|Oblak,Grimaldo,C. Romero,Hancko84b97,Pubill80b03,Barrios85b03,Hjulmand,Baena84b01,Lookman,J. Álvarez,G. Simeone82b02,Musso79b94,Le Normand83b96,J. Domínguez72b05,Koke80b92,Cardoso81d01,Sørloth,David
+LOB|R. Sánchez82b97,Hato82e06,Colwill84d03,W. Fofana82f00,R. James,Caicedo,Lavia81e04,Palmer,Gittens80d04,João Pedro,Estêvão,F. Jørgensen,M. Sarr79f05,Gusto82d03,Essugo79f05,Quenda81e07,Delap80b03,P. Neto
+NAV|Meret,M. Olivera,Buongiorno84b99,Rrahmani84b94,Di Lorenzo,McTominay,Lobotka85b94,Anguissa84f95,Neres82d97,Højlund,Politano,V. Milinković-Savić82b97,Beukema82b98,Spinazzola79b93,Gilmour,Vergara76b03,Lucca80b00,Lang81d99
+PHA|Costa,F. Moura80b99,Kiwior,Bednarek,A. Costa80b03,Froholdt83b06,A. Varela82c01,G. Veiga81b02,Pepê81d97,Samu84e04,W. Gomes81d06,C. Ramos77b91,N. Pérez80b00,Zaidu77f97,Hwang In-beom,S. Fofana,S. Giménez,Borja Sainz79b01
+RRG|Svilar86b99,Hermoso81b95,Ndicka,Mancini,Wesley,M. Koné,Cristante81b95,Pellegrini81b96,Soulé83b03,Malen,R. Mora82b07,Gollini76b95,Balerdi,Koulierakis,Pisilli81b04,De Roon80b91,S. Castro81b04,Dybala
+LCA|Rui Silva82b94,N. Santos78b95,Inácio,O. Diomandé,Fresneda80b04,Altimira80b01,R. Zalazar,P. Gonçalves84b98,M. Araújo,L. Suárez,Catamo81f01,Virgínia76b99,Debast,Quaresma79e02,Bragança81b99,J. Simões78b07,Ioannidis,L. Guilherme79d06
+ISC|Çakır,Jakobs,D. Sánchez,Bardakcı,Singo,Torreira83c96,Sara83b99,Gündoğan82b90,B. Yılmaz,Osimhen,Sané,Güvenç73b91,Bitshiabu77e05,Elmalı79b00,Lemina80f93,Ugochukwu79f04,Gül78b04,Akgün
+CAY|Luiz Júnior81d01,Cardona79b99,R. Veiga,Foyth80b98,Mouriño80b02,P. Gueye,Comesaña81b96,Moleiro83b03,Ayoze81b93,Mikautadze83b00,Pépé81f95,R. Gómez70b02,L. Costa79f01,Carlos Romero80b01,T. Buchanan,T. Fernández76b04,G. Moreno81b92,Oluwaseyi`;
 const TUM={},tuH=s=>parseInt(s.length===3?[...s].map(x=>x+x).join(''):s,16);
 // Valódi, aktív játékosok a válogatottakban: név + erő + bőrtónus (a–f); a csillagosok értékei és stílusjegyei a klubcsapatukból jönnek. Az arcok stilizáltak.
 const TUS7=['GK','D','D','M','M','F','F'],TUPO=['GK','LB','CB','CB','RB','CM','CM','CAM','LW','ST','RW','GK','CB','LB','CM','CAM','ST','LW'],tuRole=i=>i<11?F[i][0]:TUS7[i-11];
@@ -85,8 +99,11 @@ function tuMan(w,i,B){const m=w.match(/^(.+?)(\d\d)([a-f])(\*?)$/),n=m[1],o=+m[2
 {const kit=(s,o)=>{const[c,sh,num,pt,c2]=s.split(',');return Object.assign(o,{c:tuH(c),sh:tuH(sh),num:tuH(num),pt:+pt,c2:tuH(c2)})},B=new Map(),av=L=>Math.round(L.reduce((s,p)=>s+p.st.ovr,0)/L.length),fin=(c,L)=>{L=L.map((p,i)=>({...p,num:i<11?NUMS[i]:i+1,look:{...p.look,cap:false}}));c.roster=L.slice(0,11);c.bench=L.slice(11);c.roster.slice(1).reduce((a,b)=>b.st.ovr>a.st.ovr?b:a).look.cap=true;c.ovr=av(c.roster);TUM[c.n]=c},P=[];
  for(const c of CLUBS)for(const p of[...(c.roster||[]),...(c.bench||[])]){if(!p.legend&&!B.has(p.name+p.role))B.set(p.name+p.role,{p,cl:c.n});if(!p.legend&&!B.has(p.name))B.set(p.name,{p,cl:c.n})}
  TUN.split('\n').forEach((l,i)=>{const[n,s,fl,k,nm,yr]=l.split('|'),L=nm.split(',').map((w,j)=>{const p=tuMan(w,j,B);BYR[p.name]??=+yr.slice(j*2,j*2+2);if(!w.endsWith('*'))P.push({p,s,u:0});return p});fin(kit(k,{n,s,fl,eu:i<24,nat:1}),L)});
- // Az új klubok kerete: elsősorban a hazai válogatottból, a többi hely hasonló erejű, más klubban még nem szereplő játékosokból
- for(const l of TUC.split('\n')){const[n,s,k,ov,H]=l.split('|'),o=+ov,h=H.split(' '),used=new Set();let hm=0;const L=[...Array(18)].map((_,i)=>{const role=tuRole(i),t=o-(i<11?0:4);let b=null,bv=1e9;for(const q of P)if(!q.u&&q.p.role===role&&!used.has(q.p.name)){const v=Math.abs(q.p.st.ovr-t)-(h.includes(q.s)&&hm<10?6:0)+(q.p.pos!==TUPO[i]?.5:0);if(v<bv){bv=v;b=q}}b.u=1;used.add(b.p.name);if(h.includes(b.s))hm++;return{...b.p,pos:TUPO[i],club:n}});fin(kit(k,{n,s}),L)}}
+ const A=new Map(),SQ={};for(const c of Object.values(TUM))for(const p of c.roster.concat(c.bench))A.set(p.name,p);for(const l of TUQ.split('\n')){const[k,v]=l.split('|');SQ[k]=v.split(',')}
+ const tuReal=(w,i)=>{const m=w.match(/^(.+?)(\d\d[a-f])(\d\d)$/),n=m?m[1]:w,role=tuRole(i);if(m){BYR[n]??=+m[3];return tuMan(n+m[2],i,B)}for(const q of P)if(q.p.name===n)q.u=1;const b=B.get(n+role),p=A.get(n)||b&&{...b.p}||(B.get(n)||{}).p;if(!p)throw Error('Nincs ilyen játékos: '+n);return p.role===role&&p.look?{...p}:tuMan(n+p.st.ovr+'abcdef'[(p.look||{sk:1}).sk]+(B.has(n)?'*':''),i,B)};
+ for(const l of TUC.split('\n')){const[n,s,k]=l.split('|');if(SQ[s])fin(kit(k,{n,s}),SQ[s].map((w,i)=>({...tuReal(w,i),pos:TUPO[i],club:n})))}
+ // A többi új klub kerete: elsősorban a hazai válogatottból, a többi hely hasonló erejű, más klubban még nem szereplő játékosokból
+ for(const l of TUC.split('\n')){const[n,s,k,ov,H]=l.split('|'),o=+ov;if(SQ[s])continue;const h=H.split(' '),used=new Set();let hm=0;const L=[...Array(18)].map((_,i)=>{const role=tuRole(i),t=o-(i<11?0:4);let b=null,bv=1e9;for(const q of P)if(!q.u&&q.p.role===role&&!used.has(q.p.name)){const v=Math.abs(q.p.st.ovr-t)-(h.includes(q.s)&&hm<10?6:0)+(q.p.pos!==TUPO[i]?.5:0);if(v<bv){bv=v;b=q}}b.u=1;used.add(b.p.name);if(h.includes(b.s))hm++;return{...b.p,pos:TUPO[i],club:n}});fin(kit(k,{n,s}),L)}}
 // ---- Zászlók (egyszerűsítve, címer nélkül) és jelképek ----
 const tuFl={};function tuFlag(c){if(tuFl[c.n])return tuFl[c.n];const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.beginPath();g.moveTo(8,14);g.arcTo(94,14,94,82,8);g.arcTo(94,82,2,82,8);g.arcTo(2,82,2,14,8);g.arcTo(2,14,94,14,8);g.closePath();g.save();g.clip();g.translate(2,14);tuFlDraw(g,c.fl,92,68);g.restore();g.lineWidth=3;g.strokeStyle='#ffffffb0';g.stroke();return tuFl[c.n]=cv.toDataURL()}
 function tuFlDraw(g,fl,W,H){const[t,...q]=fl.split(' '),C=q.map(x=>'#'+x),R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x*W,y*H,w*W+.5,h*H+.5)},star=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.4:r;g.lineTo(x*W+Math.cos(a)*k*H,y*H+Math.sin(a)*k*H)}g.fill()},disc=(c,x,y,r,a=0,b=7)=>{g.fillStyle=c;g.beginPath();g.arc(x*W,y*H,r*H,a,b);g.fill()},tri=(c,x)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(x*W,H/2);g.lineTo(0,H);g.fill()},hs=n=>C.slice(0,n).forEach((c,i,A)=>R(c,0,i/A.length,1,1/A.length)),vs=n=>C.slice(0,n).forEach((c,i,A)=>R(c,i/A.length,0,1/A.length,1));
