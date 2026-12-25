@@ -31,13 +31,13 @@ function legDir(p,i,tx,ty,tz,sx,sy,sz){if(!p.knees)return;ik_h.set(tx,ty,tz).nor
 // Csípőből hajol: a talpak a helyükön maradnak
 function hunch(p,a){const h=0.94*(p.h||1.8)/1.8,b=p.b;b.rotation.x=a;b.position.y=h*(1-Math.cos(a));b.position.z=-h*Math.sin(a);if(p.legs)for(const l of p.legs)l.rotation.x=-a;if(p.knees)for(const q of p.knees)q.rotation.x=0.06}
 // A pózba és a pózból átúszik (nem ugrik): induláskor és záráskor a látott testhelyzetből folytatja
-const LEGP=new Set(['huddle','bow','grass','down','slide','meditate','sit','dance','cartwheel','backflip','jumpspin']),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const LEGP=new Set(['agony','lie','treat','huddle','bow','grass','down','slide','meditate','sit','dance','cartwheel','backflip','jumpspin']),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Azonnal a kész pózban (vágás, jelenetkezdés): nem úszik át állásból
 function poseNow(p,k,t=0.5){setPose(p,k,t);p.age=1;p.pk=k;p.pxT=0;poseRaw(p,0,performance.now()/1000)}
 // Van-e valaki karnyújtásnyira, akivel kezet foghat, pacsizhat vagy ölelkezhet
 function mateBy(p,r=1.7){const f=o=>o!==p&&!o.out&&o.g.visible&&Math.abs(o.pos.x-p.pos.x)<r&&hyp(o.pos.x-p.pos.x,o.pos.z-p.pos.z)<r;return players.some(f)||extras.some(f)||refs.some(f)||scP.some(f)}
 function poseSnap(p,key='pq'){const s=p[key]||(p[key]={a:[new THREE.Quaternion(),new THREE.Quaternion()],e:[0,0],l:[],k:[],r:[0,0,0],o:[0,0,0],hx:0}),b=p.b;for(const i of[0,1]){s.a[i].copy(p.arms[i].quaternion);if(p.elbows)s.e[i]=p.elbows[i].rotation.x;if(p.legs)s.l[i]=[p.legs[i].rotation.x,p.legs[i].rotation.z];if(p.knees)s.k[i]=p.knees[i].rotation.x}s.r=[wrapA(b.rotation.x),b.rotation.y,wrapA(b.rotation.z)];s.o=[b.position.x,b.position.y,b.position.z];if(p.head)s.hx=p.head.rotation.x}
-const SITP=new Set(['grass','sit','slide','meditate','dive','pushup']);
+const SITP=new Set(['agony','lie','treat','grass','sit','slide','meditate','dive','pushup']);
 const pmV=new THREE.Quaternion(),pmW=new THREE.Quaternion();
 function poseMix(p,w,lg){const s=p.pq,b=p.b,L=(o,k,v)=>{o[k]=v+(o[k]-v)*w};for(const i of[0,1]){ik_q.copy(p.arms[i].quaternion);const a=p.arms[i].quaternion;if(!s.v)s.v=[0,0];if(p.age<0.03)s.v[i]=s.a[i].angleTo(ik_q)>2.3?1:0;if(s.v[i]&&w>0&&w<1){pmV.setFromEuler(ik_e.set(-1.25,0,i?0.2:-0.2));pmW.copy(pmV).slerp(ik_q,w);a.copy(s.a[i]).slerp(pmV,w).slerp(pmW,w)}else a.copy(s.a[i]).slerp(ik_q,w); // nagy fordulatnál elöl viszi át a karját
   if(p.elbows)L(p.elbows[i].rotation,'x',s.e[i]);if(lg&&p.legs){L(p.legs[i].rotation,'x',s.l[i][0]);L(p.legs[i].rotation,'z',s.l[i][1])}if(lg&&p.knees)L(p.knees[i].rotation,'x',s.k[i])}['x','y','z'].forEach((k,i)=>{L(b.rotation,k,s.r[i]);L(b.position,k,s.o[i])});if(p.head)L(p.head.rotation,'x',s.hx)}
@@ -74,6 +74,10 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'bow':hunch(p,0.75);A[0].rotation.set(-0.9,0,-0.55);A[1].rotation.set(-0.9,0,0.55);e(0,-0.1);e(1,-0.1);break;
   case'cup':hd(p,0,-.07,1.27,.33,-1,-.7,0);hd(p,1,.07,1.27,.33,1,-.7,0);if(p.head)p.head.rotation.x=0.25;break;
   case'cupup':hd(p,0,-.08,2.0,.14,-1,.1,.3);hd(p,1,.08,2.0,.14,1,.1,.3);b.rotation.x=-0.06;if(p.head)p.head.rotation.x=-0.2;break;
+  case'agony':{const w=Math.sin(T*2.6),q=Math.sin(T*4.1);b.rotation.set(-1.47,0.32*w,0);b.position.y=0.13+0.03*Math.abs(w);legDir(p,0,-0.05,0.2,0.98,0.02,-0.62,-0.5-0.1*q);legDir(p,1,0.1,-0.9,0.42+0.1*q,0.02,-0.95,-0.3);hd(p,0,-0.16,1.0,0.44,-1,0.2,0.2);hd(p,1,0.02,1.02,0.47,1,0.2,0.2);if(p.head)p.head.rotation.x=0.3+0.25*q;break} // hanyatt, a térdét fogja, ide-oda gurul
+  case'lie':b.rotation.set(-1.55,0,0);b.position.y=p.lieH||0.13;legDir(p,0,-0.06,-0.99,0.1,-0.02,-1,-0.02);legDir(p,1,0.06,-0.95,0.28,0.02,-0.97,-0.2);hd(p,0,-0.07,1.7,0.15,-1,-0.2,0.3);if(p.lieU)hd(p,1,0.2,1.72,0.62,1,0,0);else hd(p,1,0.07,1.71,0.15,1,-0.2,0.3);if(p.head)p.head.rotation.x=0.18+0.05*Math.sin(T*1.6);break;
+  case'treat':b.rotation.x=0.5+0.04*Math.sin(T*2);b.position.y=-0.43*h0/0.94;b.position.z=-0.18;if(Lg){Lg[0].rotation.set(-0.42,0,-0.14);Lg[1].rotation.set(-0.42,0,0.14)}kx(0,2);kx(1,2);hd(p,0,-0.12,1.0+0.04*Math.sin(T*5),0.44,-1,-0.4,0);hd(p,1,0.12,1.0+0.04*Math.sin(T*5+2),0.44,1,-0.4,0);if(p.head)p.head.rotation.x=0.3;break;
+  case'carry':hd(p,0,-0.27,0.8,0.05,-1,0,-0.6);hd(p,1,0.27,0.8,0.05,1,0,-0.6);break;
   case'grass':legDir(p,0,-0.16,0.5,0.84,0.02,-0.8,0.5);legDir(p,1,0.16,0.42,0.88,-0.02,-0.74,0.55);b.position.y=-0.85*h0;b.rotation.x=0.28+0.03*Math.sin(T*1.8);hd(p,0,-.13,1.16,.42,-1,-.2,0);hd(p,1,.13,1.14,.42,1,-.2,0);if(p.head)p.head.rotation.x=0.42;break;
   case'shake':{hd(p,0,-.03,1.07+0.025*Math.sin(T*13),.42,-.6,-1,-.1);const m=mateBy(p)?1:0;p.skW=p.age<0.05||p.skW===undefined?m:p.skW+(m-p.skW)*Math.min(1,dt*7);if(p.skW<0.99){ik_q.setFromEuler(ik_e.set(0.05,0,-0.15));A[0].quaternion.slerp(ik_q,1-p.skW);if(E)E[0].rotation.x=-0.25+(E[0].rotation.x+0.25)*p.skW}}A[1].rotation.set(0.05,0,0.15);e(1,-0.25);break;
   case'mask':hd(p,0,-0.055,1.69,0.13,-1,-0.3,0.4);hd(p,1,0.055,1.69,0.13,1,-0.3,0.4);if(p.head)p.head.rotation.x=0.15;break;

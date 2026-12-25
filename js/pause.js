@@ -13,7 +13,7 @@ function pzOff(){const c=PZ.cam;document.body.classList.remove('pzo');pbOff();PB
 // ---- Nyitás és zárás ----
 function pzOpen(){if(!PZ.cam)PZ.cam={p:cam.position.clone(),q:cam.quaternion.clone(),l:camLook.clone(),f:cam.fov};PB.sh=null;PB.hold=null;document.body.classList.add('pzo');$('pm').style.display='grid';renderPM()}
 function pauseGame(){if(state!=='play'&&state!=='set')return;if(TR){trPause();return}crowd(0);prevState=state;state='paused';PZ.v='home';PZ.msg='';PZ.ask=0;pzOpen();$('res').focus({preventScroll:true})}
-function resume(){if(state!=='paused')return;if(PZ.per){perGo();return}if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);pzOff();faceQ.length=0;state=prevState;$('pm').style.display='none';pzSubs();if(state==='play'&&cineQ.length)cineQ.shift()()}
+function resume(){if(state!=='paused')return;if(PZ.per){perGo();return}if(TR){state=prevState;$('trE').style.display='none';return}crowd(0.08);pzOff();faceQ.length=0;state=prevState;$('pm').style.display='none';if(state==='set')pzSubs();else if(PZ.plan.size){banner('CHANGE AT THE NEXT STOPPAGE',2);say('The substitutes are ready. They come on when the ball goes out of play.',true)}}
 // A megtervezett cserék a folytatáskor lépnek életbe
 function pzSubs(){for(const[i,b]of[...PZ.plan]){const j=benches[0].indexOf(b);if(j>=0)doSub(0,i,j)}PZ.plan.clear()}
 const pzLeft=()=>SO.on?0:subsLeft[0]-PZ.plan.size;
