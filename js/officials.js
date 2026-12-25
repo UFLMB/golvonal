@@ -52,7 +52,7 @@ const oI={x:0,z:10,t:3,w:0};
 // Kitérés: előre látja, ki fut felé, és oldalra lép; a gyorsulása ilyenkor is emberi marad
 function refApart(dt,vx,vz){const r=refs[0];let ax=0,az=0,w=0;for(const p of players){if(p.out||!p.g.visible)continue;const x=r.pos.x-p.pos.x,z=r.pos.z-p.pos.z,l=hyp(x,z);if(l>7)continue;const ux=r.vel.x-p.vel.x,uz=r.vel.z-p.vel.z,t=clamp(-(x*ux+z*uz)/(ux*ux+uz*uz+0.01),0,1.1);let cx=x+ux*t,cz=z+uz*t,d=hyp(cx,cz);if(d>1.25)continue;if(d<0.12){const q=hyp(ux,uz)||1;cx=-uz/q;cz=ux/q;d=1}const k=Math.min(1,(1.25-Math.min(d,1.2))*2.2+0.15)*(1.25-t*0.55);ax+=cx/d*k;az+=cz/d*k;w=Math.max(w,Math.min(1,k*1.6))}
  let ex=r.vel.x-vx,ez=r.vel.z-vz;if(w){const l=hyp(ax,az)||1;ex=ex*(1-w)+ax/l*8*dt*w;ez=ez*(1-w)+az/l*8*dt*w}const l=hyp(ex,ez),c=l>8.4*dt?8.4*dt/l:1;r.vel.x=vx+ex*c;r.vel.z=vz+ez*c;
- for(const q of refs)for(const p of players){if(p.out||!p.g.visible)continue;const u=q.pos.x-p.pos.x,v=q.pos.z-p.pos.z,d=hyp(u,v)||0.1;if(d<0.95){const m=Math.min(0.95-d,dt*5.5);q.pos.x+=u/d*m;q.pos.z+=v/d*m}}}
+ for(const q of refs)for(const p of players){if(p.out||!p.g.visible)continue;const u=q.pos.x-p.pos.x,v=q.pos.z-p.pos.z,d=hyp(u,v)||0.1;if(d<0.95){const m=Math.max(0.5-d,Math.min(0.95-d,dt*5.5));q.pos.x+=u/d*m;q.pos.z+=v/d*m}}}
 function updOfficials(dt){if(!refs.length)return;oT+=dt;const b=ball.pos,R0=refs[0],set=state==='set',o=ball.owner,ad=AD[set&&setTaker?setTaker.team:o?o.team:ball.lastTouch||0],f=[b.x,b.z],sd=Math.tanh(b.x/10)||0.3;
  // átlós rendszer: a labda mögött-mellett, közte és az asszisztens közt legyen a játék
  let x=b.x+(o?o.vel.x*0.5:0)-ad*10,z=b.z+(sd>=0?1:-1)*(6+4*Math.abs(sd)),mx=7.3,sl=3.2;if(Math.abs(z)>HH-9)z=clamp(z,-HH+9,HH-9);
