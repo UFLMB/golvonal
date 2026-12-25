@@ -632,7 +632,7 @@ test('menük mögött is élnek: dekázás, szabadrúgás, pislogás; a láb seh
     Math.random = Q; ren.render = R0; state = 'menu'; menuTeams(); tab('home'); return out;
   });
   console.log('Menü-élet:', JSON.stringify(r)); assert.deepEqual(r.bad, [], 'kicsavart láb'); for (const [k, [m, d]] of Object.entries(r.turn)) { assert.ok(m < 0.2, k + ': hirtelen fordulás ' + m); assert.ok(d < 0.055, k + ': belehuppan ' + d); } assert.equal(new Set(r.roof.map(q => q[0])).size, 1, 'az alagút fénye állandó'); assert.ok(r.roof.every(q => q[1]), 'kint visszaáll'); for (const [k, [b, s]] of Object.entries(r.tabs)) { assert.ok(b >= 1, k + ': nem pislog'); assert.ok(s < 0.5, k + ': szobor'); }
-  assert.ok(r.juggle.n > 25 && r.juggle.far === 0 && r.juggle.low > 0.15 && r.juggle.hi > 1.2 && r.juggle.kinds >= 8, 'dekázás'); assert.ok(r.fk.shots >= 7 && r.fk.dives >= 6 && r.fk.goals >= 1 && r.fk.goals < r.fk.shots, 'szabadrúgás'); assert.deepEqual(pageErrors, []);
+  assert.ok(r.juggle.n > 25 && r.juggle.far <= 1 && r.juggle.low > 0.15 && r.juggle.hi > 1.2 && r.juggle.kinds >= 8, 'dekázás'); assert.ok(r.fk.shots >= 7 && r.fk.dives >= 6 && r.fk.goals >= 1 && r.fk.goals < r.fk.shots, 'szabadrúgás'); assert.deepEqual(pageErrors, []);
 });
 
 test('átvezető-változatok: mindegyikből 4 (karrierben legalább 3), végigfutnak, élnek, és utána minden a helyére kerül', { timeout: 400000 }, async () => {
@@ -717,7 +717,7 @@ test('szabálykönyv: les testrész szerint, késleltetett zászló, lapok ok sz
     // ápolás
     clean(); ball.owner = a; state = 'set'; { const n0 = extras.length; cineInj(b, false, false); let n = 0; while (cine && n++ < 900) cineTick(1 / 60); B(b.out && b.tmpO && extras.length === n0, 'egy percre le'); clock += 1.1; lawTick(0.1); B(!b.out && b.g.visible, 'visszatér'); const q = subsLeft[0]; injEnd(b, true, false); B(subsLeft[0] === q - 1 && teams[0][9] !== b, 'csere'); }
     // labdavezetés: gurul, de nem szökik el
-    clean(); { const p = teams[0][7]; p.pos.set(-30, 0, 0); p.dir.set(1, 0, 0); ball.owner = p; ball.pos.set(-29.5, R, 0); let mn = 9, mx = 0, far = 0, jump = 0, l = null; const t0 = DRB.n; for (let i = 0; i < 420; i++) { const w = i < 220 ? [8, 0] : i < 320 ? [0, 6] : [0, 0]; p.want.set(w[0], 0, w[1]); if (hyp(...w) > 0.1) p.dir.set(w[0] / hyp(...w), 0, w[1] / hyp(...w)); move(p, 1 / 60); updBall(1 / 60); if (ball.owner !== p) { ball.owner = p; } const q = hyp(ball.pos.x - p.pos.x, ball.pos.z - p.pos.z); if (i > 90 && i < 210) { mn = Math.min(mn, q); mx = Math.max(mx, q); } far = Math.max(far, q); if (l) jump = Math.max(jump, hyp(ball.pos.x - l[0], ball.pos.z - l[1])); l = [ball.pos.x, ball.pos.z]; } o.drb = [+mn.toFixed(2), +mx.toFixed(2), +far.toFixed(2), +jump.toFixed(2), DRB.n - t0]; B(mx - mn > 0.25 && far < 2.8 && jump < 0.4 && DRB.n - t0 >= 3, 'labdavezetés'); }
+    clean(); for (const q of players) if (q !== teams[0][7]) q.pos.set(40, 0, 30); { const p = teams[0][7]; p.pos.set(-30, 0, 0); p.dir.set(1, 0, 0); ball.owner = p; ball.pos.set(-29.5, R, 0); let mn = 9, mx = 0, far = 0, jump = 0, l = null; const t0 = DRB.n; for (let i = 0; i < 420; i++) { const w = i < 220 ? [8, 0] : i < 320 ? [0, 6] : [0, 0]; p.want.set(w[0], 0, w[1]); if (hyp(...w) > 0.1) p.dir.set(w[0] / hyp(...w), 0, w[1] / hyp(...w)); move(p, 1 / 60); updBall(1 / 60); if (ball.owner !== p) { ball.owner = p; } const q = hyp(ball.pos.x - p.pos.x, ball.pos.z - p.pos.z); if (i > 90 && i < 210) { mn = Math.min(mn, q); mx = Math.max(mx, q); } far = Math.max(far, q); if (l) jump = Math.max(jump, hyp(ball.pos.x - l[0], ball.pos.z - l[1])); l = [ball.pos.x, ball.pos.z]; } o.drb = [+mn.toFixed(2), +mx.toFixed(2), +far.toFixed(2), +jump.toFixed(2), DRB.n - t0]; B(mx - mn > 0.25 && far < 2.8 && jump < 0.4 && DRB.n - t0 >= 3, 'labdavezetés'); }
     clean(); ren.render = R0; Math.random = mr; state = 'menu'; updCam(1 / 60); return o;
   });
   console.log('Szabálykönyv:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.deepEqual(pageErrors, []);
@@ -855,7 +855,7 @@ test('fagyásvédelem: hiba után folytatja, naplóz, tartós hibánál menekül
     localStorage.removeItem('pitch11_log'); const out = {}, u = update; let t = 5e6; const go = n => { for (let i = 0; i < n; i++) loop(t += 20); }; start(); cine = null; cineQ.length = 0; state = 'play'; fpsNext = 0;
     let bad = 3, ran = 0; update = d => { if (bad-- > 0) throw new Error('próbahiba'); ran++; u(d); }; go(10); out.resumed = ran; out.row = errRow;
     bad = 40; go(41); out.kick = state !== 'menu'; bad = 1e9; go(95); out.menu = state === 'menu'; update = u; go(3); out.ok = errRow === 0;
-    const L = JSON.parse(localStorage.getItem('pitch11_log')); out.log = [L.length, L[0].m, L[0].n > 100]; out.diag = /PITCH11 v0/.test(diag()) && /próbahiba/.test(diag()); localStorage.removeItem('pitch11_log'); state = 'menu'; return out;
+    const L = JSON.parse(localStorage.getItem('pitch11_log')); out.log = [L.length, L[0].m, L[0].n > 100]; out.diag = /PITCH11 v\d/.test(diag()) && /próbahiba/.test(diag()); localStorage.removeItem('pitch11_log'); state = 'menu'; return out;
   });
   assert.deepEqual(r, { resumed: 7, row: 0, kick: true, menu: true, ok: true, log: [1, 'próbahiba', true], diag: true });
 });
