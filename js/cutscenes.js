@@ -104,8 +104,8 @@ function toTunnel(p){const x=(p.team?0.95:-0.95)+((p.i%3)-1)*0.32;if(p.tnT!==cin
  if(p.tnI)steer(p,x,-(HH+24),v);else steer(p,x,-(HH-0.4),v)}
 // A kamera sosem megy bele senkibe: oldalra kitér előle
 function camClear(P){if(P.y>2.35)return P;for(let n=0;n<2;n++)for(const o of[...coaches,...players,...extras,...refs]){if(!o||o.out||!o.g||!o.g.visible||o.pos.y>1)continue;const m=coaches.includes(o)?1.25:0.85,x=P.x-o.pos.x,z=P.z-o.pos.z,d=hyp(x,z);if(d<m){const k=(m-d)/(d||0.01);if(d<0.02){P.x+=m}else{P.x+=x*k;P.z+=z*k}}}return P}
-// Önműködő továbblépés: az átvezetők mindig végigmennek; a szünet ennyi másodperc után, az épp futó jelenet végén lép tovább (0: soha)
-let autoSk=20;try{const v=localStorage.getItem('pitch11_autoskip');if(v!==null)autoSk=+v}catch(e){}if(window.LDSYNC)autoSk=0;
+// Önműködő továbblépés: az átvezetők mindig végigmennek; a szünet a jelenetsora végén lép tovább (0: soha)
+let autoSk=20;try{const v=localStorage.getItem('pitch11_autoskip');if(v!==null)autoSk=+v?20:0}catch(e){}if(window.LDSYNC)autoSk=0;
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
 function playCine(shots,end,min=5){for(const q of shots)if(!q.cam)q.cam=()=>[cam.position.clone(),camLook.clone()];const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
  cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden';cineCut()}
