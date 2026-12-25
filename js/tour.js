@@ -1,81 +1,84 @@
-// PITCH11 – Nagy tornák: saját kontinentális bajnokok sorozata, világtorna és Európa-torna (kitalált nevek, jelképek és játékosok)
+// PITCH11 – Nagy tornák: saját kontinentális bajnokok sorozata, világtorna és Európa-torna (kitalált nevek és jelképek)
 // k: név, rövid leírás, színek (kiemelő, sötét, világos háttér), a győztesek felirata, himnusz-csúcs másodperce
 const TUR={
  cl:{n:'CONTINENTAL CROWN',s:'36 clubs · 8 matchdays · two-legged knockouts',y:'CLUB FOOTBALL',ac:'#9fd8ff',d:'#0a0b2e',l:'#4a2bd0',w:'CROWN WINNERS',tg:['36 CLUBS','ONE CONTINENT','ONE CROWN'],hit:12.6,rim:0x9fd8ff},
  wc:{n:'WORLD NATIONS TROPHY',s:'32 nations · 8 groups · last 16',y:'NATIONAL TEAMS',ac:'#ffd45e',d:'#04261f',l:'#0d8a5c',w:'WORLD CHAMPIONS',tg:['32 NATIONS','EIGHT GROUPS','ONE WORLD'],hit:13.3,rim:0xffd45e},
  eu:{n:'EUROPE NATIONS TROPHY',s:'24 nations · 6 groups · last 16',y:'NATIONAL TEAMS',ac:'#ff9b7a',d:'#0b1440',l:'#1c56d8',w:'CHAMPIONS OF EUROPE',tg:['24 NATIONS','SIX GROUPS','ONE EUROPE'],hit:13.05,rim:0xff9b7a}};
-// Nemzetek: név|kód|zászló|mez,nadrág,szám,minta,2. szín|erő|bőrtónusok|családnevek (kitalált játékosok, gyakori vezetéknevekkel). Az első 24 európai.
-const TUN=`Hungary|HUN|h c8303a fff 3f7a52|f4f4f4,2f6b45,b8303a,7,b8303a|78|0112|Bodnár Csonka Dudás Erdős Halmos Hegedűs Jakab Kerekes Lengyel Mohácsi Orosz Pásztor Rigó Somogyi Tarján Vadász Zsoldos Barta
-Germany|GER|h 111 d00 fc0|f2f2f2,151515,151515,6,d8b020|86|01123|Albrecht Brandt Dietrich Ebert Friedrich Graf Hartwig Jansen Keller Lorenz Mayer Naumann Pohl Reinhardt Seidel Thoma Ullrich Wendt
-France|FRA|v 0b4fa3 fff e8414a|1b3f9c,f2f2f2,ffffff,7,d8303c|88|013455|Aubert Blanchet Carpentier Delorme Fabre Garnier Joly Lacroix Marchand Noël Perrin Renaud Sabatier Tessier Vidal Diabaté Koné Traoré
-Italy|ITA|v 0a8f4a fff cf2f3a|2f6fd0,f2f2f2,ffffff,8,1d4fa8|85|0112|Amato Barone Caruso De Santis Esposito Ferrara Gallo Leone Marini Neri Orlando Pagano Rinaldi Serra Testa Valenti Vitale Longo
-Spain|ESP|e aa1e24 f3c21b|c4232d,1d2b57,f3c21b,10,f3c21b|87|01223|Aguirre Benítez Calvo Domínguez Escudero Fuentes Garrido Herrero Iglesias Lozano Molina Navarro Ortega Prieto Rubio Salazar Vega Zamora
-Portugal|POR|w 0b6b3c d8302a|a81f2c,14603c,f3d060,3,14603c|86|01233|Almeida Barbosa Cardoso Duarte Esteves Figueira Gouveia Lourenço Machado Nogueira Pacheco Queirós Ribeiro Sampaio Tavares Vaz Moreira Correia
-Netherlands|NED|h b3202c fff 21468b|f0702a,f0702a,ffffff,2,d85a18|85|01345|Bakker Boersma Dekker Hendriks Jacobs Kuipers Maas Mulder Peters Postma Smits Verbeek Vermeer Visser Vos Willems Zijlstra Kroon
-Belgium|BEL|v 111 fbd925 e8303c|b81f2c,151515,f3d050,4,151515|83|01345|Claes Declercq Desmet Dubois Goossens Hermans Janssens Lambert Leclercq Maes Martens Mertens Pauwels Peeters Simons Thijs Wouters Segers
-England|ENG|p fff cf2030|f4f4f4,1c2b58,1c2b58,9,9fb8e0|87|01345|Ashworth Barlow Carter Dawson Ellison Fletcher Gibson Hartley Jennings Knight Lawson Marsden Norris Osborne Parkin Radford Sutton Whitaker
-Scotland|SCO|z 1a5fb4 fff|1b2a55,f2f2f2,ffffff,6,3a5a9a|77|0011|Abernethy Buchanan Cairns Drummond Erskine Forsyth Galbraith Innes Kerr Lennox MacLean Munro Nairn Paterson Rennie Sinclair Urquhart Wallace
-Austria|AUT|h e03340 fff e03340|d02a38,f2f2f2,ffffff,0,ffffff|79|0113|Auer Brunner Ebner Fuchs Gruber Haider Kofler Lechner Moser Nagl Pichler Reiter Steiner Thaler Unger Wallner Zauner Egger
-Switzerland|SUI|q d8282f fff|d02430,d02430,ffffff,8,a81a26|80|0123|Aebi Baumann Bühler Frei Gerber Hofer Imhof Keller Lüthi Meier Odermatt Ruf Schmid Tanner Vogel Wyss Zbinden Rossi
-Croatia|CRO|h e03038 fff 24408e|f2f2f2,24408e,24408e,1,e03038|83|0112|Babić Cindrić Dujmović Filipović Grgić Horvat Jurić Knežević Lončar Marić Novak Pavlović Radić Šarić Tomić Vuković Zorić Božić
-Poland|POL|h fff d8203c|f2f2f2,d02a3c,d02a3c,5,d02a3c|78|0011|Adamczyk Baran Cieślak Dudek Górski Jankowski Kaczmarek Lis Mazur Nowicki Olszewski Pawlak Rutkowski Sikora Tomczak Urban Wilk Zając
-Czechia|CZE|t fff d02030 1a4a8c|c8283a,f2f2f2,ffffff,10,1a4a8c|78|0011|Beneš Černý Dvořák Fiala Hájek Jelínek Kolář Kučera Malý Novotný Pokorný Růžička Sedláček Šimek Tichý Urbánek Veselý Zeman
-Denmark|DEN|n c82038 fff|c42a3a,f2f2f2,ffffff,2,d84a58|82|0113|Andreasen Bech Clausen Dahl Frandsen Gregersen Holm Iversen Juhl Kjær Lund Madsen Nørgaard Østergaard Rask Skov Thomsen Winther
-Sweden|SWE|n 1f6fb4 fcd116|f4d02a,1f56a0,1f56a0,0,1f56a0|79|0114|Åberg Bergström Dahlin Ekström Forsberg Gustavsson Hedlund Isaksson Jönsson Karlsson Lindgren Nyström Olofsson Persson Sandberg Törnqvist Vikström Wallin
-Norway|NOR|n c8283a 1a3a78 fff|c8283a,1a3a78,ffffff,4,1a3a78|80|0113|Aasen Bakke Dahlen Eide Fossum Gundersen Haugen Johansen Knutsen Lie Moen Nygård Olsen Ruud Solberg Strand Vik Østby
-Ukraine|UKR|h 2a68c8 fad232|f8d838,2a68c8,2a68c8,9,2a68c8|79|0011|Bilyk Chernenko Danylenko Fedorenko Hrytsenko Ivanchuk Klymenko Kravets Lysenko Marchuk Oliynyk Petrenko Romaniuk Savchuk Tkachuk Vasylenko Yarosh Zinchuk
-Romania|ROU|v 1c3f94 fcd116 d02030|f2cc28,1c3f94,1c3f94,0,1c3f94|77|0112|Albu Barbu Cojocaru Dobre Enache Florea Georgescu Ionescu Lungu Manea Neagu Oprea Popa Rusu Stoica Tudor Ungureanu Vlad
-Türkiye|TUR|c e02030 fff|f2f2f2,c8202e,c8202e,7,c8202e|80|1122|Aksoy Bulut Çetin Doğan Erdem Güneş Kaplan Koç Öztürk Polat Şahin Taş Uçar Yıldız Aydın Kurt Özkan Sarı
-Greece|GRE|g 1e62b0 fff|f2f2f2,1e62b0,1e62b0,2,8fb8e8|76|0112|Angelopoulos Christou Dimou Fotiou Galanis Ioannou Kalogeros Lambrou Makris Nikolaou Oikonomou Pappas Rallis Sideris Tsakiris Vasiliou Xenakis Zervas
-Ireland|IRL|v 169b62 fff ff883e|1f8a50,f2f2f2,ffffff,4,f08838|75|0013|Brennan Byrne Callaghan Doyle Farrell Gallagher Hogan Kavanagh Lynch Maguire Nolan O'Dwyer O'Rourke Quinn Rooney Sheehan Tierney Whelan
-Serbia|SRB|h c83040 1c3f7c fff|b8283a,1c3f7c,ffffff,8,8a1c2c|80|0112|Antić Bogdanović Cvetković Đorđević Filipović Gajić Ilić Jovanović Kostić Lazić Milošević Nikolić Obradović Perić Ristić Stanković Todorović Živković
-Argentina|ARG|h 7ab8e8 fff 7ab8e8|8cc4ec,1c2b4a,1c2b4a,1,f4f4f4|88|01122|Acosta Bustos Cabrera Domenech Echeverría Ferreyra Giménez Ibarra Ledesma Maidana Ojeda Peralta Quiroga Roldán Sosa Toledo Villalba Zárate
-Brazil|BRA|b 12a04a fbdc2a 1f3c8c|f6d92c,2856b0,1c7a40,0,1c7a40|88|1234555|Araújo Batista Cavalcante Damasceno Evangelista Freitas Guimarães Lacerda Mendonça Nascimento Oliveira Pimentel Rezende Siqueira Teixeira Vasconcelos Xavier Brito
-Uruguay|URU|g 4a90d8 fff|6ab0e4,151515,ffffff,6,8cc8f0|82|01123|Alonso Bentancor Cáceres Delgado Etcheverry Fagúndez González Hernández Larrosa Methol Olivera Píriz Recoba Silveira Techera Umpiérrez Varela Zabala
-Colombia|COL|e2 fcd116 1c3f94 d02030|f6d030,1c3f94,1c3f94,8,e8a818|82|12345|Arango Bedoya Castaño Duque Echavarría Gaviria Hoyos Jaramillo Londoño Mejía Ospina Quintana Restrepo Saldarriaga Tobón Uribe Velásquez Zuluaga
-Chile|CHI|t2 fff d02030 1c3f94|c82434,1c3f94,ffffff,0,1c3f94|77|1223|Arancibia Bravo Carrasco Donoso Espinoza Figueroa Gallardo Henríquez Leiva Morales Núñez Orellana Parra Riquelme Sepúlveda Tapia Valdés Zúñiga
-Mexico|MEX|v 0a7a4a fff d0202e|14714a,f2f2f2,ffffff,8,0c5234|80|1223|Aguilar Becerra Cervantes Delgadillo Escamilla Gallegos Huerta Juárez Lara Mondragón Noriega Olvera Padilla Rentería Sandoval Trejo Villaseñor Zepeda
-United States|USA|u b8283c fff 28386c|f2f2f2,28386c,28386c,2,d86070|80|0123455|Anderson Bennett Coleman Dixon Emerson Foster Griffin Hayes Jefferson Lawrence Mitchell Palmer Reynolds Sawyer Tucker Vaughn Webster Young
-Canada|CAN|v2 d82030 fff d82030|c8202c,c8202c,ffffff,3,8a1420|78|0123455|Beaulieu Campbell Dufour Fraser Gauthier Hughes Kowalski Lapointe MacKay Ouellet Pelletier Reid Singh Tremblay Underhill Wilson Bouchard Okafor
-Japan|JPN|o fff c8203c|24469c,f2f2f2,ffffff,6,4a70c8|81|1122|Aoki Endo Fujita Hasegawa Inoue Kato Kobayashi Matsuda Murakami Nakagawa Ogawa Saito Shimizu Takeda Ueno Watanabe Yamazaki Yoshioka
-South Korea|KOR|o2 fff d03040 1c4a9c|d83a44,1b2440,ffffff,9,1b2440|80|1122|Ahn Bae Cho Han Hong Jang Jeong Kang Kwon Lim Moon Noh Oh Ryu Seo Shin Yoon Yang
-Australia|AUS|a 1c2f6c fff d02030|f0c030,1c5a3c,1c5a3c,10,1c5a3c|76|0123|Atkinson Bradley Collins Dempsey Everett Finlay Goodwin Harding Irvine Jarvis Kendall Lachlan Mercer Newman Pritchard Rowe Stirling Tanner
-Morocco|MAR|s c42a34 1a7a4a|b8242e,14603c,ffffff,7,14603c|84|23344|Alaoui Benali Chraibi Daoudi El Fassi Filali Ghazi Haddad Idrissi Jabri Kabbaj Lahlou Mansouri Naciri Ouazzani Rahmani Slaoui Tazi
-Senegal|SEN|s2 0a8a48 fcd828 e02838|f2f2f2,f2f2f2,0a8a48,7,0a8a48|82|4555|Ba Badji Camara Diagne Diatta Diouf Fall Faye Guèye Kane Mbaye Ndiaye Niang Sall Samb Sarr Seck Thiam
-Nigeria|NGA|v 0a8a50 fff 0a8a50|1a9a58,f2f2f2,ffffff,2,0f6a3c|81|4555|Abiola Adebayo Bello Chukwu Danjuma Eze Ibekwe Igwe Lawal Nwosu Obi Ogunleye Okoro Olawale Oyelaran Sanni Uche Yakubu
-Ghana|GHA|s3 d02030 fcd116 0a6a3c|f2f2f2,f2f2f2,151515,6,d8b030|78|4555|Acheampong Addo Agyeman Amoah Ansah Antwi Asante Boakye Danso Gyamfi Kwarteng Mensah Nkrumah Ofori Osei Owusu Quaye Yeboah
-Ivory Coast|CIV|v f08a28 fff 0a9a60|f08a28,f2f2f2,ffffff,3,0a8a58|80|4555|Aka Bamba Coulibaly Dembélé Fofana Gnahoré Kacou Konan Kouamé Kouassi Loba N'Dri Ouattara Sanogo Soro Tanoh Yao Zokora
-Egypt|EGY|h d0202c fff 151515|c0202c,f2f2f2,ffffff,8,151515|79|23344|Abdallah Badawi Darwish El Sayed Fahmy Gaber Hafez Ibrahim Kamal Labib Mahrous Naguib Osman Ragab Shawky Taha Wahba Zaki
-Algeria|ALG|v3 0a7a48 fff d02838|f2f2f2,f2f2f2,0a7a48,10,0a7a48|79|22344|Amrani Belkacem Cherif Djebbar Ferhat Guerfi Hamidi Kaci Larbi Meziane Nouri Ouali Rahal Saadi Tounsi Yahiaoui Zerrouki Brahimi`;
+// Nemzetek: név|kód|zászló|mez,nadrág,szám,minta,2. szín|18 játékos (11 kezdő + 7 csere). Az első 24 európai.
+const TUN=`Hungary|HUN|h c8303a fff 3f7a52|f4f4f4,2f6b45,b8303a,7,b8303a|Dibusz82b*,Kerkez84b*,Orbán85b*,Szalai80b*,Négo79e*,Schäfer81b*,Styles79b*,Szoboszlai89b*,Gazdag79b*,Varga82b*,Sallai83b*,Tóth B.79b*,Bolla77b*,Dárdai77b,Nagy Á.79b*,Tóth A.80b*,Lukács78a,Bárány75b
+Germany|GER|h 111 d00 fc0|f2f2f2,151515,151515,6,d8b020|Baumann84b,Raum85b,Tah87e,Schlotterbeck86b,Kimmich88b,Pavlović85b,Goretzka84c,Wirtz90b*,Musiala89d,Havertz85b*,Sané85d,Nübel82b,Anton83b,Mittelstädt83b,Stiller84b,Nmecha84e,Woltemade84b,Gnabry84d
+France|FRA|v 0b4fa3 fff e8414a|1b3f9c,f2f2f2,ffffff,7,d8303c|M. Maignan87e*,Hernández85b*,Saliba85e*,Upamecano88f*,Koundé87e,Tchouaméni87e*,Rabiot85b,Olise90d*,Barcola85d*,Mbappé90d*,Dembélé88e*,Samba82e,Konaté88e*,Digne82b,Camavinga84e*,M. Koné84e,D. Doué87e*,Thuram87e*
+Italy|ITA|v 0a8f4a fff cf2f3a|2f6fd0,f2f2f2,ffffff,8,1d4fa8|Donnarumma86b*,Dimarco84b*,Bastoni85b*,Calafiori85b*,Di Lorenzo85b,Barella86b*,Locatelli82b*,Tonali87b,Zaccagni85b*,Kean85e,Politano85b*,Vicario85b*,Mancini85b*,Cambiaso83b,Frattesi83b,Rovella82b,Retegui84b,Raspadori82b
+Spain|ESP|e aa1e24 f3c21b|c4232d,1d2b57,f3c21b,10,f3c21b|Unai Simón87b,Cucurella87b*,Cubarsí88b*,Laporte89b*,Porro88b*,Rodri90b*,Zubimendi87b,Pedri83b*,Williams Jr87e*,Oyarzabal88b*,Lamine Yamal89d*,Raya87b*,Huijsen85b,Grimaldo84b*,Fermín84b*,Merino86b,Ferran85b*,D. Olmo86b
+Portugal|POR|w 0b6b3c d8302a|a81f2c,14603c,f3d060,3,14603c|Costa84b*,Mendes90e*,Rúben88b*,Inácio84c,Cancelo84d,Vitinha87b*,Neves85b*,B. Fernandes87b*,Leão86e*,Ronaldo91c*,Bernardo87b*,José Sá81b,Dalot83b,R. Veiga82d,Rúben Neves83b,Palhinha83c,G. Ramos87b*,P. Neto85b
+Netherlands|NED|h b3202c fff 21468b|f0702a,f0702a,ffffff,2,d85a18|Verbruggen85b,Aké84d,Virgil87d*,Van de Ven87b*,Dumfries88e*,F. de Jong87b*,Gravenberch86e*,Reijnders87c*,Gakpo87d*,Depay83d,Malen84e,Flekken81b,Timber85e,De Ligt84a,Q. Timber82e,Simons85d,Weghorst80b,Kluivert85d*
+Belgium|BEL|v 111 fbd925 e8303c|b81f2c,151515,f3d050,4,151515|Courtois91a*,De Cuyper82b,Theate82b,Debast81b,Castagne81b,Onana84e,Tielemans85b,De Bruyne86a*,Doku86e*,Lukaku84f*,Trossard89b*,Lammens83b*,Meunier80b,Faes79c,Vanaken86b*,Raskin80b,Openda85d*,De Ketelaere83a
+England|ENG|p fff cf2030|f4f4f4,1c2b58,1c2b58,9,9fb8e0|Pickford86a,Spence82e,Guéhi86e,Konsa84e,R. James86d,Rice83b*,E. Anderson84b,Bellingham90d*,Gordon84b*,Kane86b*,Saka86e*,D. Henderson82b,Stones85b*,Livramento83d,Wharton83b,Rogers85d,Rashford83e*,Watkins88e*
+Scotland|SCO|z 1a5fb4 fff|1b2a55,f2f2f2,ffffff,6,3a5a9a|Gunn78b,Robertson82b*,J. Souttar77b,McKenna78b,Hickey79b,McTominay85b*,Gilmour81b,McGinn82b,Doak78b,C. Adams78d,Christie80a,L. Kelly75b,Tierney82b*,Hanley76b,L. Ferguson80b,McLean76b,Dykes76b,Shankland77b
+Austria|AUT|h e03340 fff e03340|d02a38,f2f2f2,ffffff,0,ffffff|A. Schlager79b,Mwene78e,Alaba82e,Danso81e,Posch79b,Laimer83b*,Seiwald80b,Sabitzer82b,Baumgartner82b,Arnautović79c,R. Schmid80b,Pentz77b,Lienhart79b,Friedl78b,X. Schlager81b,P. Wimmer78b,Gregoritsch79b,Kalajdžić77b
+Switzerland|SUI|q d8282f fff|d02430,d02430,ffffff,8,a81a26|Kobel87b,R. Rodríguez79c,Akanji87e*,Elvedi86b*,Widmer78b,Xhaka85b*,Zakaria87e*,Freuler82b,R. Vargas81d,Embolo86f*,Ndoye84e,Mvogo79e,Amenda79e,Zesiger77b,Rieder80b,Jashari81c,Amdouni80c,Manzambi81e
+Croatia|CRO|h e03038 fff 24408e|f2f2f2,24408e,24408e,1,e03038|Livaković81b,Gvardiol86b*,Šutalo81b,Ćaleta-Car79b,Stanišić82b,Modrić91b*,Kovačić83b,P. Sučić82b,Perišić85b*,Budimir83b,Kramarić81b,Kotarski78b,Pongračić79b,Sosa78b,Baturina82b,M. Pašalić82b,Matanović79b,Fruk79b
+Poland|POL|h fff d8203c|f2f2f2,d02a3c,d02a3c,5,d02a3c|Skorupski81b,Kiwior81b,Bednarek81b,Wiśniewski77b,Cash83b,Zieliński84b,S. Szymański81b,Piotrowski78b,Zalewski80c,Lewandowski85b*,J. Kamiński80b,Drągowski78b,Bereszyński76b,Ziółkowski78b,Moder79b,Slisz77b,Świderski78b,Piątek79b
+Czechia|CZE|t fff d02030 1a4a8c|c8283a,f2f2f2,ffffff,10,1a4a8c|Kovář80b,D. Jurásek77b,Hranáč78b,Krejčí83b*,Coufal79b,Souček83b*,Sadílek77b,Provod79b,P. Šulc81b,Schick85b,Hložek79b,Staněk79b,D. Zima77b,Holeš79b,V. Černý79b,Červ78b,Chorý78b,Kuchta77b
+Denmark|DEN|n c82038 fff|c42a3a,f2f2f2,ffffff,2,d84a58|Hermansen80b,Mæhle81b,Christensen86b*,Andersen84b*,R. Kristensen80b,Højbjerg85b,Hjulmand86b,Eriksen81b,Damsgaard82b,Højlund84b,Skov Olsen80b,F. Jørgensen79b,Vestergaard78b,Dorgu83e,C. Nørgaard82b,O'Riley82b,Dreyer81b,Wind82b
+Sweden|SWE|n 1f6fb4 fcd116|f4d02a,1f56a0,1f56a0,0,1f56a0|V. Johansson78b,Gudmundsson81b,Hien82e,Lindelöf80b,Holm85b*,Ayari80c,Bergvall82b,Karlström79b,Elanga82e,Gyökeres86b*,Isak86e*,Nordfeldt76b,Starfelt78b,Lagerbielke77b,Svanberg80b,H. Larsson80b,Nygren79b,Bardghji80c
+Norway|NOR|n c8283a 1a3a78 fff|c8283a,1a3a78,ffffff,4,1a3a78|Nyland80b,Møller Wolfe79b,Ajer81b,Heggem79b,Ryerson83b,Ødegaard86a*,Berge82b,P. Berg81b,Nusa85e*,Haaland89a*,Sørloth85b,Selvik77b,Østigård79b,Langås77b,Thorstvedt79b,Aursnes82b,Bobb82e,Strand Larsen82b
+Ukraine|UKR|h 2a68c8 fad232|f8d838,2a68c8,2a68c8,9,2a68c8|Trubin83b*,Mykolenko81b,Zabarnyi84b,Matviyenko80b,Konoplia78b,Sudakov82b,Shaparenko79b,Yarmoliuk80b,Hutsuliak78b,Dovbyk82b,Tsyhankov83b,Lunin82b,Zinchenko82b*,Svatok77b,Malinovskyi80b,Kaliuzhnyi78b,Yaremchuk79b,Zubkov78b
+Romania|ROU|v 1c3f94 fcd116 d02030|f2cc28,1c3f94,1c3f94,0,1c3f94|Moldovan77b,Bancu77b,Drăgușin81b,Burcă77b,Rațiu82b,R. Marin79b,M. Marin78b,Stanciu79b,F. Coman78b,Drăguș77b,Man80b,Târnovanu77b,Popescu76b,Racovițan75b,Hagi79b,Screciu76b,Mihăilă78b,Bîrligea77b
+Türkiye|TUR|c e02030 fff|f2f2f2,c8202e,c8202e,7,c8202e|Çakır82c,Kadıoğlu84b,Demiral81b,Bardakcı81b,Z. Çelik81b,Çalhanoğlu86c*,Kökçü84b,Güler86b*,Yildiz86b*,Aktürkoğlu82b,B. Yılmaz83d,Günok79b,Söyüncü80b,Müldür79b,Yüksek80b,Özcan78b,Akgün81b,Uzun81b
+Greece|GRE|g 1e62b0 fff|f2f2f2,1e62b0,1e62b0,2,8fb8e8|Vlachodimos79b,Tsimikas80b,Mavropanos80b,Koulierakis80b,Vagiannidis79b,Zafeiris79b,Mouzakitis80b,Konstantelias85b*,Tzolis83b,Pavlidis84b,Masouras77b,Tzolakis80b,Retsos80b,Hatzidiakos77b,Siopis77b,Bakasetas79b,Ioannidis82b,Karetsas82b
+Ireland|IRL|v 169b62 fff ff883e|1f8a50,f2f2f2,ffffff,4,f08838|Kelleher83b,Brady77b,N. Collins81b,O'Shea79d,Coleman83a*,Cullen79b,Molumby77b,Azaz79c,Ogbene77e,Parrott85b*,E. Ferguson80b,Bazunu78e,Scales78b,J. O'Brien80b,J. Knight77b,Smallbone76b,Idah77e,M. Johnston76b
+Serbia|SRB|h c83040 1c3f7c fff|b8283a,1c3f7c,ffffff,8,8a1c2c|P. Rajković79b,Terzić77b,Milenković84b*,S. Pavlović83b,Nedeljković78b,Lukić80b,Samardžić81b,Gudelj79b,Kostić85b*,Vlahović85b*,A. Živković80b,Đ. Petrović82b,Veljković78b,S. Babić77b,I. Ilić79b,Maksimović77b,Jović79b,A. Mitrović82b
+Argentina|ARG|h 7ab8e8 fff 7ab8e8|8cc4ec,1c2b4a,1c2b4a,1,f4f4f4|E. Martínez87b,Tagliafico82b,C. Romero87b,Lisandro85b,Molina83b,De Paul84c,Enzo86b*,Mac Allister91b*,N. González83b,J. Álvarez87b*,Messi88b*,Rulli82b,Otamendi82b,Balerdi81c,Lo Celso87b*,Paredes82b,Lautaro87c*,Almada83c
+Brazil|BRA|b 12a04a fbdc2a 1f3c8c|f6d92c,2856b0,1c7a40,0,1c7a40|Alisson85b*,Douglas Santos81d,Gabriel87e*,Marquinhos86d*,Wesley82d,Casemiro83d*,Bruno G.87c,Paquetá84d,Vini Jr.89f*,João Pedro87d*,Raphinha91d*,Ederson85b,Militão86e,Bremer84f*,Andrey Santos83d,Fabinho82d,Cunha84d*,Estêvão86d
+Uruguay|URU|g 4a90d8 fff|6ab0e4,151515,ffffff,6,8cc8f0|Rochet79b,M. Olivera82b,R. Araújo84e*,J. Giménez83b,G. Varela78b,Valverde88b,Ugarte82b,Bentancur83b,M. Araújo82c,Núñez85c*,Pellistri79b,Mele77b,S. Cáceres79b,Viña78b,De la Cruz81d,De Arrascaeta83b,F. Viñas79b,Canobbio78b
+Colombia|COL|e2 fcd116 1c3f94 d02030|f6d030,1c3f94,1c3f94,8,e8a818|C. Vargas79c,Mojica81d,D. Sánchez83e,Lucumí83e,D. Muñoz84d,Lerma82e,R. Ríos83d,J. Rodríguez82c,Díaz83d*,L. Suárez84d,J. Arias82e,D. Ospina77d,Mina80f,Machado79e,K. Castaño79d,J. Quintero79d,J. Córdoba82f,Durán82f
+Chile|CHI|t2 fff d02030 1c3f94|c82434,1c3f94,ffffff,0,1c3f94|Vigouroux77d,G. Suazo78d,Maripán79c,Kuscevic77b,Hormazábal76c,Pulgar80d,R. Echeverría78b,D. Osorio80d,Cepeda78d,Brereton Díaz78b,A. Sánchez80d,G. Arias76b,I. Román77b,P. Díaz78c,Loyola78c,D. Valdés78c,Tapia77d,V. Dávila77c
+Mexico|MEX|v 0a7a4a fff d0202e|14714a,f2f2f2,ffffff,8,0c5234|Malagón79c,Gallardo78d,C. Montes80c,J. Vásquez81c,Jorge Sánchez79c,E. Álvarez82c,L. Romo79c,M. Ruiz81c,R. Alvarado79c,R. Jiménez82c,H. Lozano80c,Rangel77c,I. Reyes78c,Angulo76c,O. Pineda78c,B. Gutiérrez78b,S. Giménez81b,A. Vega79c
+United States|USA|u b8283c fff 28386c|f2f2f2,28386c,28386c,2,d86070|Freese78b,Robinson85d*,C. Richards82e,Ream78b,Dest81d,Adams86d*,McKennie82e*,Tillman82e,Pulisic89b*,Balogun84e,Weah81e,M. Turner78b,A. Freeman79e,M. McKenzie78e,Musah79e,Reyna79c,Pepi81c,Aaronson79b
+Canada|CAN|v2 d82030 fff d82030|c8202c,c8202c,ffffff,3,8a1420|Crépeau77b,A. Davies86f,Bombito79f,Cornelius78e,A. Johnston81b,Eustáquio81b,I. Koné80f,A. Ahmed78e,T. Buchanan81f,David86f*,Larin79f,St. Clair78e,De Fougerolles77b,Laryea78f,N. Saliba78e,J. Osorio77c,Oluwaseyi78f,Millar77b
+Japan|JPN|o fff c8203c|24469c,f2f2f2,ffffff,6,4a70c8|Z. Suzuki82e,H. Ito82b,Itakura82b,T. Watanabe80b,Sugawara80b,Endo82b,Kamada83b,Kubo85b,Mitoma84b*,Ueda83b,Doan84b,Osako77b,Tomiyasu81b,Y. Nakayama77b,A. Tanaka81b,K. Sano82b,Maeda82c,Minamino81b
+South Korea|KOR|o2 fff d03040 1c4a9c|d83a44,1b2440,ffffff,9,1b2440|Kim Seung-gyu78b,Lee Tae-seok77b,Kim Min-jae86b,Kim Ju-sung77b,Seol Young-woo79b,Hwang In-beom80b,Castrop79b,Lee85b*,Son86b,Oh Hyeon-gyu80b,Hee-Chan83b*,Jo Hyeon-woo78b,Cho Yu-min76b,Park Jin-seob77b,Paik Seung-ho79b,Lee Jae-sung81b,Cho Gue-sung79b,Yang Hyun-jun78b
+Australia|AUS|a 1c2f6c fff d02030|f0c030,1c5a3c,1c5a3c,10,1c5a3c|M. Ryan79b,Behich77b,Burgess76b,Souttar82b*,Italiano77b,J. Irvine79b,A. O'Neill76b,McGree77b,Irankunda78f,M. Touré77e,Boyle76d,Gauci75b,Circati78b,Bos79b,Metcalfe77b,Hrustic76b,Duke76b,C. Goodwin77b
+Morocco|MAR|s c42a34 1a7a4a|b8242e,14603c,ffffff,7,14603c|Bounou86c,Mazraoui84c,Aguerd83c,El Yamiq78c,Hakimi90d*,S. Amrabat81d,Ounahi83c,El Khannouss83c,Abde85d*,El Kaabi85d*,Brahim84c*,Munir77c,Masina79d,Salah-Eddine79c,El Aynaoui83c,Saibari83d,En-Nesyri83d,Akhomach80c
+Senegal|SEN|s2 0a8a48 fcd828 e02838|f2f2f2,f2f2f2,0a8a48,7,0a8a48|É. Mendy83f,E. M. Diouf82e,Koulibaly83f,Niakhaté82f,K. Diatta81f,I. Gueye82f,P. M. Sarr83f,P. Gueye84e,Mané84f,N. Jackson84f,Sarr87f*,M. Diaw76f,A. Seck78f,Jakobs79e,L. Camara83f,H. Diarra82f,I. Ndiaye84e,I. Mbaye80e
+Nigeria|NGA|v 0a8a50 fff 0a8a50|1a9a58,f2f2f2,ffffff,2,0f6a3c|Nwabali78f,Bassey83e,Ajayi78e,Fredrick78f,Osayi-Samuel79e,Ndidi82f,Iwobi84e,Onyeka79f,Lookman89f*,Osimhen89f,Chukwueze81f,Uzoho74f,Aina82f,Onyemaechi78f,Onyedika81f,Dele-Bashiru79e,A. Adams82f,M. Simon82f
+Ghana|GHA|s3 d02030 fcd116 0a6a3c|f2f2f2,f2f2f2,151515,6,d8b030|Ati-Zigi77f,G. Mensah78f,Salisu81f,Adjetey78f,Lamptey79e,Partey82f,Yirenkyi78f,Kudus84f*,Fatawu80f,J. Ayew80f,Semenyo87e*,Asare76f,Djiku79e,Seidu77f,Sibo76f,I. Sulemana78f,Williams85e*,K. Sulemana81f
+Ivory Coast|CIV|v f08a28 fff 0a9a60|f08a28,f2f2f2,ffffff,3,0a8a58|Y. Fofana81f,G. Konan79f,Ndicka84f,Kossounou82f,Singo83f,Kessié83f,I. Sangaré83f,S. Fofana81f,Diallo86f*,Guessand81e,Y. Diomande84f,Lafont79e,O. Diomandé83f*,G. Doué80e,Seri77f,Inao Oulaï79f,Adingra81f,Wahi80f
+Egypt|EGY|h d0202c fff 151515|c0202c,f2f2f2,ffffff,8,151515|El Shenawy79d,Fatouh76d,Abdelmonem79e,R. Rabia78d,Hany77d,Attia78d,Fathy77e,Zizo79d,Trézéguet79d,Marmoush84d*,M. Salah88d*,Shobeir77d,Y. Ibrahim77d,Hamdi76d,Ashour80d,Lasheen77d,M. Mohamed78e,I. Adel78d
+Algeria|ALG|v3 0a7a48 fff d02838|f2f2f2,f2f2f2,0a7a48,10,0a7a48|L. Zidane78c,Aït-Nouri84c,Bensebaini82c,Mandi79d,Belghali78c,Bennacer81d,Boudaoui80c,Aouar81c,Gouiri83c,Amoura83d,Mahrez83c,Guendouz76d,Belaïd77d,Hadjam79d,Chaïbi81c,Maza82b,Bounedjah79d,Hadj Moussa81c`;
 const TUWC='HUN GER FRA ITA ESP POR NED BEL ENG CRO SUI DEN POL SWE ARG BRA URU COL CHI MEX USA CAN JPN KOR AUS MAR SEN NGA GHA CIV EGY ALG'.split(' ');
-// Kiegészítő klubok a 36-os mezőnyhöz (kitaláltak): név|rövid|mez,nadrág,szám,minta,2.|erő
-const TUC=`Vienna Waltz|VIE|6a2c8c,f2f2f2,ffffff,3,8c4cb0|80
-Prague Towers|PRT|8a1f2c,f2f2f2,f3d060,1,601420|79
-Athens Owls|ATO|f0c830,151515,151515,1,151515|78
-Lisbon Caravels|LCA|12805a,f2f2f2,ffffff,2,f2f2f2|82
-Porto Harbour|PHA|2a5cb8,f2f2f2,ffffff,1,f2f2f2|82
-Amsterdam Canals|AMC|f2f2f2,f2f2f2,c8202e,10,c8202e|82
-Rotterdam Docks|RDO|c8202e,151515,ffffff,3,f2f2f2|79
-Brussels Stars|BRS|5a2ca0,5a2ca0,f3d060,0,f3d060|78
-Glasgow Thistles|GTH|1f8a50,f2f2f2,ffffff,2,f2f2f2|78
-Dublin Harps|DHA|14603c,f2f2f2,f3d060,8,f3d060|74
-Copenhagen Harbour|CPH|f2f2f2,1c3f94,1c3f94,0,1c3f94|79
-Stockholm Lights|STL|5ab0e8,151515,151515,6,8cd0ff|76
-Oslo Fjord|OSF|1c2f5c,f2f2f2,ffffff,4,c8202e|76
-Zurich Peaks|ZUP|f2f2f2,1c4a9c,1c4a9c,3,1c4a9c|77
-Istanbul Crescents|ISC|d8a020,a01c2c,a01c2c,3,a01c2c|81
-Belgrade Falcons|BEF|c8202e,f2f2f2,ffffff,1,f2f2f2|78
-Zagreb Foxes|ZAF|2a62c0,2a62c0,ffffff,5,1c2f6c|77
-Krakow Dragons|KRD|c8243a,f2f2f2,ffffff,7,f2f2f2|76
-Bucharest Wolves|BUW|1c2f7c,c8202e,ffffff,2,c8202e|75
-Helsinki Ice|HEI|bfe6f8,1c3f94,1c3f94,6,f2f2f2|73`;
+// Kiegészítő klubok a 36-os mezőnyhöz (kitaláltak): név|rövid|mez,nadrág,szám,minta,2.|célerő|hazai válogatott
+const TUC=`Vienna Waltz|VIE|6a2c8c,f2f2f2,ffffff,3,8c4cb0|80|AUT
+Prague Towers|PRT|8a1f2c,f2f2f2,f3d060,1,601420|79|CZE
+Athens Owls|ATO|f0c830,151515,151515,1,151515|78|GRE
+Lisbon Caravels|LCA|12805a,f2f2f2,ffffff,2,f2f2f2|82|POR BRA
+Porto Harbour|PHA|2a5cb8,f2f2f2,ffffff,1,f2f2f2|82|POR ARG
+Amsterdam Canals|AMC|f2f2f2,f2f2f2,c8202e,10,c8202e|82|NED
+Rotterdam Docks|RDO|c8202e,151515,ffffff,3,f2f2f2|79|NED BEL
+Brussels Stars|BRS|5a2ca0,5a2ca0,f3d060,0,f3d060|78|BEL
+Glasgow Thistles|GTH|1f8a50,f2f2f2,ffffff,2,f2f2f2|78|SCO
+Dublin Harps|DHA|14603c,f2f2f2,f3d060,8,f3d060|74|IRL
+Copenhagen Harbour|CPH|f2f2f2,1c3f94,1c3f94,0,1c3f94|79|DEN
+Stockholm Lights|STL|5ab0e8,151515,151515,6,8cd0ff|76|SWE
+Oslo Fjord|OSF|1c2f5c,f2f2f2,ffffff,4,c8202e|76|NOR
+Zurich Peaks|ZUP|f2f2f2,1c4a9c,1c4a9c,3,1c4a9c|77|SUI
+Istanbul Crescents|ISC|d8a020,a01c2c,a01c2c,3,a01c2c|81|TUR
+Belgrade Falcons|BEF|c8202e,f2f2f2,ffffff,1,f2f2f2|78|SRB
+Zagreb Foxes|ZAF|2a62c0,2a62c0,ffffff,5,1c2f6c|77|CRO
+Krakow Dragons|KRD|c8243a,f2f2f2,ffffff,7,f2f2f2|76|POL
+Bucharest Wolves|BUW|1c2f7c,c8202e,ffffff,2,c8202e|75|ROU
+Helsinki Ice|HEI|bfe6f8,1c3f94,1c3f94,6,f2f2f2|73|SWE NOR DEN`;
 const TUM={},tuH=s=>parseInt(s.length===3?[...s].map(x=>x+x).join(''):s,16);
-// Keret: 11 kezdő + 7 csere, mindig ugyanaz ugyanahhoz a csapathoz
-function tuSquad(c,names,sk){const r=rng(hsh(c.n)+91),N=[...names].map(v=>[r(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]),star=[9+(r()*2|0),5+(r()*3|0)],mk=(role,i,num,o)=>{const st=mkStats(r,o,role),L=genLook(r,role);L.sk=+sk[r()*sk.length|0];if(L.sk>2&&L.hc>1)L.hc=r()<.8?0:1;L.cap=i===6;return{role,name:N[i%N.length],num,st,look:L}};
- c.roster=F.map(([role],i)=>mk(role,i,NUMS[i],c.ovr+(star.includes(i)?5:0)));c.bench=['GK','D','D','M','M','F','F'].map((q,j)=>mk(q,11+j,12+j,c.ovr-4));return c}
-{const kit=(s,o)=>{const[c,sh,num,pt,c2]=s.split(',');return Object.assign(o,{c:tuH(c),sh:tuH(sh),num:tuH(num),pt:+pt,c2:tuH(c2)})};
- TUN.split('\n').forEach((l,i)=>{const[n,s,fl,k,o,sk,nm]=l.split('|');TUM[n]=tuSquad(kit(k,{n,s,fl,ovr:+o,eu:i<24,nat:1}),nm.split(/ (?=\p{Lu})/u).reduce((a,w)=>{const p=a[a.length-1];if(p==='De'||p==='El')a[a.length-1]=p+' '+w;else a.push(w);return a},[]),sk)});
- const all=Object.values(TUM).slice(0,24).map(c=>c.roster.concat(c.bench).map(p=>p.name));TUC.split('\n').forEach((l,i)=>{const[n,s,k,o]=l.split('|');TUM[n]=tuSquad(kit(k,{n,s,ovr:+o}),[0,5,9].flatMap((q,j)=>all[(i*5+q)%24].slice(j*6,j*6+6)),'01123345')})}
+// Valódi, aktív játékosok a válogatottakban: név + erő + bőrtónus (a–f); a csillagosok értékei és stílusjegyei a klubcsapatukból jönnek. Az arcok stilizáltak.
+const TUS7=['GK','D','D','M','M','F','F'],TUPO=['GK','LB','CB','CB','RB','CM','CM','CAM','LW','ST','RW','GK','CB','LB','CM','CAM','ST','LW'],tuRole=i=>i<11?F[i][0]:TUS7[i-11];
+function tuMan(w,i,B){const m=w.match(/^(.+?)(\d\d)([a-f])(\*?)$/),n=m[1],o=+m[2],role=tuRole(i),q=m[4]&&(B.get(n+role)||B.get(n)),r=rng(hsh(n)+17),num=i<11?NUMS[i]:i+1;if(q)return{role,name:n,num,pos:TUPO[i],club:q.cl,st:{...q.p.st},look:{...genLook(rng(hsh(n)),role),...(q.p.look||{}),cap:false}};
+ const st=mkStats(r,o,role),d=o-st.ovr;for(const k in st)if(k!=='ovr'&&(k!=='gk'||role==='GK'))st[k]=clamp(st[k]+d,20,97);st.dri=clamp((st.pas+(role==='D'?-4:4)),25,96);st.phy=clamp(o+(r()*14-8|0),45,95);st.ovr=o;const look=genLook(r,role);look.sk='abcdef'.indexOf(m[3]);if(look.sk>2)look.hc=0;else if(look.sk>1&&look.hc>2)look.hc=1;if(look.sk<3&&look.hs===5)look.hs=0;look.cap=false;return{role,name:n,num,pos:TUPO[i],club:'',st,look}}
+{const kit=(s,o)=>{const[c,sh,num,pt,c2]=s.split(',');return Object.assign(o,{c:tuH(c),sh:tuH(sh),num:tuH(num),pt:+pt,c2:tuH(c2)})},B=new Map(),av=L=>Math.round(L.reduce((s,p)=>s+p.st.ovr,0)/L.length),fin=(c,L)=>{L=L.map((p,i)=>({...p,num:i<11?NUMS[i]:i+1,look:{...p.look,cap:false}}));c.roster=L.slice(0,11);c.bench=L.slice(11);c.roster.slice(1).reduce((a,b)=>b.st.ovr>a.st.ovr?b:a).look.cap=true;c.ovr=av(c.roster);TUM[c.n]=c},P=[];
+ for(const c of CLUBS)for(const p of[...(c.roster||[]),...(c.bench||[])]){if(!p.legend&&!B.has(p.name+p.role))B.set(p.name+p.role,{p,cl:c.n});if(!p.legend&&!B.has(p.name))B.set(p.name,{p,cl:c.n})}
+ TUN.split('\n').forEach((l,i)=>{const[n,s,fl,k,nm]=l.split('|'),L=nm.split(',').map((w,j)=>{const p=tuMan(w,j,B);if(!w.endsWith('*'))P.push({p,s,u:0});return p});fin(kit(k,{n,s,fl,eu:i<24,nat:1}),L)});
+ // Az új klubok kerete: elsősorban a hazai válogatottból, a többi hely hasonló erejű, más klubban még nem szereplő játékosokból
+ for(const l of TUC.split('\n')){const[n,s,k,ov,H]=l.split('|'),o=+ov,h=H.split(' '),used=new Set();let hm=0;const L=[...Array(18)].map((_,i)=>{const role=tuRole(i),t=o-(i<11?0:4);let b=null,bv=1e9;for(const q of P)if(!q.u&&q.p.role===role&&!used.has(q.p.name)){const v=Math.abs(q.p.st.ovr-t)-(h.includes(q.s)&&hm<10?6:0)+(q.p.pos!==TUPO[i]?.5:0);if(v<bv){bv=v;b=q}}b.u=1;used.add(b.p.name);if(h.includes(b.s))hm++;return{...b.p,pos:TUPO[i],club:n}});fin(kit(k,{n,s}),L)}}
 // ---- Zászlók (egyszerűsítve, címer nélkül) és jelképek ----
 const tuFl={};function tuFlag(c){if(tuFl[c.n])return tuFl[c.n];const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.beginPath();g.moveTo(8,14);g.arcTo(94,14,94,82,8);g.arcTo(94,82,2,82,8);g.arcTo(2,82,2,14,8);g.arcTo(2,14,94,14,8);g.closePath();g.save();g.clip();g.translate(2,14);tuFlDraw(g,c.fl,92,68);g.restore();g.lineWidth=3;g.strokeStyle='#ffffffb0';g.stroke();return tuFl[c.n]=cv.toDataURL()}
 function tuFlDraw(g,fl,W,H){const[t,...q]=fl.split(' '),C=q.map(x=>'#'+x),R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x*W,y*H,w*W+.5,h*H+.5)},star=(c,x,y,r)=>{g.fillStyle=c;g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.4:r;g.lineTo(x*W+Math.cos(a)*k*H,y*H+Math.sin(a)*k*H)}g.fill()},disc=(c,x,y,r,a=0,b=7)=>{g.fillStyle=c;g.beginPath();g.arc(x*W,y*H,r*H,a,b);g.fill()},tri=(c,x)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(x*W,H/2);g.lineTo(0,H);g.fill()},hs=n=>C.slice(0,n).forEach((c,i,A)=>R(c,0,i/A.length,1,1/A.length)),vs=n=>C.slice(0,n).forEach((c,i,A)=>R(c,i/A.length,0,1/A.length,1));
