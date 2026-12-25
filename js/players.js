@@ -30,17 +30,28 @@ function buildRig(L,kit,gk,num,name,cap){const k=L.h/1.8,bd=L.bd,b=new THREE.Gro
   const sh=new THREE.Group();sh.position.set(sd*0.24*bd,hy+0.53*k,0);sh.rotation.z=sd*0.15;b.add(sh);const el=new THREE.Group();el.position.y=-0.29*k;sh.add(el);arms.push(sh);elbows.push(el);const G=(x,y,z,q)=>{const g=new THREE.Group();g.position.set(x,y,z);q.add(g);return g},f1=G(0,-0.308*k,0.012,el),f2=G(0,-0.034*k,0.007,f1);fing.push([f1,f2,G(-sd*0.004,-0.258*k,0.028,el)])}
  if(num!==''){const nc=document.createElement('canvas');nc.width=nc.height=256;const n2=nc.getContext('2d');n2.fillStyle=hex(kit.num);n2.textAlign='center';let fs=38;const nm0=(name||'').toUpperCase();do{n2.font=`700 ${fs}px 'Barlow Condensed',system-ui`;fs-=2}while(n2.measureText(nm0).width>216&&fs>16);n2.fillText(nm0,128,54);n2.font="800 176px 'Barlow Condensed',system-ui";n2.fillText(num,128,214);
   const tx=new THREE.CanvasTexture(nc);tx.anisotropy=4;const g=new THREE.PlaneGeometry(0.3*bd,0.32*k,8,6),q=g.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i)/k+1.32,rx=(y>1.4?0.198:0.168+0.03*clamp((y-1.2)/0.2,0,1))*bd,rz=y>1.42?0.122-0.2*(y-1.45):y<1.25?0.121:0.129;q.setZ(i,rz*Math.sqrt(Math.max(0.05,1-(x/rx)**2))-0.002+0.004)}g.computeVertexNormals(); // a hát ívére simul
-  const nm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));nm.position.set(0,1.32*k,0);nm.rotation.y=Math.PI;b.add(nm)}if(kit.cr)kitFront(kit,b,bd,k,gk);
+  const nm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tx,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}));nm.position.set(0,1.32*k,0);nm.rotation.y=Math.PI;nm.userData.kn=1;b.add(nm)}if(kit.cr)kitFront(kit,b,bd,k,gk);
  const _d={b,det,on:true,rig:{fing,legs,knees,arms,elbows,head,face},body:{L,kit,gk,cap},m:null,hi:null,lo:null};DETS.push(_d);lodF=5;b.userData.det=_d;if(DETS.length>500)DETS=DETS.filter(d=>{let o=d.b;while(o.parent)o=o.parent;if(o===scene||d===_d)return true;bodyDrop(d);return false});
  return{b,legs,knees,arms,elbows,head,eyes,mouth}}
 // LOD: közelről részletes, távolról egyszerűbb háló; mindkettő egyetlen rajzolás
 const farMat=new THREE.MeshLambertMaterial({vertexColors:true,skinning:true}),farId=new THREE.Matrix4();
-function bodyDrop(d){for(const k of['hi','lo'])if(d[k]){scene.remove(d[k]);d[k].geometry.dispose();if(d[k].skeleton.dispose)d[k].skeleton.dispose();d[k]=null}d.m=null}
+const bodyFree=(d,k)=>{const m=d[k];if(m){scene.remove(m);m.geometry.dispose();if(m.skeleton.dispose)m.skeleton.dispose();d[k]=null}};
+function bodyDrop(d){for(const k of['hi','lo','hi2','lo2'])bodyFree(d,k);d.m=null}
+// ---- Melegítő: ugyanaz a játékos hosszú ujjú felsőben és nadrágban; a mez hálója közben megmarad ----
+const trCol=c=>{const h={},t={};new THREE.Color(c.c).getHSL(h);const w=h.l>.75;new THREE.Color(w?(c.num!==c.c?c.num:c.sh):c.c).getHSL(t);return{c:new THREE.Color().setHSL(t.h,Math.min(t.s,.72),clamp(t.l*.8,.13,.4)).getHex(),num:w?0xf2f2f2:c.num===c.c?c.sh:c.num}};
+const trKit=(k,bib)=>({...trCol(CLUBS[kits[k].ci]||kits[k]),...(bib?{c:0xc6e02a}:{}),sh:0x1b1f27,so:0xf2f2f2,full:1,pt:0,band:null,cr:null});
+function suitSet(p,on,bib){const d=p.b.userData.det,key=on?(bib?2:1):0;if(!d||(d.su||0)===key)return;if(d.m){scene.remove(d.m);d.m=null}
+ if(!d.su){d.k0=[d.body.kit,d.body.cap];d.hi2=d.hi;d.lo2=d.lo;d.hi=d.lo=null}else{bodyFree(d,'hi');bodyFree(d,'lo')}
+ d.su=key;if(on){d.body.kit=trKit(p.team,bib);d.body.cap=false}else{[d.body.kit,d.body.cap]=d.k0;d.hi=d.hi2;d.lo=d.lo2;d.hi2=d.lo2=null}
+ for(const o of d.b.children)if(o.userData.kn)o.visible=!on;if(inScene(d.b))bodyShow(d,false);lodF=5}
+const suitAll=(on,bib)=>{for(const p of players)suitSet(p,on,bib&&p.team===1)};
 function bodyShow(d,on){d.on=on;for(const o of d.det)o.visible=on;const k=on?'hi':'lo',m=d[k]||(d[k]=bodyMesh(d,on));if(d.m!==m){if(d.m)scene.remove(d.m);scene.add(m);d.m=m}m.visible=shown(d.b)}
 const inScene=o=>{while(o.parent)o=o.parent;return o===scene},shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
 STADX.push(...scene.children.slice(SC0));
-let DETS=[],lodF=0;function lodTick(){for(const d of DETS)if(d.m)d.m.visible=shown(d.b);if(++lodF%6)return;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let gone=false,lim=DR.q==='low'?81:DR.q==='med'?169:256;
- {const M=DR.q==='low'?7:DR.q==='med'?10:14,Q=[];for(const d of DETS){const e=d.b.matrixWorld.elements;d.q=(e[12]-cx)**2+(e[13]-cy)**2+(e[14]-cz)**2;if(d.q<lim)Q.push(d.q)}if(Q.length>M)lim=Q.sort((a,b)=>a-b)[M]} // tömegben csak a legközelebbiek kapnak részletes testet
+const LC={x:0,y:0,z:0,f:45}; // vágás után azonnal, különben hatodképkockánként
+function lodCut(){const c=cam.position;if(hyp(hyp(c.x-LC.x,c.z-LC.z),c.y-LC.y)>1.5||Math.abs(cam.fov-LC.f)>4){lodF=5;for(const d of DETS)if(d.b.parent&&d.b.parent.visible)d.b.updateWorldMatrix(true,false);cam.updateMatrixWorld();lodTick()}LC.x=c.x;LC.y=c.y;LC.z=c.z;LC.f=cam.fov}
+let DETS=[],lodF=0;function lodTick(){for(const d of DETS)if(d.m)d.m.visible=shown(d.b);if(++lodF%6)return;const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let gone=false,S=state!=='play'&&state!=='set',lim=DR.q==='low'?S?169:81:DR.q==='med'?S?324:169:S?484:256;const E=cam.matrixWorld.elements,Z=(Math.tan(cam.fov*Math.PI/360)/0.4142)**2; // közelítésnél a távoli is közelinek számít
+ {const M=(DR.q==='low'?7:DR.q==='med'?10:14)+(S?4:0),Q=[];for(const d of DETS){const e=d.b.matrixWorld.elements;const x=e[12]-cx,y=e[13]+1-cy,z=e[14]-cz,q=x*x+y*y+z*z,f=-(x*E[8]+y*E[9]+z*E[10]);d.q=q>6&&f<0.55*Math.sqrt(q)||!shown(d.b)?1e9:q*Z;if(d.q<lim)Q.push(d.q)}if(Q.length>M)lim=Q.sort((a,b)=>a-b)[M]} // tömegben csak a legközelebbiek kapnak részletes testet
  for(const d of DETS){if(!inScene(d.b)){if(d.seen||d.m){bodyDrop(d);d.dead=gone=true}continue}d.seen=true;const on=d.q<lim;if(d.m&&on===d.on)continue;bodyShow(d,on)}
  if(gone)DETS=DETS.filter(d=>!d.dead)}
 function makeP(t,role,base,st,name,num,i,r,look){const k=kits[t],gk=role==='GK',L=look||genLook(r,role),g=new THREE.Group(),_fv=L.fv=name+num,R=buildRig(L,{c:gk?(t?0xff8a1c:0x2bd46b):k.c,sh:gk?0x222222:k.sh,so:gk?0x222222:(k.so??k.c),num:gk?0x111111:k.num,band:gk?null:k.band,full:gk?0:k.full,pt:gk?0:k.pt,c2:k.c2,...(k.cr&&k.own?{cr:k.cr,sp:k.sp,s:k.s,fy:k.fy}:{})},gk,num,name,L.cap);

@@ -4,7 +4,7 @@ let scn='home',scT=0,scP=[];
 const bestOf=t=>act(teams[t]).filter(p=>p.role!=='GK').sort((a,b)=>b.st.ovr-a.st.ovr)[0];
 function sceneSet(n){gripOff();if(GKM.cm)gkCam(0);if(SO.on||SO.w>=0)soReset();scn=n;scT=0;scP=[];lodF=5;for(const p of players){p.g.visible=false;p.pose=null;p.vel.set(0,0,0);p.want.set(0,0,0);p.b.rotation.set(0,0,0);p.b.position.set(0,0,0)}bm.visible=true;bm.scale.setScalar(1);ball.owner=null;ball.vel.set(0,0,0);ball.w.set(0,0,0);
  const show=(p,x,z,ry)=>{p.g.visible=true;p.pos.set(x,0,z);p.g.rotation.y=ry;p.dir.set(Math.sin(ry),0,Math.cos(ry));scP.push(p);return p};
- if(sqTmp){scene.remove(sqTmp.g);sqTmp=null}resetExtras();refsHome();if(typeof cupProps!=='undefined'&&cupProps)cupProps.visible=false;if(conf)conf.visible=n==='comp'&&conf.visible;
+ if(sqTmp){scene.remove(sqTmp.g);sqTmp=null}resetExtras();refsHome();if(n!=='play')for(const r of refs)r.g.visible=false;suitAll(n==='train');if(typeof cupProps!=='undefined'&&cupProps)cupProps.visible=false;if(conf)conf.visible=n==='comp'&&conf.visible;
  if(n==='career'){const r=CAB&&CA&&CA.pl&&plP(),q=r&&caRow(r);let b=q&&teams[0].find(z=>z.name===q.name);if(q&&!b)b=sqTmp=makeP(0,q.role,{x:0,z:0},q.st,q.name,q.num,3,()=>0.5,q.look);b=show(b||bestOf(0),0.9,-(TZ1+7.15),0);b.pose=null;ball.pos.set(0,-5,0)}
  else if(n==='comp'){const q=[capOf(0),capOf(1)];q.forEach((p,i)=>show(p,i?1.55:-1.55,0.2,0));for(const k of[0,1])act(teams[k]).filter(p=>p!==q[k]&&p.role!=='GK').slice(0,5).forEach((p,i)=>show(p,(k?1:-1)*(3+i*0.95),-2.2-i*0.35,0));ball.pos.set(0,-5,0);cupMake();cupProps.visible=true;cupScene.c=0.4}
  else if(n==='help'){show(bestOf(0),-6,10,Math.PI/2);show(act(teams[1]).find(p=>p.role==='D'),2,10.2,-Math.PI/2);ball.pos.set(-5.5,R,10);skillScene.t=9}

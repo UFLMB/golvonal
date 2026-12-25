@@ -36,7 +36,7 @@ function setPiece(t,x,z,type){if(LAW.miss){missEnd();return}if(type!=='kick'||st
  if(type==='fk')wallSet(t,x,z);else WL=null;
  if(t===0)setUser(tk);
  const L={kick:'KICK-OFF',thr:'THROW-IN',corner:'CORNER',gk:'GOAL KICK',fk:'FREE KICK',pen:'PENALTY'};if(!SO.on)banner(L[type],1.1)}
-function kickoff(t){resetExtras();kidsClear();bm.visible=true;bm.scale.setScalar(1);for(const p of players)p.g.visible=!p.out;for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.set(0,0,0);p.pose=null;p.arms[0].rotation.set(0,0,-0.15);p.arms[1].rotation.set(0,0,0.15)}setPiece(t,0,0,'kick')}
+function kickoff(t){if(!tgOn)suitAll(false);resetExtras();kidsClear();bm.visible=true;bm.scale.setScalar(1);for(const p of players)p.g.visible=!p.out;for(const p of players){if(p.out)continue;p.pos.set(p.base.x,0,p.base.z);p.dir.set(AD[p.team],0,0);p.b.position.y=0;p.b.rotation.set(0,0,0);p.pose=null;p.arms[0].rotation.set(0,0,-0.15);p.arms[1].rotation.set(0,0,0.15)}setPiece(t,0,0,'kick')}
 function aiSet(tk){const ad=AD[tk.team],d=hyp(ad*HW-setBall.x,setBall.z);
  if(setType==='pen')shoot(tk,rnd(0.5,0.85),false);
  else if(setType==='fk'&&d<28&&Math.random()<0.65)shoot(tk,rnd(0.45,0.8),false,true);

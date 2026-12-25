@@ -3,7 +3,7 @@ const SHB=[];let shDrill=null,shCount=0;
 const shX=(t,d)=>-AD[t]*HW+AD[t]*d,far40=new THREE.Vector3(0,1.6,60);
 function shBall(i){while(SHB.length<=i){const m=bm.clone();m.visible=false;scene.add(m);SHB.push({m,p:new THREE.Vector3(),v:new THREE.Vector3(),on:false})}const b=SHB[i];b.on=b.m.visible=true;b.v.set(0,0,0);return b}
 // Takarítás: átugráskor, kezdéskor, új meccsnél
-function showOff(){ceremonyOff();for(const b of SHB)b.on=b.m.visible=false;shDrill=null;coin.visible=cup.visible=false;for(const t of teams)for(const p of t)p.eye=null;if(shCount){crowdFar.count=shCount;shCount=0}bm.visible=true}
+function showOff(){ceremonyOff();if(!tgOn)suitAll(false);for(const b of SHB)b.on=b.m.visible=false;shDrill=null;coin.visible=cup.visible=false;for(const t of teams)for(const p of t)p.eye=null;if(shCount){crowdFar.count=shCount;shCount=0}bm.visible=true}
 function shSnd(b,v){const w=where(b.p.x,b.p.y,b.p.z);snd('kick',{g:(0.2+0.6*v)*w.k,r:srr(0.93,1.05),lp:900+v*v*9000,pan:w.pan})}
 function shKick(b,p,vx,vy,vz,k){b.v.set(vx,vy,vz);b.sp=null;p.kK=k;p.kickT=p.kD=k==='pass'?0.3:0.5;shSnd(b,k==='shot'?1:0.35)}
 function shPhys(b,dt){const v=b.v,p=b.p;if(b.sp){const q=b.sp,f=1-Math.exp(-dt*12);p.x+=(q.pos.x+q.dir.x*0.48-p.x)*f;p.z+=(q.pos.z+q.dir.z*0.48-p.z)*f;p.y+=(R-p.y)*f}
@@ -25,7 +25,7 @@ function shShoot(g,dt){const a=AD[g.t],gx=shX(g.t,0),k=g.gk;g.T-=dt;const n=g.P.
 function warmTick(dt){for(const g of shDrill){if(g.k==='p')shPass(g,dt);else if(g.k==='s')shShoot(g,dt);else{const p=g.p;g.T-=dt;p.eye=null;if(g.T<0){g.T=rnd(1.2,2);g.m=(g.m+1)%3;if(g.m)act1(p,g.m===1?'jog':'stretch',g.T)}if(g.m===0){if(steer(p,shX(g.t,g.d),-27,6)<1)g.d=g.d>30?22:40}else p.want.set(0,0,0)}}
  for(const b of SHB)if(b.on)shPhys(b,dt);const x=Math.sin(shT*0.45)*16;shT+=dt;refs.forEach((r,i)=>npcWalk(r,x+(i-1)*1.1,2+i*0.4,dt,x+20,2))}
 let shT=0;
-function warmSet(){kickoffPlace();bm.visible=false;ball.owner=null;ball.pos.set(0,-5,60);ball.vel.set(0,0,0);shDrill=[];shT=0;let nb=0;
+function warmSet(){kickoffPlace();suitAll(true);bm.visible=false;ball.owner=null;ball.pos.set(0,-5,60);ball.vel.set(0,0,0);shDrill=[];shT=0;let nb=0;
  teams.forEach((tm,t)=>{const A=act(tm),gk=A[0],F=A.slice(1),star=[...F].sort((a,b)=>b.st.ovr-a.st.ovr)[0],O=F.filter(p=>p!==star),a=AD[t],mk=(P,c,r,o)=>{const at=i=>o.pair?[c[0]+(i?1:-1)*r*0.25,c[1]+(i?1:-1)*r]:[c[0]+Math.cos(i*Math.PI*2/P.length+0.4)*r,c[1]+Math.sin(i*Math.PI*2/P.length+0.4)*r];P.forEach((p,i)=>{const[x,z]=at(i);p.pos.set(x,0,z)});const b=shBall(nb++);b.p.copy(P[0].pos);b.p.y=R;b.sp=P[0];shDrill.push({k:'p',P,at,c,r,b,h:0,n:1,t:0.3+t*0.2,a:0,team:t,...o})};
   const sh=O.splice(-2),pal=O.pop(),jg=O.pop(),mid=O.pop();mk(O,[shX(t,37),-11],4.6,{m:mid});mid.pos.set(shX(t,37),0,-11);mk([star,pal],[shX(t,38),14],5,{pair:1,lob:1,star});
   const bs=[0,1,2].map(()=>shBall(nb++));bs.forEach((b,i)=>{b.p.set(shX(t,17+i*0.5),R,(t?-3:3)+(i?i*0.9+1:0));b.sp=null});gk.pos.set(shX(t,0.7),0,0);sh.forEach((p,i)=>p.pos.set(shX(t,20+i*1.5),0,(t?-3:3)+i*2));shDrill.push({k:'s',P:sh,gk,b:bs,t,z:t?-3:3,i:0,j:0,T:1,sh:0});jg.pos.set(shX(t,30),0,-27);shDrill.push({k:'j',p:jg,t,m:t,T:1,d:40})});

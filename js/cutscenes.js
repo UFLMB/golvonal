@@ -56,7 +56,7 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'down':{const v=p.vel&&hyp(p.vel.x,p.vel.z)>0.35?1:0,w=p.dnW=p.age<0.05||p.dnW===undefined?v:p.dnW+(v-p.dnW)*Math.min(1,dt*7),l=Lg&&w>0?[...Lg,...(K||[])].map(q=>q.rotation.x):null;hunch(p,0.5);b.rotation.x=0.5-0.3*w;b.position.y*=1-w;b.position.z*=1-w;if(l)[...Lg,...(K||[])].forEach((q,i)=>q.rotation.x+=(l[i]-q.rotation.x)*w)} // járás közben a láb tovább lép
    A[0].rotation.set(0.15,0,-0.12);A[1].rotation.set(0.15,0,0.12);e(0,-0.3);e(1,-0.3);if(p.head)p.head.rotation.x=0.35;break;
   case'slide':A[0].rotation.set(0,0,-2.6);A[1].rotation.set(0,0,2.6);e(0,-0.2);e(1,-0.2);b.rotation.x=-0.3+0.03*Math.sin(T*2.2+(p.num||0));b.rotation.z=0.03*Math.sin(T*1.7+(p.num||0)*1.3);b.position.y=-0.42;if(Lg){Lg[0].rotation.set(-0.05,0,-0.2);Lg[1].rotation.set(-0.05,0,0.2)}kx(0,2);kx(1,2);break;
-  case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;break;
+  case'spin':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*6))*0.6;p.g.rotation.y=T*10;p.ywF=wrapA(T*10);break;
   case'card':A[1].rotation.set(-2.95+0.035*Math.sin(T*3.1),0,0.06+0.03*Math.sin(T*2.3));e(1,-0.05);A[0].rotation.set(0.05,0,-0.15);if(p.head)p.head.rotation.x=0.05*Math.sin(T*2);break;
   case'talk':A[0].rotation.set(-0.6-0.45*Math.sin(T*5),0,-0.22);A[1].rotation.set(-0.7-0.5*Math.sin(T*3.9+1),0,0.22);e(0,-1.1);e(1,-0.9);if(p.head)p.head.rotation.y=0.25*Math.sin(T*1.7);break;
   case'aim':hd(p,0,-0.185,1,0.05,-1,0,-0.5);A[1].rotation.set(-1.45+Math.sin(T*6)*0.12,0,0.15+Math.sin(T*1.3)*0.3);e(1,-0.08);break;

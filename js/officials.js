@@ -72,11 +72,11 @@ function offEv(ev,t,x=ball.pos.x,z=ball.pos.z){if(!refs.length||TR)return;const 
  else if(ev==='off'){const L=t===0?refs[2]:refs[1],d=Math.abs(L.pos.z-z);sig(L,['fup',1.5],['fpt',1.6,L.pos.x+(x-L.pos.x)*0.2,1.47+(d<23?-0.75:d<45?0:0.75)*d,z]);sig(R0,['hips',0.01],['whis',0.55],['up',7])}
  else if(ev==='thr'){const L=z<0?refs[1]:refs[2];sig(L,['fpt',1.7,L.pos.x+ad*far,far*0.9,L.pos.z]);sig(R0,['dir',1.4,R0.pos.x+ad*far,0,R0.pos.z])}
  else if(ev==='corner'){sig(A,['fpt',1.8,Math.sign(x)*HW,-0.4,A.pos.z*0.985]);sig(R0,['corner',1.7,Math.sign(x)*HW,0,Math.sign(z)*HH])}
- else if(ev==='gk'){sig(A,['fpt',1.7,x,1.47,0]);sig(R0,['spot',1.5,x,0,0])}
- else if(ev==='goal'){const s=Math.sign(x)||1,L=s>0?refs[1]:refs[2];L.gT2=5;L.gx=s*(HW-27);sig(R0,W,['spot',2.6,0,0,0])}
+ else if(ev==='gk'){sig(A,['fpt',1.7,x,1.47,0]);sig(R0,['dir',1.2,Math.sign(x)*HW,0,0])}
+ else if(ev==='goal'){const s=Math.sign(x)||1,L=s>0?refs[1]:refs[2];L.gT2=5;L.gx=s*(HW-27);sig(R0,W,['dir',1.6,0,0,0])}
  else if(ev==='adv'){if(!sigOn(R0))sig(R0,['adv',1.5])}
  else if(ev==='sub'){sig(refs[1],['sub',2.6]);sig(R0,['whis',0.4],['watch',1.4])}
- else if(ev==='end')sig(R0,['whis',1.3],['spot',2,0,0,0])}
+ else if(ev==='end')sig(R0,['whis',1.3],['up',1.5])}
 // Visszajátszás: a bírók helye, lépésfázisa, karjai, feje és zászlaja is rögzül, így a jelzéseik is látszanak
 const REFN=17,rqA=new THREE.Quaternion(),rqB=new THREE.Quaternion();
 function refRec(f,o){for(let i=0;i<refs.length;i++){const r=refs[i],a=r.arms[0].quaternion,b=r.arms[1].quaternion,p=o+i*REFN;f[p]=r.pos.x;f[p+1]=r.pos.z;f[p+2]=r.g.rotation.y;f[p+3]=r.ph;f[p+4]=a.x;f[p+5]=a.y;f[p+6]=a.z;f[p+7]=a.w;f[p+8]=b.x;f[p+9]=b.y;f[p+10]=b.z;f[p+11]=b.w;f[p+12]=r.elbows[0].rotation.x;f[p+13]=r.elbows[1].rotation.x;f[p+14]=r.head.rotation.y;f[p+15]=r.head.rotation.x;f[p+16]=(r.fh||0)+(r.sg?r.sg.k==='sub'?4:r.sg.k==='fwave'?2:0:0)}}

@@ -35,6 +35,11 @@ function cineKick(t,done){const n=vPick('kick',4),ad=AD[t],A=act(teams[t]).filte
   [tt=>[V3(r.pos.x-ad*3.1,1.6,r.pos.z+1.9-tt*0.15),V3(r.pos.x,1.45,r.pos.z)],tt=>[V3(ad*(2.6-tt*0.12),0.32,1.7),V3(-ad*0.9,0.85,0.2)]],
   [tt=>[V3(c.pos.x+(t?-2.2:2.2),1.6,c.pos.z+3.4-tt*0.2),V3(c.pos.x,1.4,c.pos.z)],tt=>[V3(ad*(1.5-tt*0.6),3.2,19-tt*0.8),V3(0,1,0)]]][n];
  playCine([{dur:2.4,start:()=>{kickoffPlace();for(const p of players)if(!p.out){const g=p===a||p===b?9:rnd(3,8);p.pos.set(clamp(p.base.x-AD[p.team]*g*0.6,-HW+2,HW-2),0,clamp(p.base.z+rnd(-g,g)*0.6,-HH+2,HH-2));faceTo(p,p.base.x,p.base.z)}a.pos.set(-ad*8,0,-2.2);b.pos.set(-ad*8.6,0,-0.6);if(r)r.pos.set(ad*6,0,-9);ball.pos.set(0,R,0);ball.vel.set(0,0,0);ball.owner=null},upd,cam:V[0]},{dur:2.8,upd,cam:V[1]}],()=>{resetExtras();done&&done()})}
+// ---- Tizenegyes: a bíró sípol és a pontra mutat; a tizenegyes-jelzés csak ezzel együtt látható ----
+function cinePen(f,v,x){const r=refs[0],s=Math.sign(x),n=vPick('pen',2),P=near(act(teams[f.team]).filter(p=>p.role!=='GK'),x,0,3);if(!r)return;
+ playCine([{dur:3.4,noMove:true,start:()=>{ovl(`<h3>PENALTY</h3>${crest(v.team)}${kits[v.team].n} · foul by ${esc(f.name)}`);r.pos.set(x-s*4.6,0,3.4);r.vel.set(0,0,0);r.g.rotation.y=Math.atan2(x-r.pos.x,-r.pos.z);r.sq=[];sig(r,['whis',0.7],['spot',2.6,x,0,0])},
+  upd:dt=>{moveRef(r,r.pos.x,r.pos.z,dt,[x,0]);for(const p of players){if(p.out||p===setTaker)continue;p.want.set(0,0,0);faceTo(p,r.pos.x,r.pos.z);if(p.team===f.team)chat(p,dt,P.includes(p)?['plead','no','headh']:['no','headh'],1);else chat(p,dt,['clap','nod'],1.4)}},
+  cam:n?t=>[V3(r.pos.x+s*3.5,1.5,r.pos.z+1.5-t*0.15),V3(r.pos.x,1.35,r.pos.z)]:t=>[V3(r.pos.x-s*(3.3-t*0.12),1.9,r.pos.z+2.4),V3(x-s*1.6,0.9,0.6)]}],()=>{ovlOff()},3)}
 // ---- Félidő és lefújás ----
 function cineWhistle(full,done){const w=wnr(),n=vPick(full?'full':'half',4),r=refs[0],W=near(act(teams[w<0?0:w]),0,0,11),L=near(act(teams[w<0?1:1-w]),0,0,11),q=[capOf(0),capOf(1)];offEv('end',0);if(full){banner('FULL TIME',2);whistle(3,0.5);say('Full time!')}
  const upd=(dt,tt,T)=>{if(full){endReact(W,L,w,dt,T);if(n===2&&T<1.8)setPose(r,'point',0.3);if(n===3)coaches.forEach((c,k)=>{const win=w===k;npcWalk(c,k?6:-6,-HH-0.3,dt,0,0);setPose(c,w<0?'claps':win?(T%1.4<0.7?'fist':'up'):'down',0.3);c.talkT=win?0.3:0});return}
