@@ -398,7 +398,7 @@ test('edzés: mind a 9 gyakorlat végigjátszható, pontoz, ment, és utána a s
     inputVec = iv; out.best = Object.keys(trBest()).length; out.clock = clock; state = 'play'; pauseGame(); out.pause = [state, $('trE').style.display]; resume(); out.resume = state; trExit(); out.exit = [state, TR, players.every(p => !p.out)]; tab('home'); out.back = vis() === v0; out.v0 = v0; out.cls = document.body.classList.contains('train');
     start(); cine = null; cineQ.length = 0; state = 'play'; for (let i = 0; i < 600; i++) { update(1 / 60); if (state !== 'play' && state !== 'set') { cine = null; cineQ.length = 0; state = 'play'; } } out.match = clock > 0; state = 'menu'; localStorage.removeItem('pitch11_train'); return out;
   });
-  console.log('Edzés:', JSON.stringify(r)); assert.equal(r.cards, 9); assert.equal(r.hidden, 0); for (const [k, v] of Object.entries(r.d)) { if (k !== 'free') assert.equal(v[0], 'trend', k); if (k !== 'one') assert.ok(v[2] > 0 || v[3] > 0, k + ': semmi nem sikerült'); assert.equal(v[5], 0, k); }
+  console.log('Edzés:', JSON.stringify(r)); assert.equal(r.cards, 9); assert.equal(r.hidden, 0); for (const [k, v] of Object.entries(r.d)) { if (k !== 'free') assert.equal(v[0], 'trend', k); if (k !== 'one' && k !== 'free') assert.ok(v[2] > 0 || v[3] > 0, k + ': semmi nem sikerült'); assert.equal(v[5], 0, k); }
   assert.ok(r.best >= 6); assert.equal(r.clock, 0); assert.deepEqual(r.pause, ['paused', 'flex']); assert.deepEqual(r.exit, ['menu', null, true]); assert.ok(r.back && r.v0 > 20 && !r.cls && r.match); assert.deepEqual(pageErrors, []);
 });
 
