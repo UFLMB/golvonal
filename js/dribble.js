@@ -6,10 +6,10 @@ function footAt(p,i){const k=p.knees[i];k.updateWorldMatrix(true,false);return F
 const rotV=(x,z,a)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-z*s,x*s+z*c]};
 // Rúgás csak akkor, ha a labda lábnál van: ha messzebb gurult, előbb utoléri, közben lendít
 function kq(p,fn,lead){if(kq.run||state!=='play'||ball.owner!==p||inHands(p)||p.trT>0||p.rbT>0||p.hhT>0||ball.pos.y>0.6)return false;const d=hyp(ball.pos.x-p.pos.x,ball.pos.z-p.pos.z);if(!lead&&d<1)return false;p.kq={t:p.kq?p.kq.t:0,fn,L:lead||0.05};return true}
-function kqTick(p,dt,d){const K=p.kq;K.t+=dt;if(K.t<K.L||d>1&&K.t<0.45)return false;p.kq=null;if(d>2)return false;kq.run=1;try{K.fn()}finally{kq.run=0}return ball.owner!==p}
+function kqTick(p,dt,d){const K=p.kq;K.t+=dt;if(K.t<K.L||d>1&&K.t<1.1)return false;p.kq=null;if(d>2)return false;kq.run=1;try{K.fn()}finally{kq.run=0}return ball.owner!==p}
 // A labdás mozgása: a kért irányból és a labda helyéből számolja, merre lépjen és merre nézzen a teste
-function carry(o,dt){if(o.cT>0)o.cT-=dt;if(ball.owner!==o||state!=='play'||inHands(o)||o.trT>0||o.rbT>0||o.hhT>0||o.slideT>0||o.stun>0||o.fallT>0){o.cg=null;o.cT=0;return}
- const D=DRB,b=ball.pos;if(!(o.cT>0)){const y=o.g.rotation.y;o.cfx=Math.sin(y);o.cfz=Math.cos(y)}o.cT=0.05;if(o.acT>0&&o.acK!=='chest'&&o.acK!=='thigh'&&o.acK!=='trap')o.acT=0;const W=hyp(o.want.x,o.want.z);let g=W>0.3?[o.want.x/W,o.want.z/W]:o.shT>0?[o.dir.x,o.dir.z]:null,rx=b.x-o.pos.x,rz=b.z-o.pos.z,d=hyp(rx,rz)||0.01,ux=rx/d,uz=rz/d,vb=D.o===o?hyp(D.vx,D.vz):0;if(g&&W>0.3&&(o!==user||autoNow)&&!(o.boostT>0)){const t=Math.atan2(g[1],g[0]),e=D.ao===o&&D.at!==undefined?wrapA(t-D.at):0,m=4.5*dt,n=D.ao===o&&D.at!==undefined?D.at+clamp(e,-m,m):t;D.ao=o;D.at=n;g=[Math.cos(n),Math.sin(n)]}else D.ao=null; // a gép sem rángatja az irányt: ívben fordul
+function carry(o,dt){if(o.crT>0)o.crT-=dt;if(ball.owner!==o||state!=='play'||inHands(o)||o.trT>0||o.rbT>0||o.hhT>0||o.slideT>0||o.stun>0||o.fallT>0){o.cg=null;o.crT=0;return}
+ const D=DRB,b=ball.pos;if(!(o.crT>0)){const y=o.g.rotation.y;o.cfx=Math.sin(y);o.cfz=Math.cos(y)}o.crT=0.05;if(o.acT>0&&o.acK!=='chest'&&o.acK!=='thigh'&&o.acK!=='trap')o.acT=0;const W=hyp(o.want.x,o.want.z);let g=W>0.3?[o.want.x/W,o.want.z/W]:o.shT>0?[o.dir.x,o.dir.z]:null,rx=b.x-o.pos.x,rz=b.z-o.pos.z,d=hyp(rx,rz)||0.01,ux=rx/d,uz=rz/d,vb=D.o===o?hyp(D.vx,D.vz):0;if(g&&W>0.3&&(o!==user||autoNow)&&!(o.boostT>0)){const t=Math.atan2(g[1],g[0]),e=D.ao===o&&D.at!==undefined?wrapA(t-D.at):0,m=4.5*dt,n=D.ao===o&&D.at!==undefined?D.at+clamp(e,-m,m):t;D.ao=o;D.at=n;g=[Math.cos(n),Math.sin(n)]}else D.ao=null; // a gép sem rángatja az irányt: ívben fordul
  o.cg=g;o.cW=W;let fx=ux,fz=uz;
  const cx=vb>0.8?D.vx/vb:ux,cz=vb>0.8?D.vz/vb:uz;
  if(g&&W>0.3){const th=Math.acos(clamp(cx*g[0]+cz*g[1],-1,1)),al=rx*g[0]+rz*g[1],la=-rx*g[1]+rz*g[0];
@@ -19,7 +19,7 @@ function carry(o,dt){if(o.cT>0)o.cT-=dt;if(ball.owner!==o||state!=='play'||inHan
   else{const c=clamp(la*4.5,-2.6,2.6),q=al<0.12?Math.min(W,Math.max(0.6,vb*0.75)):W;o.want.set(g[0]*q-g[1]*c,0,g[1]*q+g[0]*c);fx=g[0];fz=g[1]}}
  else{if(d>0.62){const q=Math.min(7,vb+1.4+d);o.want.set(ux*q,0,uz*q)}if(g){fx=g[0];fz=g[1]}else if(d<0.2){fx=o.cfx;fz=o.cfz}}
  const a0=Math.atan2(o.cfx,o.cfz),da=wrapA(Math.atan2(fx,fz)-a0),m=(8.5+((o.st.dri??70)-70)*0.05)*dt,a=a0+clamp(da,-m,m);o.cfx=Math.sin(a);o.cfz=Math.cos(a)}
-function dribble(o,dt){const b=ball.pos,D=DRB,s=hyp(o.vel.x,o.vel.z),dx=o.cT>0?o.cfx:o.dir.x,dz=o.cT>0?o.cfz:o.dir.z,fr=0.46,X=o.pos.x+dx*fr,Z=o.pos.z+dz*fr;ball.sn=null;if(o.rbT>0){o.rbT-=dt;const k=Math.exp(-dt*1.6);o.vel.x*=k;o.vel.z*=k;rbBall(o,clamp(1-o.trT/RB.D,0,RB.go));D.o=null;D.t=0;D.pl=null;if(o.rbT<=0||!(o.trT>0)){o.rbT=0;if(state==='play')rbGo(o)}return}if(o.hhT>0){o.hhT-=dt;hhBall(o,clamp(1-o.trT/HH2.D,0,1));D.o=o;D.t=0;D.pl=null;D.vx=o.vel.x;D.vz=o.vel.z;if(o.hhT<=0||!(o.trT>0)){o.hhT=0;o.psT=0.7;o.psG=1;o.boostT=0.4;o.bdx=dx;o.bdz=dz}return}if(D.o!==o){if(!(D.vy>0))D.vy=0;D.o=o;D.vx=o.vel.x;D.vz=o.vel.z;D.t=0;D.pl=null}
+function dribble(o,dt){const b=ball.pos,D=DRB,s=hyp(o.vel.x,o.vel.z),dx=o.crT>0?o.cfx:o.dir.x,dz=o.crT>0?o.cfz:o.dir.z,fr=0.46,X=o.pos.x+dx*fr,Z=o.pos.z+dz*fr;ball.sn=null;if(o.rbT>0){o.rbT-=dt;const k=Math.exp(-dt*1.6);o.vel.x*=k;o.vel.z*=k;rbBall(o,clamp(1-o.trT/RB.D,0,RB.go));D.o=null;D.t=0;D.pl=null;if(o.rbT<=0||!(o.trT>0)){o.rbT=0;if(state==='play')rbGo(o)}return}if(o.hhT>0){o.hhT-=dt;hhBall(o,clamp(1-o.trT/HH2.D,0,1));D.o=o;D.t=0;D.pl=null;D.vx=o.vel.x;D.vz=o.vel.z;if(o.hhT<=0||!(o.trT>0)){o.hhT=0;o.psT=0.7;o.psG=1;o.boostT=0.4;o.bdx=dx;o.bdz=dz}return}if(D.o!==o){if(!(D.vy>0))D.vy=0;D.o=o;D.vx=o.vel.x;D.vz=o.vel.z;D.t=0;D.pl=null}
  let rx=b.x-o.pos.x,rz=b.z-o.pos.z,d=hyp(rx,rz);
  if(d>2.7&&state==='play'&&D.t>0){ball.owner=null;ball.vel.set(D.vx,0,D.vz);ball.target=o;ball.tgT=0;D.o=null;D.pl=null;o.kq=null;return} // túl messzire engedte: szabad labda
  if(d>2.7||state!=='play'){b.set(X,R,Z);D.vx=o.vel.x;D.vz=o.vel.z;D.t=0;D.pl=null}
@@ -31,8 +31,8 @@ function dribble(o,dt){const b=ball.pos,D=DRB,s=hyp(o.vel.x,o.vel.z),dx=o.cT>0?o
 // Egy érintés: kiválasztja a lábat, odanyúl, és a labda csak a tényleges találkozáskor kap új sebességet
 function drbPlan(o,dt,rx,rz,d,s,dx,dz){const D=DRB,b=ball.pos,P=D.pl,dri=o.st.dri??o.st.pas??70;
  if(P){P.t+=dt;const q=inLine(o,drbVel(o,P,s,d,dri));P.nx=q[0]-D.vx;P.nz=q[1]-D.vz;const l=hyp(P.nx,P.nz)||1;P.nx/=l;P.nz/=l;if(P.t<P.T)return;const f=o.knees?footAt(o,P.i):null,e=f?Math.hypot(f.x-b.x,f.y-b.y,f.z-b.z):0;if(e<0.31){D.vx=q[0];D.vz=q[1];D.t=0;D.n++;D.fd=e;D.fm=Math.max(D.fm,e);D.k=P.k;D.Tm=P.Tm||0.3;o.tch={t:0,i:P.i,nx:P.nx,nz:P.nz,x:b.x,z:b.z,k:P.k};D.pl=null}else if(P.t>P.T+0.16){D.ms++;D.pl=null}return}
- const v0=hyp(D.vx,D.vz),g=o.cg,W=o.cW||0,near=hyp(rx+(D.vx-o.vel.x)*0.09,rz+(D.vz-o.vel.z)*0.09);if(D.t<(D.k==='u'?0.4:0.13)||near>0.74)return;const al=rx*dx+rz*dz,la=-rx*dz+rz*dx;let k='';if(!(o.cT>0)&&!o.psG)return;
- if(o.psG){o.psG=0;k='u'}else if(!o.cT){return}
+ const v0=hyp(D.vx,D.vz),g=o.cg,W=o.cW||0,near=hyp(rx+(D.vx-o.vel.x)*0.09,rz+(D.vz-o.vel.z)*0.09);if(D.t<(D.k==='u'?0.4:0.13)||near>0.74)return;const al=rx*dx+rz*dz,la=-rx*dz+rz*dx;let k='';if(!(o.crT>0)&&!o.psG)return;
+ if(o.psG){o.psG=0;k='u'}else if(!o.crT){return}
  else if(g&&W>0.3){const cx=v0>0.8?D.vx/v0:rx/d,cz=v0>0.8?D.vz/v0:rz/d,th=Math.acos(clamp(cx*g[0]+cz*g[1],-1,1)),vr=(D.vx-o.vel.x)*g[0]+(D.vz-o.vel.z)*g[1],ag=rx*g[0]+rz*g[1];if(th>0.5&&D.t>0.17)k=th>2?'drag':'cut';else if(th<=0.42&&vr<0.25&&ag<0.62)k='push'}
  else if(v0>0.45)k='stop';else if(D.t>0.3&&al<(o.shT>0?0.05:0.12)&&d<0.7||D.t>0.3&&d<0.2)k='roll';
  if(!k)return;const lx=-la,ex=g?-(-g[0]*dz+g[1]*dx):0; // melyik láb: amelyik közelebb van; középen a belső fordít nagyot, a külső kicsit

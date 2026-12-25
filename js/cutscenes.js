@@ -99,7 +99,13 @@ function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbo
   case'jumpspin':{const a=p.age;if(a<0.25){b.position.y=-0.1;A[0].rotation.set(0.6,0,-0.2);A[1].rotation.set(0.6,0,0.2)}else if(a<0.75){const f=(a-0.25)/0.5;b.position.y=Math.sin(f*Math.PI)*0.8;p.g.rotation.y+=Math.PI*f;A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8)}
    else{p.g.rotation.y+=Math.PI;b.position.y=-0.12;Lg[0].rotation.z=-0.35;Lg[1].rotation.z=0.35;kx(0,0.4);kx(1,0.4);A[0].rotation.set(0.2,0,-0.7);A[1].rotation.set(0.2,0,0.7);if(p.head)p.head.rotation.x=-0.2}break}
   case'sit':{const k=((Math.floor(T/2.4+(p.i||0)*1.7)%4)+4)%4,c=Math.sin(T*1.1+(p.i||0)),f=dt>0&&p.sw?1-Math.exp(-dt*6):1,W=p.sw||(p.sw=[0,0]);W[0]+=((k===1?1:0)-W[0])*f;W[1]+=((k===2?1:0)-W[1])*f;const w1=W[0],w2=W[1],a=0.02+0.3*w1+0.16*w2,m=(x,y,z)=>x+(y-x)*w1+(z-x)*w2;p.legs.forEach(l=>l.rotation.x=-1.45-a);p.knees&&p.knees.forEach(q=>q.rotation.x=1.45);b.rotation.x=a;b.position.y=-0.392*(p.h||1.8)/1.8+h0*(1-Math.cos(a));b.position.z=-h0*Math.sin(a);for(const i of[0,1]){A[i].rotation.set(m(-0.3,-0.85,-0.5+0.03*c),0,(i?1:-1)*m(0.1,0.1,-0.2));e(i,m(-0.35,-0.6,-0.95-0.04*c))}if(p.head)p.head.rotation.set((k===0?0.12*Math.abs(Math.sin(T*3)):0)+0.035*Math.sin(T*1.5+(p.i||0)),(k===3?0.5*Math.sin(T*0.9):0)+0.09*Math.sin(T*0.8+(p.i||0)*2),0);b.rotation.x+=0.03*Math.sin(T*1.9+(p.i||0));b.rotation.z=0.022*Math.sin(T*1.3+(p.i||0)*2.1)}break}}
-function toTunnel(p){const x=p.team?0.9:-0.9;if(p.pos.z>-(HH+1.5)&&hyp(p.pos.x-x,p.pos.z+HH+1)>1.2)steer(p,x,-(HH+1),3);else steer(p,x,-(HH+24),2.2)}
+function toTunnel(p){const x=(p.team?0.95:-0.95)+((p.i%3)-1)*0.32;if(p.tnT!==cine){p.tnT=cine;p.tnI=p.pos.z<-(HH+0.5)&&Math.abs(p.pos.x)<2}
+ if(!p.tnI&&p.pos.z<-(HH-1.6)&&Math.abs(p.pos.x-x)<1.5)p.tnI=1;let v=p.tnI?2.2:3;for(const q of players)if(q!==p&&!q.out){const dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z;if(dz<0&&dz>-1.2&&Math.abs(dx)<0.55)v=Math.min(v,Math.max(0.7,1.9+dz*-0.2))}
+ if(p.tnI)steer(p,x,-(HH+24),v);else steer(p,x,-(HH-0.4),v)}
+// A kamera sosem megy bele senkibe: oldalra kitér előle
+function camClear(P){if(P.y>2.35)return P;for(let n=0;n<2;n++)for(const o of[...coaches,...players,...extras,...refs]){if(!o||o.out||!o.g||!o.g.visible||o.pos.y>1)continue;const m=coaches.includes(o)?1.25:0.85,x=P.x-o.pos.x,z=P.z-o.pos.z,d=hyp(x,z);if(d<m){const k=(m-d)/(d||0.01);if(d<0.02){P.x+=m}else{P.x+=x*k;P.z+=z*k}}}return P}
+// Önműködő továbblépés: ennyi másodperc után magától véget ér minden jelenet és szünet (0: soha)
+let autoSk=20;try{const v=localStorage.getItem('pitch11_autoskip');if(v!==null)autoSk=+v}catch(e){}if(window.LDSYNC)autoSk=0;
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
 function playCine(shots,end,min=5){for(const q of shots)if(!q.cam)q.cam=()=>[cam.position.clone(),camLook.clone()];const T=shots.reduce((a,q)=>a+q.dur,0),k=min/T;if(k>1)for(const q of shots){const c=q.cam;q.dur*=k;q.cam=t=>c(t/k)}
  cine={shots,i:0,t:0,T:0,end,prev:state,cut:true};state='cine';for(const p of players)p.want.set(0,0,0);shotStart(shots[0]);$('pl').style.visibility='hidden';cineCut()}
@@ -109,8 +115,9 @@ const cutNow=()=>state==='cine'&&cine&&cine.t<0.045;
 function shotStart(q){for(const c of coaches)if(c.vel)c.vel.set(0,0,0);if(q.noMove)for(const p of players){p.vel.set(0,0,0);p.want.set(0,0,0)}q.start&&q.start()}
 function cineTick(dt){const c=cine,sh=c.shots[c.i],dt0=dt;c.t+=dt;c.T+=dt;if(sh.slow)dt*=sh.slow(c.t);sh.upd&&sh.upd(dt,c.t,c.T);if(cine!==c)return;
  if(sh.raw);else if(!sh.noMove){for(const p of players)if(!p.out){restless(p,dt);move(p,dt)}separate()}else for(const p of players)if(!p.out&&hyp(p.pos.x-cam.position.x,p.pos.z-cam.position.z)<(sh.all?200:60)){restless(p,dt);animate(p,dt)}
- const[P,L]=sh.cam(c.t);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
+ const[P,L]=sh.cam(c.t);if(!sh.pov&&!sh.raw)camClear(P);if(c.cut||sh.pov){cam.position.copy(P);camLook.copy(L);c.cut=false;lodF=5}else{const k=Math.min(1,dt0*6);cam.position.lerp(P,k);camLook.lerp(L,k)}
  cam.position.x+=Math.sin(c.T*1.3)*0.006;cam.position.y+=Math.sin(c.T*1.7)*0.005;if(sh.shake){cam.position.x+=Math.sin(c.T*7.3)*0.05;cam.position.y+=Math.sin(c.T*5.1)*0.04}cam.lookAt(camLook);if(sh.after)sh.after(dt0,c.t);
+ if(autoSk&&c.T>=(sh.noSkip?60:autoSk)){endCine();return}
  if(c.t>=sh.dur){c.i++;c.t=0;c.cut=true;if(c.i>=c.shots.length)endCine();else{shotStart(c.shots[c.i]);if(cine===c)cineCut()}}}
 function endCine(){gripOff();if(!cine)return;const e=cine.end;state=cine.prev;cine=null;$('pl').style.visibility='';e&&e()}
 function faceTo(p,x,z){const dx=x-p.pos.x,dz=z-p.pos.z,l=hyp(dx,dz);if(l>0.05)p.dir.set(dx/l,0,dz/l)}
