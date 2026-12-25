@@ -43,7 +43,7 @@ const b=ball.pos,v=ball.vel;if(ball.cool>0)ball.cool-=dt;if(ball.protect>0)ball.
   else if(inHands(o)){{const q=heldBall(o);b.set(clamp(q[0],-HW+0.3,HW-0.3),q[1],q[2])}o.handT=(o.handT||0)+dt;if(!TR&&gkHold(o))return} // 8 másodperces szabály
   if(ball.sn&&inHands(o)){const k=Math.exp(-dt*14);ball.sn.multiplyScalar(k);if(ball.sn.lengthSq()<1e-4)ball.sn=null;else b.add(ball.sn)} // átvételkor a labda odagördül a lábhoz (kézhez), nem ugrik oda
   if(ball.protect<=0&&o.immune<=0&&!inHands(o))for(const p of teams[1-o.team]){if(p.out||p.stun>0||p.slideT>0||(p===user&&!p.jock&&!autoNow))continue;
-   if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk*(!TR&&(o!==user||autoNow)?2.6:1))){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
+   if(bodyD(p,b)<1.1&&Math.random()<dt*(p===user?1.4:p.role==='GK'?(p.dvA>0&&p.dvA<0.55?O1.win:p.dvA>0?0.5:3):D.tk*(!TR&&(o!==user||autoNow)?1.7:0.85))){const w=p.role==='GK'&&p.dvA>0?clamp(O1.w+(p.st.gk-82)*0.01,0.3,0.85):tackleWin(p,o)+(p.jock?0.1:0);
     if(Math.random()<w)steal(p,o);else if(p!==user&&Math.random()<(p.role==='GK'?0.04:0.15))foul(p,o,1);else{p.stun=0.35;rideIt(p,o,1.2)}break}}
   return}
  physics(dt);wallTick(dt);
