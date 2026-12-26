@@ -1,7 +1,7 @@
 // PITCH11 – Kézzel beállított sztárok: aktív magyar játékosok (saját tervezésű mezben) és Ronaldo egyedi megjelenése
 // A megjelenés stilizált: testmagasság, alkat, haj, szakáll, láb, mozdulatok. Az értékszámok saját becslések.
 {const P=(role,pos,num,name,club,[pac,sho,pas,dri,def,phy,gk,ovr],look,legend=false)=>({role,name,num,legend,pos,club,st:{pac,sho,pas,dri,def,phy,gk,ovr},look});
-ROSTER.push({n:'Danube Red',s:'DAN',c:0xc22a33,sh:0x176b40,so:0xf2f2f2,num:0xffffff,band:[0xf4f4f4,0x1b7d4b],ovr:85,roster:[
+ROSTER.push({n:'Danube Red',s:'DAN',c:0xc22a33,sh:0x176b40,so:0xf2f2f2,num:0xffffff,band:[0xf4f4f4,0x1b7d4b],ovr:83,roster:[
  P('GK','GK',1,'Gulácsi','Villarreal',[60,30,76,45,38,76,87,86],{h:1.91,bd:1.03,sk:0,hs:0,hc:1,bp:1,bt:0,foot:1}),
  P('D','LB',11,'Kerkez','Liverpool',[89,66,78,81,80,78,20,84],{h:1.8,bd:0.97,sk:1,hs:10,hc:1,bp:1,bt:1,foot:0,cel:'Airplane'}),
  P('D','CB',6,'Orbán','RB Leipzig',[68,58,70,62,86,84,20,85],{h:1.86,bd:1.1,sk:0,hs:7,hc:1,bp:2,bt:0,foot:1,cel:'Fist Pump'}),

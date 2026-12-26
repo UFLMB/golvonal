@@ -1179,6 +1179,16 @@ test('csúszós talaj: esőben és hóban ritkán megcsúsznak, tisztában és e
   for (const w of ['clear', 'rain', 'snow']) { assert.equal(r[w][2], 0); assert.ok(r[w][4]); } assert.deepEqual(r.dead, [0, false]); assert.deepEqual(r.tr, [0, 1, 1]);
 });
 
+test('szimuláció: életszerű arányok, az erősebb keret és a taktika számít, cserék, lapok, sérülések, jelentés', { timeout: 60000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const cur = CP.cur, u0 = utI, o = { bad: 0 }; COMP.car = false; tuNew('cl', 'Madrid White'); utI = 2; const N = CLUBS.filter(c => !c.own).map(c => c.n), S = [...N].sort((a, b) => cpC(b).ovr - cpC(a).ovr);
+    const run = (P, n, ko) => { const z = { n: 0, a: 0, b: 0, w: 0, d: 0, sh: 0, red: 0, sub: 0, ij: 0, pk: 0 }; for (const [h, b] of P) for (let i = 0; i < n; i++) { const q = simMatch(h, b, ko), X = q.x; z.n++; z.a += q.s[0]; z.b += q.s[1]; z.w += q.s[0] > q.s[1]; z.d += q.s[0] === q.s[1]; z.sh += X.sh[0] + X.sh[1]; z.ij += X.ij[0].length + X.ij[1].length; for (const e of X.ev) { z.red += e.k === 'red'; z.sub += e.k === 'sub'; }
+      if (q.g.filter(g => g.t === 0).length !== q.s[0] || q.g.length !== q.s[0] + q.s[1] || X.ev.filter(e => e.k === 'sub' && e.t === 0 && e.n).length > 5 || q.g.some(g => !q.R[g.t][g.n] || g.a === g.n) || JSON.stringify(q).includes('"x"') || (ko && q.s[0] === q.s[1] && (!q.p || q.p[0] === q.p[1])) || !X.ev.every((e, i, A) => !i || A[i - 1].m <= e.m)) o.bad++; z.pk += !!q.p; } return z; };
+    const all = []; for (const a of N) for (const b of N) if (a !== b) all.push([a, b]); CP.cur.me = '-'; o.all = run(all, Math.ceil(1500 / all.length)); o.top = run([[S[0], S[S.length - 1]]], 300); o.ko = run([[S[4], S[5]]], 200, true); CP.cur.me = S[4]; utI = 0; o.att = run([[S[4], S[5]]], 500); utI = 4; o.bus = run([[S[4], S[5]]], 500); utI = u0;
+    const q = simMatch(S[0], S[1], true); simShow([S[0], S[1]], q); o.rep = $('smr').style.display === 'flex' && !/undefined|NaN/.test($('smr').textContent); $('smr').click(); o.off = $('smr').style.display === 'none'; CP.cur = cur; cpSave(); return o;
+  });
+  console.log('Szimuláció:', JSON.stringify(r)); const { all: a, top: t, ko, att, bus } = r; assert.equal(r.bad, 0); assert.ok((a.a + a.b) / a.n > 2.4 && (a.a + a.b) / a.n < 3.4, 'gólátlag'); assert.ok(a.w / a.n > 0.34 && a.w / a.n < 0.54 && a.d / a.n > 0.17 && a.d / a.n < 0.33, 'arányok'); assert.ok(a.sh / a.n > 20 && a.sh / a.n < 33 && a.red > 0 && a.ij > 0 && a.sub / a.n > 5); assert.ok(t.w / t.n > 0.6, 'esélyes'); assert.ok(ko.pk > 0); assert.ok(att.a + att.b > (bus.a + bus.b) * 1.15, 'taktika'); assert.ok(r.rep && r.off, 'jelentés'); assert.deepEqual(pageErrors, []);
+});
 test('karrier: szezonok, igazolás, fejlődés, feljutás, mentés, lejátszott meccs, visszaáll a rendes csapatlista', { timeout: 240000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], pos: [] }, mr = Math.random, su = setUser, keep = JSON.stringify(CP), n0 = CLUBS.map(c => c.n + c.ovr).join(); let s = 777; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; const B = (c, m) => { if (!c && !o.bad.includes(m)) o.bad.push(m); };
