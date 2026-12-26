@@ -32,7 +32,8 @@ function squadOf(c){if(c.roster)return c.roster;const r=rng(cpI(c.n)*977+13);ret
 const pois=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
 // ---- Szimulált meccs percről percre: a támadósor a védelem és a kapus ellen, taktikával, fáradással, cserékkel, lapokkal, sérülésekkel ----
 const SMV=[1,0.55,0,-0.5,-1],smW=(L,w)=>{let s=0;for(const q of L)s+=q.w=Math.max(0,w(q));if(s<=0)return null;let r=Math.random()*s;for(const q of L)if((r-=q.w)<0)return q;return L[L.length-1]};
-function smSide(n){const c=cpC(n),me=n===CP.cur.me,k=p=>({p,n:p.name,r:p.role,s:p.st,e:p.e??100,a:0,b:0,y:0,g:0,as:0,k:0,in:0});
+function smSide(n){let c=cpC(n);if(COMP.car&&CA&&CA.sq[n]){CAKO=CP.cur.nt?'nt':CP.cur.k;c=caClub(c);CAKO=null} // friss kezdő: a sorozatban eltiltottak nélkül
+ const me=n===CP.cur.me,k=p=>({p,n:p.name,r:p.role,s:p.st,e:p.e??100,a:0,b:0,y:0,g:0,as:0,k:0,in:0});
  return{n,c,me,v:me?SMV[COMP.car&&CA?CA.tac??2:utI]:0,bal:!me||(COMP.car&&CA?CA.tac??2:utI)===2,on:squadOf(c).map(k),bn:(c.bench||[]).map(k),all:[],sb:0,sh:0,ot:0,xg:0,sv:0,ij:[],star:me&&COMP.car&&CA&&CA.pl&&plP()?plP().n:''}}
 // A csapatrészek ereje a pályán lévők képességeiből, frissességéből és a felállásból
 function smLine(T){const L=T.on,avg=(w,f)=>{let a=0,b=0;for(const q of L){const x=w[q.r]||0;if(!x)continue;b+=x;a+=x*f(q.s)*(0.86+0.14*Math.min(1,q.e/78))}return b?a/b:45},N={GK:0,D:0,M:0,F:0};for(const q of L)N[q.r]++;const out=(11-L.length)*3.6;
@@ -45,15 +46,15 @@ function simMatch(h,b,ko,ag,late){const A=cpC(h),B=cpC(b);if(!A||!B)return{s:[A?
  const change=(t,m)=>{const T=S[t],d=s[t]-s[1-t]+(ag?ag[t]-ag[1-t]:0);let i=T.star&&T.bn.find(p=>p.n===T.star&&p.r!=='GK'),r=i?i.r:'';const L=T.on.filter(p=>p.r!=='GK'&&!p.in&&p.n!==T.star);if(!L.length)return;const val=p=>p.s.ovr*0.5+p.e*0.55-p.y*3+p.g*4+R0()*9;let o=null;
   if(!i){if(d<0&&m>=66&&T.N.D>3&&best(T,'F')&&R0()<0.55){i=best(T,'F');r=T.N.M>3||R0()<0.5?'M':'D'}else if(d===1&&m>=76&&T.N.F>1&&best(T,'D')&&R0()<0.5){i=best(T,'D');r='F'}}
   o=L.filter(p=>!r||p.r===r).sort((x,y)=>val(x)-val(y))[0]||L.sort((x,y)=>val(x)-val(y))[0];if(!i)i=best(T,o.r)||T.bn.filter(p=>p.r!=='GK').sort((x,y)=>y.s.ovr-x.s.ovr)[0];if(i)swap(t,o,i,m)};
- const red=(t,p,m)=>{const T=S[t],gk=p.r==='GK';p.rd=1;off(T,p,m);ev.push({k:'red',t,m,n:p.n});if(gk&&T.sb<5){const i=best(T,'GK'),o=T.on.filter(x=>x.r==='F')[0]||T.on[0];if(i)swap(t,o,i,m)}lines()};
+ const red=(t,p,m,x)=>{const T=S[t],gk=p.r==='GK';p.rd=1;off(T,p,m);ev.push({k:'red',t,m,n:p.n,x});if(gk&&T.sb<5){const i=best(T,'GK'),o=T.on.filter(x=>x.r==='F')[0]||T.on[0];if(i)swap(t,o,i,m)}lines()};
  const shot=(t,m,pen)=>{const T=S[t],O=S[1-t],p=pen?[...T.on].sort((x,y)=>y.s.sho-x.s.sho)[0]:smW(T.on,p=>p.r==='GK'?0:Math.pow(Math.max(20,p.s.sho)/80,3)*({F:3.1,M:1.35,D:0.5}[p.r]||1));if(!p)return;const cr=!pen&&R0()<0.76?smW(T.on,x=>x===p?0:x.r==='GK'?0.04:Math.pow(x.s.pas/80,3)*({F:1.4,M:2,D:0.95}[x.r]||1)):null;
   const x=pen?0.77:clamp((0.018+0.088*-Math.log(1-R0()*0.999))*Math.exp(0.014*(T.A-O.D))*(1+0.16*Math.max(0,O.w0)),0.01,0.78),z=pen?clamp(0.77+(p.s.sho-82)*0.004-(O.gk-83)*0.005,0.5,0.93):clamp(x*Math.exp(0.016*(p.s.sho-82)-0.026*(O.gk-83)),0.004,0.92);T.sh++;T.xg+=x;if(cr)cr.k++;
   if(R0()<z){T.ot++;s[t]++;p.g++;if(cr)cr.as++;const g={t,n:p.n,a:cr?cr.n:'',m};if(pen)g.p=1;q.g.push(g);ev.push({k:'goal',...g})}else if(R0()<(pen?0.7:0.27)){T.ot++;if(O.G){O.sv++;O.G.k+=pen?3:0}}};
  const minute=(m,et)=>{const W=(0.82+0.4*Math.min(90,m)/90)*(et?0.85:1);S.forEach((T,t)=>{const d=s[t]-s[1-t]+(ag?ag[t]-ag[1-t]:0),l=Math.max(0,(m-50)/40);T.w0=T.bal?clamp(d<0?0.55*l*Math.min(2,-d):d>0?-0.42*l:0,-0.8,1):T.v;for(const p of T.on)p.e=Math.max(18,p.e-0.36*(1.28-p.s.phy*0.004)*(p.r==='GK'?0.25:1)*(1+0.16*T.w0))});if(m%5===0)lines();
   ps+=clamp(50+(S[0].M-S[1].M)*1.25+(S[0].w0-S[1].w0)*4+e0*12,22,78);pn++;
   for(const t of[0,1]){const T=S[t],O=S[1-t],f=Math.exp(0.021*(T.A-O.D)+0.021*(T.M-O.M)+edge[t]*0.8)*(1+0.24*T.w0)*(1+0.13*O.w0);let n=pois(SMK.sh*W*f);while(n--)shot(t,m);if(R0()<0.0013*f)shot(t,m,1);
-   if(R0()<0.0205*(1+0.4*Math.max(0,T.w0))*(m>60?1.25:0.85)){const p=smW(T.on,p=>({GK:0.12,D:1.3,M:1.25,F:0.75}[p.r])*(1.7-p.s.def/100)*(p.y?0.3:1));if(p){if(p.y&&late);else if(p.y++)red(t,p,m);else ev.push({k:'yel',t,m,n:p.n})}}
-   if(!late){if(R0()<0.0005)red(t,smW(T.on,p=>p.r==='GK'?0.25:1),m);if(R0()<0.0011*(T.me&&COMP.car&&CA?1.14-ocL('md')*0.14:1)){const p=smW(T.on,p=>p.r==='GK'?0.3:p.e<50?2.4:1);if(p){T.ij.push(p.n);swap(t,p,T.sb<5?best(T,p.r)||T.bn.find(x=>x.r!=='GK'):null,m,1)}}}
+   if(R0()<0.0205*(1+0.4*Math.max(0,T.w0))*(m>60?1.25:0.85)){const p=smW(T.on,p=>({GK:0.12,D:1.3,M:1.25,F:0.75}[p.r])*(1.7-p.s.def/100)*(p.y?0.3:1));if(p){if(p.y&&late);else if(p.y++)red(t,p,m,'Second yellow');else ev.push({k:'yel',t,m,n:p.n})}}
+   if(!late){if(R0()<0.0005)red(t,smW(T.on,p=>p.r==='GK'?0.25:1),m,R0()<0.5?'SERIOUS FOUL PLAY':'DENIED A GOAL');if(R0()<0.0011*(T.me&&COMP.car&&CA?1.14-ocL('md')*0.14:1)){const p=smW(T.on,p=>p.r==='GK'?0.3:p.e<50?2.4:1);if(p){T.ij.push(p.n);swap(t,p,T.sb<5?best(T,p.r)||T.bn.find(x=>x.r!=='GK'):null,m,1)}}}
    for(const w of T.win)if(w[0]===m)for(let i=0;i<w[1]&&T.sb<5;i++)change(t,m)}};
  for(const T of S)T.win=[[61+rI(0,5),1+rI(0,1)],[69+rI(0,6),1+rI(0,1)],[79+rI(0,6),1]];lines();for(let m=1;m<=45;m++)minute(m);for(let i=rI(1,3);i--;)minute(45);for(let m=46;m<=90;m++)minute(m);for(let i=rI(3,6);i--;)minute(90);
  const tie=()=>s[0]+(ag?ag[0]:0)===s[1]+(ag?ag[1]:0);if(ko&&tie()){q.et=1;for(const T of S)T.win=[[100+rI(0,8),1]];for(let m=91;m<=120;m++)minute(m,1);
@@ -67,7 +68,7 @@ const SMK={sh:0.129};
 function simShow(f,q){if(!q||!q.x)return;const X=q.x,I={goal:'⚽',red:'🟥',yel:'🟨',sub:'🔁'},bar=(n,a,b,u='')=>`<div class="smb"><b>${a}${u}</b><i style="--w:${a+b?a/(a+b)*100:50}%"></i><b>${b}${u}</b><small>${n}</small></div>`,row=e=>`<p class="${e.t?'r':''}"><b>${e.m}'</b><i>${e.inj?'🩹':I[e.k]}</i><span>${esc(e.n||e.o)}${e.p?' (pen.)':''}${e.a?`<small>${esc(e.a)}</small>`:e.k==='sub'&&e.n?`<small>for ${esc(e.o)}</small>`:''}</span></p>`;
  let d=$('smr');if(!d){d=document.createElement('div');d.id='smr';document.body.appendChild(d);d.onclick=()=>d.style.display='none'}d.innerHTML=`<div><h3>${cpImg(f[0],34)}<span>${esc(f[0])}</span><b>${q.s[0]}–${q.s[1]}</b><span>${esc(f[1])}</span>${cpImg(f[1],34)}</h3>${q.et?`<em>${q.p?`${q.p[0]}–${q.p[1]} on penalties`:'After extra time'}</em>`:''}<div class="sm2"><section>${X.ev.filter(e=>e.k!=='sub'||e.inj||q.g.length<4).map(row).join('')||'<p>A quiet match.</p>'}</section><section>${bar('Possession',X.ps,100-X.ps,'%')}${bar('Shots',...X.sh)}${bar('On target',...X.ot)}${bar('Expected goals',...X.xg)}<button class="cta">CONTINUE</button></section></div></div>`;d.style.display='flex'}
 function cpRate(c,n,v){const R=CP.cur.rt,k=c+'|'+n,e=R[k]||(R[k]=[0,0]);e[0]=Math.round((e[0]+v)*10)/10;e[1]++}
-function cpBook(f,q){delete q.R;f[2]=q;const c=CP.cur;for(const g of q.g){if(!g.n)continue;const k=f[g.t]+'|'+g.n;c.g[k]=(c.g[k]||0)+1;if(g.a){const j=f[g.t]+'|'+g.a;c.a[j]=(c.a[j]||0)+1}}}
+function cpBook(f,q){delete q.R;f[2]=q;caCards(f,q);const c=CP.cur;for(const g of q.g){if(!g.n)continue;const k=f[g.t]+'|'+g.n;c.g[k]=(c.g[k]||0)+1;if(g.a){const j=f[g.t]+'|'+g.a;c.a[j]=(c.a[j]||0)+1}}}
 // A saját meccs beírása, a forduló többi meccsének lejátszása, továbbjutás
 function cpRound(q){if(CP.cur.rd)return tuRound(q);const c=CP.cur,f=cpMine(),R=c.fx[c.r],ko=c.k==='cup';if(f)cpBook(f,q);for(const g of R)if(!g[2])cpBook(g,simMatch(g[0],g[1],ko));
  if(ko&&R.length>1){const w=R.map(cpWin),n=[];for(let i=0;i<w.length;i+=2)n.push([w[i],w[i+1],null]);c.fx.push(n)}c.r++;
@@ -79,7 +80,7 @@ function compPlay(){const f=cpMine();if(!f)return;if(CP.cur.rd)tuWorld(true);con
 // Lefújáskor: eredmény a sorozatba; ha ezzel eldőlt a kupa vagy a bajnokság, jön a serlegátadó
 function compRecord(){svDrop();COMP.title=null;if(!COMP.on||COMP.rec)return;COMP.rec=true;const c=CP.cur,f=cpMine();if(!f)return;const me=f[0]===c.me?0:1,o=v=>me?[v[1],v[0]]:[...v],fin=(c.k==='cup'||tuKo(c))&&c.fx[c.r].length===1;
  for(const t of[0,1])for(const p of teams[t])cpRate(f[t===0?me:1-me],p.name,rating(p));
- const q={s:o(score),p:SO.w>=0?o([soG(0),soG(1)]):null,et:half>2?1:0,g:GL.map(g=>({t:me?1-g.t:g.t,n:g.n,a:g.a,m:g.m}))};cpRound(q);if(COMP.car)carRecord(f,q,me);
+ const q={s:o(score),p:SO.w>=0?o([soG(0),soG(1)]):null,et:half>2?1:0,g:GL.map(g=>({t:me?1-g.t:g.t,n:g.n,a:g.a,m:g.m}))};if(COMP.car)q.cd=EVT.filter(e=>e.k==='r'||e.k==='y').map(e=>({t:e.t?1-me:me,k:e.k,n:e.n,x:e.x}));cpRound(q);if(COMP.car)carRecord(f,q,me);
  if(fin)COMP.title={k:c.k,w:wnr()};else if(c.k==='lg'&&cpState()===1)COMP.title={k:'lg',w:0};COMP.view=c.k==='cup'||c.rd?'next':'res'}
 // ---- Felület ----
 const cpImg=(n,s=26)=>{const c=cpC(n);if(!c)return'';const m=cpImg.m||(cpImg.m={});return`<img width="${s}" height="${s}" alt="" src="${c.cr?ocCrest(c).u:m[n+c.c]||(m[n+c.c]=crestURL(c))}">`},cpS=n=>esc((cpC(n)||{s:'—'}).s);

@@ -1189,6 +1189,21 @@ test('szimuláció: életszerű arányok, az erősebb keret és a taktika szám�
   });
   console.log('Szimuláció:', JSON.stringify(r)); const { all: a, top: t, ko, att, bus } = r; assert.equal(r.bad, 0); assert.ok((a.a + a.b) / a.n > 2.4 && (a.a + a.b) / a.n < 3.4, 'gólátlag'); assert.ok(a.w / a.n > 0.34 && a.w / a.n < 0.54 && a.d / a.n > 0.17 && a.d / a.n < 0.33, 'arányok'); assert.ok(a.sh / a.n > 20 && a.sh / a.n < 33 && a.red > 0 && a.ij > 0 && a.sub / a.n > 5); assert.ok(t.w / t.n > 0.6, 'esélyes'); assert.ok(ko.pk > 0); assert.ok(att.a + att.b > (bus.a + bus.b) * 1.15, 'taktika'); assert.ok(r.rep && r.off, 'jelentés'); assert.deepEqual(pageErrors, []);
 });
+test('eltiltás: piros lap és összegyűlt sárgák után, sorozatonként, a géppel is; helyettes, visszatérés, lejátszott meccs', { timeout: 90000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { bad: [], n: 0, ai: 0, own: 0 }, B = (c, m) => { if (!c && o.bad.length < 8) o.bad.push(m); }, S0 = simMatch, clean = () => !/undefined|NaN/.test($('caB').textContent);
+    tab('career'); carNew(0); caMode('m'); const kind = () => CP.cur.nt ? 'nt' : CP.cur.k;
+    simMatch = (...a) => { const q = S0(...a); if (COMP.car && q.R && a[4] !== true) a.slice(0, 2).forEach((n, t) => { for (const p of CA.sq[n] || []) if (caBan(p, kind())) { o.n++; if (q.R[t][p.n] !== undefined) B(0, 'eltiltott játszott ' + p.n + ' ' + kind()); } }); return q; };
+    for (let z = 0; z < 4; z++) { let g = 0; while (CA.phase === 'play' && g++ < 60) { if (CA.ev !== null) caEvent(1); carNext(); const b = caSq().filter(p => caBan(p)).map(p => [p, p.ap]); if (b.length) { o.own += b.length; B(!caFixXI().some(i => b.some(([p]) => p.i === i)), 'kezdőben'); for (caP of ['hub', 'squad']) { caSelP = b[0][0].i; carDraw(); B(clean(), 'felület ' + caP); } B($('caB').textContent.includes('Suspended'), 'kiírás'); } carSim(); for (const [p, a] of b) if (caSq().includes(p)) B(p.ap === a, 'pályára lépett'); } o.ai += Object.values(CA.sq).flat().filter(p => p.q).length; if (z < 3) { CA.sack = false; CA.end.sc = 1; caNextSeason(); } }
+    if (CA.phase !== 'play') { CA.sack = false; caNextSeason(); } simMatch = S0; CA.ev = null; for (const p of caSq()) { p.q = undefined; p.j = 0; } while (carNext().k !== 'lg') carSim();
+    // lejátszott meccs: a napló lapjaiból
+    CA.xi = null; caFixXI(); for (const p of caSq()) { p.q = undefined; p.j = 0; } CA.bk = null; const X = caFixXI().map(caGet), x = carNext(), me = x.home ? 0 : 1, w = x.w, k = caK(); X[5].q = { lg: [4, 0] }; const W = CA.cal.length; CA.cal = CA.cal.map(() => 'lg');
+    withC(x.c, () => { const q = { s: [1, 0], p: null, g: [], cd: [{ t: me, k: 'y', n: X[4].n }, { t: me, k: 'r', n: X[4].n, x: 'Second yellow' }, { t: me, k: 'y', n: X[5].n }, { t: me, k: 'r', n: X[9].n, x: 'SERIOUS FOUL PLAY' }, { t: me, k: 'y', n: X[6].n }] }; caCards(x.f, q); B(!q.cd, 'mentésbe kerül'); });
+    o.p = [4, 5, 9, 6].map(i => X[i].q.lg.join()); const x2 = caFixXI(); B(![4, 5, 9].some(i => x2.includes(X[i].i)) && x2.length === 11 && x2.includes(X[6].i), 'helyettes'); B(/suspended/.test(caSwap(x2[9], X[9].i)), 'csere'); CA.bk = CA.bk || []; caFixXI();
+    withC(x.c, () => caCards(x.f, { cd: [] })); const x3 = caFixXI(); o.p2 = [4, 5, 9].map(i => X[i].q.lg.join()); B(x3.includes(X[4].i) && x3.includes(X[5].i) && !x3.includes(X[9].i), 'visszatérés'); tab('home'); return o;
+  });
+  console.log('Eltiltás:', JSON.stringify(r)); assert.deepEqual(r.bad, []); assert.ok(r.n > 10 && r.own > 1 && r.ai > 50); assert.deepEqual(r.p, ['0,1', '0,1', '0,3', '1,0']); assert.deepEqual(r.p2, ['0,0', '0,0', '0,2']); assert.deepEqual(pageErrors, []);
+});
 test('karrier: szezonok, igazolás, fejlődés, feljutás, mentés, lejátszott meccs, visszaáll a rendes csapatlista', { timeout: 240000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], pos: [] }, mr = Math.random, su = setUser, keep = JSON.stringify(CP), n0 = CLUBS.map(c => c.n + c.ovr).join(); let s = 777; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; const B = (c, m) => { if (!c && !o.bad.includes(m)) o.bad.push(m); };
