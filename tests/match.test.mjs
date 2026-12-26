@@ -1209,6 +1209,14 @@ test('senki nem áll a másikban, zoknihúzásnál a talp a füvön, a labdás n
   });
   console.log('Átfedés:', JSON.stringify(r)); assert.ok(r.gap[0] > 0.5, 'egymásban'); assert.ok(r.foot[0] > -0.1 && r.foot[1] < 0.14, 'lebeg ' + r.foot); assert.deepEqual(r.tk, []); assert.deepEqual(pageErrors, []);
 });
+test('falak: az edző és a bíró nem fut át a lelátón az öltözőből a pályára', { timeout: 60000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = [], rr = ren.render; ren.render = () => {}; COMP.on = false; TR = null; start(); cine = null; cineQ.length = 0; showOff(); let now = last; const wall = c => c.pos.z < -(HH + 3) && c.pos.z > -(HH + 9) && Math.abs(c.pos.x) > 3.1;
+    for (let v = 0; v < 4; v++) for (const from of [[-5.4, -DZ], [5.4, -DZ], [-0.9, -65]]) { state = 'play'; cine = null; vF.kick = v; coaches.forEach(c => c.pos.set(from[0], 0, from[1])); refs.forEach(c => c.pos.set(from[0], 0, from[1])); cineKick(v % 2, () => { state = 'play'; }); for (let i = 0; i < 120 && state === 'cine'; i++) { const q = [...coaches, ...refs].map(c => [c, c.pos.x, c.pos.z]); now += 1000 / 30; frame(now); for (const [c, x, z] of q) if (wall(c) && hyp(c.pos.x - x, c.pos.z - z) > 0.02) o.push(v + ' ' + (coaches.includes(c) ? 'edző' : 'bíró') + ' ' + c.pos.x.toFixed(1) + ',' + c.pos.z.toFixed(1)); } }
+    delete vF.kick; cine = null; ren.render = rr; state = 'menu'; tab('home'); return [...new Set(o)].slice(0, 5);
+  });
+  assert.deepEqual(r, []); assert.deepEqual(pageErrors, []);
+});
 test('eltiltás: piros lap és összegyűlt sárgák után, sorozatonként, a géppel is; helyettes, visszatérés, lejátszott meccs', { timeout: 90000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], n: 0, ai: 0, own: 0 }, B = (c, m) => { if (!c && o.bad.length < 8) o.bad.push(m); }, S0 = simMatch, clean = () => !/undefined|NaN/.test($('caB').textContent);

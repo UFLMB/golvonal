@@ -41,7 +41,9 @@ function refAnim(r,dt,T){const v=r.vel,s=hyp(v.x,v.z),a=r.g.rotation.y,dx=Math.s
  if(r.head){const E=r.eyeP||ball.pos;let d=Math.atan2(E.x-r.pos.x,E.z-r.pos.z)-r.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));L(r.head.rotation,'y',hx?0:clamp(d,-1.15,1.15)*0.85,1-Math.exp(-dt*7));L(r.head.rotation,'x',hx,1-Math.exp(-dt*7))}}
 let oT=0;
 // Átvezetőkben és a stábnál: odasétál, megáll, a megadott pont felé fordul
-function moveRef(r,tx,tz,dt,fc){const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),sp=Math.min(7,d*1.5),k=Math.min(1,dt*4);r.vel.x+=((d>0.3?dx/d*sp:0)-r.vel.x)*k;r.vel.z+=((d>0.3?dz/d*sp:0)-r.vel.z)*k;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
+// A lelátó falán senki sem megy át: aki az öltözőből a pályára tart (vagy vissza) és nem az alagútban van, az vágással ér oda
+const wallCut=(r,tx,tz)=>!tgOn&&tz>-90&&tz<HH+9&&r.pos.z>-90&&r.pos.z<HH+9&&(r.pos.z<-(HH+4))!==(tz<-(HH+4))&&(Math.abs(r.pos.x)>3||Math.abs(tx)>3&&r.pos.z<-(HH+4)&&r.pos.z>-(HH+6));
+function moveRef(r,tx,tz,dt,fc){if(wallCut(r,tx,tz)){r.pos.set(tx,0,tz);r.vel.set(0,0,0)}const dx=tx-r.pos.x,dz=tz-r.pos.z,d=hyp(dx,dz),sp=Math.min(7,d*1.5),k=Math.min(1,dt*4);r.vel.x+=((d>0.3?dx/d*sp:0)-r.vel.x)*k;r.vel.z+=((d>0.3?dz/d*sp:0)-r.vel.z)*k;r.pos.x+=r.vel.x*dt;r.pos.z+=r.vel.z*dt;
  const s=hyp(r.vel.x,r.vel.z),want=s>0.5?Math.atan2(r.vel.x,r.vel.z):Math.atan2(fc[0]-r.pos.x,fc[1]-r.pos.z);turn(r,want,dt*9);refAnim(r,dt,oT+=dt)}
 function turn(r,a,m){let d=a-r.g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));r.g.rotation.y+=clamp(d*0.35,-m,m)+(Math.abs(d)<0.02?d*0.5:0)}
 // Meccs közbeni futás: gyorsulással, távolság szerinti tempóval; lassan hátrál/oldalaz a labdával szemben, gyorsan arra néz, amerre fut
