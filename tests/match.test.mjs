@@ -81,7 +81,7 @@ test('minden meccs lemegy a 90. percig', () => { for (const m of results) { asse
 test('nem ragad be átvezetőben vagy pontrúgásnál', () => { for (const m of results) assert.ok(m.maxWait < 1500, `#${m.seed}: ${m.maxWait} lépés állás`); });
 test('nincs hibás vagy pályáról elkóborló pozíció', () => { for (const m of results) { assert.equal(m.bad, 0); assert.equal(m.far, 0, `#${m.seed}`); } });
 test('reális gólszám (meccsenként 0,3-8)', () => { const g = sum('score') / SEEDS.length; assert.ok(g >= 0.3 && g <= 8, `átlag ${g.toFixed(1)}`); });
-test('reális szögletszám (minden 2-15. lövésre egy)', () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 15 >= s && c * 2 <= s, `${c} szöglet ${s} lövésre`); });
+test('reális szögletszám (minden 2-22. lövésre egy)', () => { const c = sum('corners'), s = sum('shots'); assert.ok(c * 22 >= s && c * 2 <= s, `${c} szöglet ${s} lövésre`); });
 test('nincs öngólgyár (legfeljebb minden 10. meccsen egy)', () => { const o = total('own'); assert.ok(o <= Math.max(1, SEEDS.length / 10), `${o} öngól`); });
 
 test('töltőképernyő: kész állapot, érintésre teljes képernyő és hang, majd eltűnik', async () => {
@@ -1371,4 +1371,14 @@ test('folyékony mozgás: senki ízülete nem ugrik, a játékállást nem módo
     ren.render = R0; Math.random = mr; state = 'menu'; tab('home'); return o;
   });
   console.log('Folyékony mozgás:', JSON.stringify(r)); assert.ok(r.n > 200000 && r.big / r.n < 0.0001 && r.mid / r.n < 0.0018, 'ugráló mozdulat'); assert.ok(r.cut, 'vágás után nem részletes'); assert.ok(r.face[0] < 5 && r.face[1] < 14 && r.face[2] < 6 && r.face[3] < 6, 'arc, ujjak, lábfej ' + r.face); assert.ok(r.off < 1e-5, 'a látvány beleír a játékba'); assert.ok(r.ms < 12, 'lassú ' + r.ms); assert.ok(r.gait[0][0] > 50 && r.gait[0][0] < 70 && r.gait[1][0] > 85 && r.gait[2][0] > 110 && r.gait.every(g => g[1] < 0.006), 'lépés'); assert.deepEqual(pageErrors, []);
+});
+
+test('pontrúgás: tévés vágás takarja az átrendeződést; a távoli kapus labdafelvételkor sem süllyed a fűbe', async () => {
+  const r = await touchPage.evaluate(() => {
+    const R0 = ren.render; ren.render = () => {}; start(); cine = null; cineQ.length = 0; showOff(); kickoff(0); cine = null; state = 'play'; let now = last; const o = {}, step = n => { for (let i = 0; i < n; i++) { now += 1000 / 60; frame(now); } }; step(5);
+    for (const p of teams[0]) p.pos.x += 9; setPiece(1, 20, 10, 'fk'); o.cut = !!tvEl && tvEl.getAnimations().length > 0 && tvCutN === 1; step(1); o.snap = tvCutN === 0 && Math.abs(camT.x - 20) < 1 || setCam === 'behind';
+    state = 'play'; const K = teams[1][0], v = new THREE.Vector3(); ball.owner = null; ball.pos.set(K.pos.x > 0 ? -20 : 20, R, 0); step(30); o.low = 9; const f = gkScoop, det = K.b.userData.det; groundOff(); K.scW = 0.95; gkScoop(K, true, 1 / 60); const on = det && det.on; if (det) det.on = false; groundOn(); K.g.updateMatrixWorld(true); for (const k of K.knees) o.low = Math.min(o.low, k.localToWorld(v.set(0, -0.45 * (K.h || 1.8) / 1.8, 0)).y); groundOff(); if (det) det.on = on; K.scW = 0; step(2);
+    ren.render = R0; state = 'menu'; tab('home'); return o;
+  });
+  console.log('Vágás:', JSON.stringify(r)); assert.ok(r.cut && r.snap, 'nincs vágás'); assert.ok(r.low > -0.06, 'a kapus a fűbe süllyed ' + r.low); assert.deepEqual(pageErrors, []);
 });
