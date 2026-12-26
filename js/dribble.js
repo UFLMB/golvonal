@@ -36,7 +36,7 @@ function drbPlan(o,dt,rx,rz,d,s,dx,dz){const D=DRB,b=ball.pos,P=D.pl,dri=o.st.dr
  else if(g&&W>0.3){const cx=v0>0.8?D.vx/v0:rx/d,cz=v0>0.8?D.vz/v0:rz/d,th=Math.acos(clamp(cx*g[0]+cz*g[1],-1,1)),vr=(D.vx-o.vel.x)*g[0]+(D.vz-o.vel.z)*g[1],ag=rx*g[0]+rz*g[1];if(th>0.5&&D.t>0.17)k=th>2?'drag':'cut';else if(th<=0.42&&vr<0.25&&ag<0.62)k='push'}
  else if(v0>0.45)k='stop';else if(D.t>0.3&&al<(o.shT>0?0.05:0.12)&&d<0.7||D.t>0.3&&d<0.2)k='roll';
  if(!k)return;const lx=-la,ex=g?-(-g[0]*dz+g[1]*dx):0; // melyik láb: amelyik közelebb van; középen a belső fordít nagyot, a külső kicsit
- let i=lx>0?1:0;if(Math.abs(lx)<0.11)i=k==='push'||k==='u'?(Math.sin(o.ph)>0?0:1):k==='cut'&&Math.abs(ex)>0.6?(ex>0?0:1):ex>0?1:0;D.pl={k,i,t:0,T:k==='push'?0.075:0.095,nx:dx,nz:dz}}
+ let i=lx>0?1:0;if(Math.abs(lx)<(s>1.5&&k==='push'?0.2:0.11))i=k==='push'||k==='u'?swingFoot(o,s,0.075):k==='cut'&&Math.abs(ex)>0.6?(ex>0?0:1):ex>0?1:0;D.pl={k,i,t:0,T:k==='push'?0.075:0.095,nx:dx,nz:dz};stepFor(o,i,s,D.pl.T)}
 // A vonal mellett a pályán belül tartja: olyan lökést ad, amitől a labda nem megy ki
 function inLine(o,v){const b=ball.pos,T=0.45,X=HW-0.5,Z=HH-0.5;if(Math.abs(b.x+v[0]*T)>X&&b.x*v[0]>0)v[0]=Math.sign(b.x)*Math.max(0,X-Math.abs(b.x))/T;if(Math.abs(b.z+v[1]*T)>Z&&b.z*v[1]>0)v[1]=Math.sign(b.z)*Math.max(-0.4,Z-Math.abs(b.z))/T;return v}
 // Mekkora és milyen irányú lökést ad az érintés: a cselezőkészség szabja meg az élességet és a pontosságot

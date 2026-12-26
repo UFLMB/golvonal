@@ -63,7 +63,7 @@ function receive(p,sp){if(offTouch(p))return;
  if(p.role!=='GK'){const ctl=8+p.st.pas*0.12-(ball.pos.y>0.6?3:0)+(p===user&&!autoNow?5:0),heavy=clamp((sp-ctl)/12+(WS.wx==='rain'&&!tgOn&&sp>10?0.035:0),0,0.7);
   if(Math.random()<heavy){const vx=ball.vel.x/sp*0.6+p.dir.x*0.4,vz=ball.vel.z/sp*0.6+p.dir.z*0.4,l=hyp(vx,vz)||1,s=sp*rnd(0.25,0.45);
    const Y0=ball.pos.y;kick(p,vx/l*s,vz/l*s,0.8);p.kickT=0;act1(p,Y0>0.95?'chest':Y0>0.5?'thigh':'trap',0.35);ball.target=p.team===0&&p!==user?null:p;ball.tgT=0;say(`${p.name}'s touch gets away from him.`,true);return}}
- if(p.role!=='GK'&&sp>3)act1(p,ball.pos.y>0.95?'chest':ball.pos.y>0.5?'thigh':'trap',ball.pos.y>0.5?0.42:0.28);{const y=ball.pos.y,x=ball.pos.x,z=ball.pos.z;give(p);if(ball.owner===p){DRB.o=null;DRB.vy=y>0.95?0.9:y>0.5?1.2:0.01;if(y<0.5&&sp>3)p.tch={t:0,i:locOf(p,x-p.pos.x,z-p.pos.z)[0]>0?1:0,x,z}}}}
+ if(p.role!=='GK'&&sp>3)act1(p,ball.pos.y>0.95?'chest':ball.pos.y>0.5?'thigh':'trap',ball.pos.y>0.5?0.42:0.28);{const y=ball.pos.y,x=ball.pos.x,z=ball.pos.z;give(p);if(ball.owner===p){DRB.o=null;DRB.vy=y>0.95?0.9:y>0.5?1.2:0.01;if(y<0.5&&sp>3){p.tch={t:0,i:locOf(p,x-p.pos.x,z-p.pos.z)[0]>0?1:0,x,z};stepFor(p,p.tch.i,hyp(p.vel.x,p.vel.z))}}}}
 function wantsVolley(p){if(p===user)return!!(btn.b2||keys.Space);return hyp(AD[p.team]*HW-p.pos.x,p.pos.z)<20&&Math.random()<0.5}
 function volley(p){const pw=p===user?Math.max(0.45,charge):rnd(0.5,0.8);charge=0;shoot(p,pw,p===user,false,true)}
 function header(p,sp){if(airDuel(p,sp))return;const ad=AD[p.team],gx=ad*HW,dG=hyp(gx-p.pos.x,p.pos.z);p.jumpT=0.45;p.hdQ=0.3;p.hdP=[ball.pos.x-p.pos.x,ball.pos.y,ball.pos.z-p.pos.z];

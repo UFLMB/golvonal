@@ -99,7 +99,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  }
  if(p.acT>0){if(p.acK==='socks'&&s>1.2||p===ball.owner&&(state==='play'||state==='set')&&TALKS.has(p.acK))p.acT=Math.min(p.acT,0.08);p.acT-=dt;const t=clamp(1-p.acT/p.acD,0,1),q=Math.sin(t*Math.PI),h=t<0.25?t/0.25:t<0.65?1:Math.max(0,1-(t-0.65)/0.35);f=1-Math.exp(-dt*40);
   switch(p.acK){
-   case'trap':leg={h:-0.42*q,k:0.3*q,sup:0.05,sk:0.3,ln:0.05,y:0.85*q,z:0.16*q};w0=-0.5*q-0.15;w1=0.5*q+0.15;break; // belsővel átvesz
+   case'trap':if(s<2)leg={h:-0.42*q,k:0.3*q,sup:0.05,sk:0.3,ln:0.05,y:0.85*q,z:0.16*q};w0=-0.5*q-0.15;w1=0.5*q+0.15;break; // belsővel átvesz
    case'thigh':leg={h:-1.35*q,k:1.35*q,sup:0.05,sk:0.15,ln:-0.05,y:0};w0=-0.8*q-0.15;w1=0.8*q+0.15;break;
    case'chest':lean=-0.34*h;w0=-1.15*h-0.15;w1=1.15*h+0.15;a0=a1=0.2*h;e0=e1=-0.5;k0+=0.4*h;k1+=0.4*h;h0-=0.3*h;h1-=0.05;break;
    case'throw':a0=a1=t<0.3?-2.9:-2.9+(t-0.3)/0.7*2.3;e0=e1=-0.75*(1-Math.min(1,t*2.5));w0=0.1;w1=-0.1;lean=-0.12+0.42*Math.min(1,t*2.2)*(1-Math.max(0,t-0.6)*2);bf=1-Math.exp(-dt*25);break;
@@ -173,7 +173,7 @@ function move(p,dt){slipTick(p,dt);if(ball.owner===p||p.crT>0)carry(p,dt);if(p.s
  else if(ws<=0.3&&ball.owner!==p){const E=p.eye||ball.pos,dx=E.x-p.pos.x,dz=E.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*4);flip(dx/l,dz/l);p.dir.x+=(dx/l-p.dir.x)*f;p.dir.z+=(dz/l-p.dir.z)*f;const m=hyp(p.dir.x,p.dir.z)||1;p.dir.x/=m;p.dir.z/=m}
  if(p.role==='GK'&&state!=='cine'&&ball.owner!==p&&(p.dvA>0||(rushT<=0||p.team)&&Math.abs(p.pos.x+AD[p.team]*HW)<9)){const ad=AD[p.team],dv=p.dvA>0,dx=dv?ad:ball.pos.x-p.pos.x,dz=dv?0:ball.pos.z-p.pos.z,l=hyp(dx,dz)||1,f=Math.min(1,dt*(dv?22:9));let x=p.dir.x+(dx/l-p.dir.x)*f,z=p.dir.z+(dz/l-p.dir.z)*f;const m=hyp(x,z)||1;p.dir.set(x/m,0,z/m)} // a kapus oldalazva, a labdával szemben mozog
  if(p.spA>0)p.dir.set(p.spX,0,p.spZ);
- p.g.rotation.y=yawSoft(p,dt);if(p.plY){p.b.position.y+=p.plY;p.plY=0}if(p.dvX0&&!(p.dvA>0)){p.dvX0=0;p.b.position.x=0}animate(p,dt);plantTick(p,dt,p.inX,p.inZ);tiltCap(p);movesTick(p,dt);
+ p.g.rotation.y=yawSoft(p,dt);if(p.plY){p.b.position.y+=p.plY;p.plY=0}if(p.dvX0&&!(p.dvA>0)){p.dvX0=0;p.b.position.x=0}animate(p,dt);plantTick(p,dt,p.inX,p.inZ);tiltCap(p);movesTick(p,dt);stepLock(p,dt);
  if(p.diveT>0){p.diveT-=dt;if(p.diveT>0.54&&!(p.svS&&p.svS.st===1&&p.svS.kid===ball.kid))p.pos.z+=p.diveDir*dt*(p.dvA>0?p.dvS>=1?4.2:clamp((p.dvS*2.4-1.7)/0.36,0,4):4)}if(p.dvA>0)divePose(p,dt);if(p.spA>0)spreadPose(p,dt);
  if(p.head&&!p.pose){const E=p.eye||ball.pos;let d=Math.atan2(E.x-p.pos.x,E.z-p.pos.z)-p.g.rotation.y;d=((d+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;p.head.rotation.y+=(clamp(d,-1.1,1.1)*0.8-p.head.rotation.y)*Math.min(1,dt*6)}if(p.jumpT>0){p.jumpT-=dt;if(!(p.hdW>0))p.b.position.y=p.jumpT>0?Math.sin((1-p.jumpT/0.45)*Math.PI)*0.5:0}headPose(p,dt);if(!(p.dvA>0||p.fallT>0||p.spA>0))legCap(p);{const y=p.b.position.y,m=6*dt;if(state==='play'&&p.byT>last-120&&Math.abs(y-p.byL)<0.6)p.b.position.y=clamp(y,p.byL-m,p.byL+m);p.byL=p.b.position.y;p.byT=last} // a test magassága nem ugrik mozdulatváltáskor
  if(p.stun>0)p.stun-=dt;if(p.hitCd>0)p.hitCd-=dt;if(p.shT>0)p.shT-=dt;if(p.fallT>0)p.fallT-=dt;if(p.immune>0)p.immune-=dt;if(p.skillCd>0)p.skillCd-=dt}
