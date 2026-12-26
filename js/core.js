@@ -29,7 +29,7 @@ for(const k in FN){const o=`<option value="${k}">${FN[k]}</option>`;$('sf').inse
 DIFFS.forEach((d,i)=>$('sd').insertAdjacentHTML('beforeend',`<option value="${i}">${d.n}</option>`));$('sd').value=1;
 
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0e18);scene.fog=new THREE.Fog(0x1a2338,120,360);
-const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;var DR={pr:Math.min(devicePixelRatio,2),cap:2,min:1.4,acc:0,n:0,cool:3,lite:false,q:'high'};
+const ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFShadowMap;var DR={pr:Math.min(devicePixelRatio,2),cap:2,min:1.4,acc:0,n:0,cool:3,lite:false,q:'high',bad:0,no:0,was:0,top:0};
 // Közvetítés-szerű színezés a rajzolás részeként (nincs külön képmenet): filmes görbe, visszafogott zöldek, hűvös árnyék, meleg csúcsfény
 THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',`vec3 CustomToneMapping(vec3 c){c*=toneMappingExposure;c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
  float l=dot(c,vec3(.2126,.7152,.0722)),g=max(0.,c.g-max(c.r,c.b));c.g-=g*.26;c.r+=g*.05;c.b+=g*.05;c=mix(vec3(l),c,1.05);

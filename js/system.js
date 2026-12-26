@@ -1,9 +1,12 @@
 // PITCH11 – Felbontás, FPS-korlát, fagyásvédelem, hang
 // Dinamikus felbontás: ha akad, lejjebb veszi a renderfelbontást, ha bírja, visszaemeli
-function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;if(state==='play'){fpsLog.push(fps);if(fpsLog.length>600)fpsLog.shift()}if(fpsShow)$('fps').textContent=Math.round(fps)+' FPS · '+Math.round(DR.pr/devicePixelRatio*100)+'%'+(DR.lite?' · no shadows':'');DR.acc=0;DR.n=0;if(DR.cool>0)return;
- // Akadásnál előbb az árnyék megy le, csak utána a felbontás, de HD alá nem
- if(fps<40){if(!DR.lite&&DR.q!=='low'){DR.lite=true;const pr=DR.pr;applyQ(DR.q);DR.pr=pr;ren.setPixelRatio(pr);DR.cool=2}else if(DR.pr>DR.min){DR.pr=Math.max(DR.min,DR.pr-0.2);ren.setPixelRatio(DR.pr);DR.cool=2}}
- else if(fps>57&&DR.pr<DR.cap){DR.pr=Math.min(DR.cap,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}
+function drTick(raw){DR.acc+=raw;DR.n++;DR.cool-=raw;if(DR.n<45)return;const fps=DR.n/DR.acc;if(state==='play'){fpsLog.push(fps);if(fpsLog.length>600)fpsLog.shift()}if(fpsShow)$('fps').textContent=Math.round(fps)+' FPS · '+Math.round(DR.pr/devicePixelRatio*100)+'%'+(DR.lite?' · no shadows':'');DR.acc=0;DR.n=0;drAdapt(fps)}
+// Cél a 60 FPS: ha tartósan 57 alá esik, előbb a felbontás csökken 2-szeresig (telefonon nem látszik), aztán az árnyék megy le, végül a felbontás a minimumig.
+// Ami egyszer soknak bizonyult, oda csak percek múlva próbál visszamenni; ha a csökkentés nem segít, nem rontja tovább a képet.
+function drAdapt(fps){if(DR.cool>0||document.hidden)return;const top=Math.min(DR.cap,DR.top||9);
+ if(fps<57){if(++DR.bad<2&&fps>40)return;DR.bad=0;if(DR.was&&fps<DR.was*1.03){if(++DR.no>=3){DR.no=0;DR.was=0;DR.cool=25;return}}else DR.no=0;DR.was=fps;const k=clamp(Math.sqrt(fps/60),0.78,0.93),low=DR.lite||DR.q==='low'?DR.min:Math.max(DR.min,Math.min(2,DR.cap));
+  if(DR.pr>low+0.01){DR.top=DR.pr-0.1;DR.pr=Math.max(low,DR.pr*k);ren.setPixelRatio(DR.pr);DR.cool=1.2}else if(!DR.lite&&DR.q!=='low'){DR.lite=true;const pr=DR.pr;applyQ(DR.q);DR.pr=pr;ren.setPixelRatio(pr);DR.cool=1.5}else DR.cool=10}
+ else{DR.bad=0;DR.was=0;if(DR.top&&(DR.up=(DR.up||0)+1)>160){DR.up=0;DR.top+=0.1}if(fps>58.5&&DR.pr<top-0.01){DR.pr=Math.min(top,DR.pr+0.1);ren.setPixelRatio(DR.pr);DR.cool=6}}}
 let fpsCap=60,fpsShow=false,fpsNext=0;try{if(localStorage.getItem('pitch11_fps')==='120')fpsCap=120;fpsShow=localStorage.getItem('pitch11_fpsshow')==='on'}catch(e){}
 // ---- Fagyásvédelem: egy hiba nem állíthatja meg a játékot, és naplóba kerül ----
 const VER=BOOT.v,LOGK='pitch11_log';let errRow=0,fpsLog=[];

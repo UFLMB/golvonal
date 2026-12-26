@@ -1382,3 +1382,12 @@ test('pontrúgás: tévés vágás takarja az átrendeződést; a távoli kapus 
   });
   console.log('Vágás:', JSON.stringify(r)); assert.ok(r.cut && r.snap, 'nincs vágás'); assert.ok(r.low > -0.06, 'a kapus a fűbe süllyed ' + r.low); assert.deepEqual(pageErrors, []);
 });
+
+test('képfrissítés: 44 FPS-nél is visszahozza a 60-at, de nem rontja a képet, ha az nem segít', async () => {
+  const r = await touchPage.evaluate(() => {
+    const S = { ...DR }, sp = ren.setPixelRatio, o = {}; ren.setPixelRatio = () => {}; const run = (f, n) => { for (let i = 0; i < n; i++) { DR.cool = 0; drAdapt(f()); } }, ini = () => { applyQ('high'); Object.assign(DR, { cap: 2.75, min: 1.5, pr: 2.75, lite: false, bad: 0, no: 0, was: 0, top: 0 }); };
+    ini(); run(() => Math.min(60, 44 * (2.75 / DR.pr) ** 1.6), 40); o.gpu = [+DR.pr.toFixed(2), DR.lite, Math.min(60, 44 * (2.75 / DR.pr) ** 1.6)];
+    ini(); run(() => 60, 40); o.ok = [DR.pr, DR.lite]; ini(); DR.cool = 0; drAdapt(50); o.one = DR.pr; ren.setPixelRatio = sp; const q = S.q; Object.assign(DR, S); applyQ(q); return o;
+  });
+  console.log('Képfrissítés:', JSON.stringify(r)); assert.ok(r.gpu[2] >= 55 && r.gpu[0] >= 1.9 && !r.gpu[1], 'nem hozza vissza'); assert.deepEqual(r.ok, [2.75, false]); assert.equal(r.one, 2.75); assert.deepEqual(pageErrors, []);
+});
