@@ -31,7 +31,7 @@ function gkShot(p,dt,P0){const b=ball.pos,v=ball.vel,w=ball.w,ad=AD[p.team],gx=-
   if(!ok&&me&&r&&r.t<0.4&&y<2.7&&p.dvA>0&&p.uq>0){const q=p.diveT;p.diveT=q-r.t;ok=lat<gkMyReach(p,y);p.diveT=q} // jó oldalra, időben vetődött: végignyúlik
   if(ok){const g=simTo(b,v.x,v.y,v.z,[w.x,w.y,w.z],gx),offL=(p.pos.x-gx)*ad>2.2,cz=g?g.z:b.z,cy=g?g.y:b.y;S.st=Math.random()<gkMissP(p,sp,cy,cz,offL,Math.abs((offL?b.z:cz)-p.pos.z))?2:1}}
  if(S.st===1){const X=r?px:b.x,Y=r?r.y:b.y,Z=r?r.z:b.z,t=r?r.t:0,k=(p.h||1.8)/1.8,lat=Math.abs(Z-p.pos.z);
-  const act=ball.pen||ball.sT>=(ball.sD<8?Math.min(p.rt,0.1):p.rt);if(act&&!(p.dvA>0)&&!(p.spA>0)){if(ball.sD<8&&lat<SP.w){if(t<0.4)gkSpread(p,Z,Y)}else if(lat>0.75&&t<0.5)gkDive(p,Z,Y);else if(t<0.3&&Y>2.05*k&&!(p.jumpT>0))p.jumpT=0.45}
+  const act=ball.pen||ball.sT>=(ball.sD<8?Math.min(p.rt,0.1):p.rt);if(act&&!(p.dvA>0)&&!(p.spA>0)){if(ball.sD<8&&lat<SP.w){if(t<0.4)gkSpread(p,Z,Y)}else if(lat>0.75&&t<0.5&&!(ball.pen&&p.team===0&&penSel===0))gkDive(p,Z,Y);else if(t<0.3&&Y>2.05*k&&!(p.jumpT>0))p.jumpT=0.45}
   if(Y<0.75&&lat<0.7&&t<0.32&&!(p.dvA>0)&&!(p.spA>0)){p.scO=1;gkScoop(p,true,dt)}
   if(S.y)p.b.position.y=Math.max(p.b.position.y,S.y); // a magas labdáért följebb nyúlik
   p.g.updateMatrixWorld(true);p.arms[0].getWorldPosition(GKB.A);p.arms[1].getWorldPosition(GKB.B);let sy=(GKB.A.y+GKB.B.y)/2;{const up=clamp(Y-sy-0.45*k,0,0.55-(S.y||0)),m=Math.min(up,4.5*dt);S.y=(S.y||0)+m;const y0=p.b.position.y;p.b.position.y=Math.max(y0,S.y);sy+=p.b.position.y-y0}const dv=p.dvA>0&&p.dvA<1,sz=dv?p.pos.z+p.diveDir*1.47*k*Math.sin((1.18+0.27*clamp(1-(p.dvH-0.3)/0.7,0,1))*ez((p.dvA+t-0.08)/0.32)):(GKB.A.z+GKB.B.z)/2,dz=Z-sz, // vetődésnél oda számol, ahová a válla érkezéskor kerül

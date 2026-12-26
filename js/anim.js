@@ -97,7 +97,7 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
    else if(v===3){const b2=Math.sin(T*0.9);roll+=0.05*b2*q;k0+=0.12*Math.max(0,b2)*q;k1+=0.12*Math.max(0,-b2)*q;e0=e1=-0.22} // testsúlyáthelyezés
    else{const b2=Math.sin(T*2.2);a0=a1=-1.35*q;e0=e1=-0.5*q;w0=(-0.45+0.4*b2)*q-0.05;w1=(0.45-0.4*b2)*q+0.05}} // karnyújtás
  }
- if(p.acT>0){p.acT-=dt;const t=clamp(1-p.acT/p.acD,0,1),q=Math.sin(t*Math.PI),h=t<0.25?t/0.25:t<0.65?1:Math.max(0,1-(t-0.65)/0.35);f=1-Math.exp(-dt*40);
+ if(p.acT>0){if(p.acK==='socks'&&s>1.2||p===ball.owner&&(state==='play'||state==='set')&&TALKS.has(p.acK))p.acT=Math.min(p.acT,0.08);p.acT-=dt;const t=clamp(1-p.acT/p.acD,0,1),q=Math.sin(t*Math.PI),h=t<0.25?t/0.25:t<0.65?1:Math.max(0,1-(t-0.65)/0.35);f=1-Math.exp(-dt*40);
   switch(p.acK){
    case'trap':leg={h:-0.42*q,k:0.3*q,sup:0.05,sk:0.3,ln:0.05,y:0.85*q,z:0.16*q};w0=-0.5*q-0.15;w1=0.5*q+0.15;break; // belsővel átvesz
    case'thigh':leg={h:-1.35*q,k:1.35*q,sup:0.05,sk:0.15,ln:-0.05,y:0};w0=-0.8*q-0.15;w1=0.8*q+0.15;break;
@@ -138,7 +138,8 @@ function animate(p,dt){gestures(p,dt);const s=hyp(p.vel.x,p.vel.z),L=p.legs,K=p.
  if(K){mix(K[0].rotation,'x',k0,f);mix(K[1].rotation,'x',k1,f);mix(E[0].rotation,'x',e0,f);mix(E[1].rotation,'x',e1,f)}
  if(p.head&&(hx||hy||p.hdA)){mix(p.head.rotation,'x',hx,f);mix(p.head.rotation,'y',hy,f);p.hdA=hx||hy||Math.abs(p.head.rotation.y)+Math.abs(p.head.rotation.x)>0.01}
  mix(A[0].rotation,'y',r0,f);mix(A[1].rotation,'y',r1,f);mix(A[0].rotation,'x',a0,f);mix(A[1].rotation,'x',a1,f);mix(A[0].rotation,'z',w0,f);mix(A[1].rotation,'z',w1,f);
- mix(b.rotation,'x',lean,bf);mix(b.rotation,'z',roll,rf);mix(b.rotation,'y',Math.sin(p.ph)*(0.05+0.07*Math.min(1,s/8.5))*Math.min(1,s/1.5),f);mix(b.position,'y',by,f);if(bz||b.position.z)mix(b.position,'z',Math.abs(b.position.z)<0.002&&!bz?0:bz,bf)}
+ mix(b.rotation,'x',lean,bf);mix(b.rotation,'z',roll,rf);mix(b.rotation,'y',Math.sin(p.ph)*(0.05+0.07*Math.min(1,s/8.5))*Math.min(1,s/1.5),f);mix(b.position,'y',by,f);if(K&&(p.acT>0&&p.acK==='socks'||p.sta<45&&p.idT>0.8))p.gpT=0.5;else if(p.gpT>0)p.gpT-=dt;if(K&&p.gpT>0&&b.rotation.x>0.12){const R0=b.rotation.x;let m=9;for(const i of[0,1]){const a=R0+L[i].rotation.x;m=Math.min(m,0.94*Math.cos(R0)-0.45*Math.cos(a)-0.46*Math.cos(a+K[i].rotation.x))}b.position.y=(0.03-m)*(p.h||1.8)/1.8} // előrehajolva is a füvön marad a talpa
+ if(bz||b.position.z)mix(b.position,'z',Math.abs(b.position.z)<0.002&&!bz?0:bz,bf)}
 // Fejelés: előre látja a labda ívét, időben elrugaszkodik, és a homloka pontosan a labdánál van az érintéskor (csak a test látványa)
 function headPose(p,dt){const b=p.b,H=p.h||1.8;let w=0,c=null;
  if(p.hdQ>0){p.hdQ-=dt;c=p.hdP;const u=1-Math.max(0,p.hdQ)/0.3;w=1-u*u}

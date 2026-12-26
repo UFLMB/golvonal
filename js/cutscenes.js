@@ -61,6 +61,7 @@ function applyPose(p,dt,T){if(!p.pose){if(p.pk){const z=p.pz;if(z&&z.T<=T&&T-z.T
 function spY(p,a){const y=p.g.rotation.y,b=p.jsL!==undefined&&Math.abs(y-p.jsL)<1e-6?p.jsB:y;p.jsB=b;p.jsL=p.g.rotation.y=b+a}
 function poseRaw(p,dt,T){const A=p.arms,b=p.b;p.age=(p.age||0)+dt;const E=p.elbows,Lg=p.legs,K=p.knees,e=(i,x)=>{if(E)E[i].rotation.x=x},kx=(i,x)=>{if(K)K[i].rotation.x=x},h0=0.94*(p.h||1.8)/1.8,S=Math.sin(T*7);
  if((p.poseT-=dt)<=0){p.pose=null;b.rotation.set(0,0,0);b.position.set(0,0,0);A[0].rotation.set(0,0,-0.15);A[1].rotation.set(0,0,0.15);if(E)E.forEach(q=>q.rotation.x=0);if(Lg)Lg.forEach(q=>{q.rotation.y=q.rotation.z=0});if(p.head)p.head.rotation.x=0;return}
+ b.position.y*=Math.exp(-dt*12); // az ugrásból a következő mozdulatban visszaér a földre
  switch(p.pose){case'up':A[0].rotation.set(0,0,-2.8);A[1].rotation.set(0,0,2.8);b.position.y=Math.abs(Math.sin(T*8))*0.35;break;
   case'plane':A[0].rotation.set(0,0,-1.55);A[1].rotation.set(0,0,1.55);b.rotation.z=Math.sin(T*3)*0.25;break;
   case'fn':if(p.pfn)p.pfn(p,T);break;
@@ -121,7 +122,11 @@ function toTunnel(p){const x=(p.team?0.95:-0.95)+((p.i%3)-1)*0.32;if(p.tnT!==cin
  if(!p.tnI&&p.pos.z<-(HH-1.6)&&Math.abs(p.pos.x-x)<1.5)p.tnI=1;let v=p.tnI?2.2:3;for(const q of players)if(q!==p&&!q.out){const dx=q.pos.x-p.pos.x,dz=q.pos.z-p.pos.z;if(dz<0&&dz>-1.2&&Math.abs(dx)<0.55)v=Math.min(v,Math.max(0.7,1.9+dz*-0.2))}
  if(p.tnI)steer(p,x,-(HH+24),v);else steer(p,x,-(HH-0.4),v)}
 // A kamera sosem megy bele senkibe: oldalra kitér előle
-function camClear(P){if(P.y>2.35)return P;for(let n=0;n<2;n++)for(const o of[...coaches,...players,...extras,...refs]){if(!o||o.out||!o.g||!o.g.visible||o.pos.y>1)continue;const m=coaches.includes(o)?1.25:0.85,x=P.x-o.pos.x,z=P.z-o.pos.z,d=hyp(x,z);if(d<m){const k=(m-d)/(d||0.01);if(d<0.02){P.x+=m}else{P.x+=x*k;P.z+=z*k}}}return P}
+// Álló helyzetben, jelenetben senki sem áll a másikban (ölelés, kézfogás, fekvés kivétel)
+const TOUCHP=new Set(['shake','huddle','lie','treat','agony','carry','grass','slide','sit','down','bar','cup','cupup','fn']);
+function unstick(dt){if(state!=='set'&&state!=='cine'&&state!=='after'||tgOn)return;const L=[];for(const G of[players,refs,coaches])for(const o of G)if(!o.out&&o.g&&o.g.visible&&o.pos.y<0.5&&Math.abs(o.pos.z)<HH+4&&Math.abs(o.pos.x)<HW+5&&!TOUCHP.has(o.pose)&&!(o.acT>0&&(o.acK==='hug'||o.acK==='hi5'))&&!(o.dvA>0||o.slideT>0||o.fallT>0||o.stun>0||GR.has(o)))L.push(o);
+ const k=Math.min(1,dt*5);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];let x=a.pos.x-b.pos.x,z=a.pos.z-b.pos.z;if(Math.abs(x)>0.62||Math.abs(z)>0.62)continue;let d=hyp(x,z);if(d>=0.62)continue;if(d<0.02){x=i%2?1:-1;z=0.4;d=1.08}const f=(a===setTaker||b===setTaker)&&state==='set',q=(0.62-Math.min(d,0.62))*k/d||0.31*k,u=f?1:0.5;if(!(f&&a===setTaker)){a.pos.x+=x*q*u;a.pos.z+=z*q*u}if(!(f&&b===setTaker)){b.pos.x-=x*q*u;b.pos.z-=z*q*u}}}
+function camClear(P){if(P.y>2.35)return P;for(let n=0;n<2;n++)for(const o of[...coaches,...players,...extras,...refs]){if(!o||o.out||!o.g||!o.g.visible||o.pos.y>1)continue;const m=1.25,x=P.x-o.pos.x,z=P.z-o.pos.z,d=hyp(x,z);if(d<m){const k=(m-d)/(d||0.01);if(d<0.02){P.x+=m}else{P.x+=x*k;P.z+=z*k}}}return P}
 // Önműködő továbblépés: az átvezetők mindig végigmennek; a szünet a jelenetsora végén lép tovább (0: soha)
 let autoSk=20;try{const v=localStorage.getItem('pitch11_autoskip');if(v!==null)autoSk=+v?20:0}catch(e){}if(window.LDSYNC)autoSk=0;
 // ---- Élő átvezetők: minden jelenetben mozognak, beszélnek, mutogatnak a szereplők ----
