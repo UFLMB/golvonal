@@ -15,6 +15,10 @@ function boxRule(p,dt){if(p.team===boxG.t||p.role==='GK')return;const ad=AD[boxG
 function gkBuild(p){const ad=AD[p.team];let b=null,bs=0;for(const m of act(teams[p.team])){if(m===p)continue;const d=hyp(m.pos.x-p.pos.x,m.pos.z-p.pos.z),f=nearestOpp(m).d;if(d<9||d>36||f<7||laneBlocked(p.pos,m.pos,p.team))continue;const q=f+Math.abs(m.pos.z)*0.12+(m.pos.x-p.pos.x)*ad*0.1;if(q>bs){bs=q;b=m}}
  if(b){passTo(p,b,'g');return true}
  const F=act(teams[p.team]).filter(m=>m.role==='F'||m.role==='M').map(m=>[m,nearestOpp(m).d+(m.pos.x-p.pos.x)*ad*0.08]).sort((a,c)=>c[1]-a[1])[0];if(F&&hyp(F[0].pos.x-p.pos.x,F[0].pos.z-p.pos.z)>22){passTo(p,F[0],'lob');return true}return false}
+// Szabadrúgásnál a társak helyet hagynak a rúgónak, a bíró pedig nem áll a kamera elé
+const fkLane=(x,z,f=1)=>{const F=setDir0,X=x-setBall.x,Z=z-setBall.z,u=X*F.x+Z*F.z,s=X*F.z-Z*F.x;return u<f&&u>-10&&Math.abs(s)<(u<1?3.4:2.4)?[u,s<0?-1:1]:null},fkSide=(u,s,w)=>[setBall.x+setDir0.x*u+setDir0.z*s*w,setBall.z+setDir0.z*u-setDir0.x*s*w];
+function fkRoom(t,tk,x,z){let n=0;for(const q of act(teams[t])){if(q===tk)continue;const d=hyp(q.pos.x-x,q.pos.z-z),l=fkLane(q.pos.x,q.pos.z,8);if(d>=4.4&&!l)continue;const s=l?l[1]:n%2?1:-1,[X,Z]=l?fkSide(clamp(l[0],-6,7)-n*1.1,s,4.6+(n%3)*0.9):[x+(q.pos.x-x)/(d||1)*(4.6+n*0.6),z+(q.pos.z-z)/(d||1)*(4.6+n*0.6)];q.pos.set(clamp(X,-HW+1,HW-1),0,clamp(Z,-HH+1,HH-1));n++}
+ const r=refs[0],l=r&&setCam==='behind'&&fkLane(r.pos.x,r.pos.z);if(l){const[X,Z]=fkSide(l[0],l[1],5);r.pos.set(X,0,Z);oI.x=X;oI.z=Z}}
 function setPiece(t,x,z,type){if(LAW.miss){missEnd();return}if(type!=='kick'||state!=='after')LAW.tight=null;if(LAW.ofd&&t===LAW.ofd.p.team&&type!=='kick'){ofdEnd();return}LAW.ofd=null;ball.offs=null;ball.ind=null;DRB.o=null;state='set';CIN.on=0;CIN.m=null;ball.pos.set(x,R,z);ball.vel.set(0,0,0);ball.w.set(0,0,0);ball.target=null;ball.offside=null;ball.shot=false;ball.dfl=null;ball.pen=type==='pen';ball.protect=0.6;setBall={x,z};setType=type;
  const ad=AD[t],A=act(teams[t]).filter(p=>p.role!=='GK'),gx=ad*HW;let tk;
  if(type==='gk')tk=teams[t][0];
@@ -27,6 +31,8 @@ function setPiece(t,x,z,type){if(LAW.miss){missEnd();return}if(type!=='kick'||st
  const l=hyp(dx,dz)||1;tk.dir.set(dx/l,0,dz/l);setDir0={x:dx/l,z:dz/l};setCam=type==='pen'?'behind':(type==='corner'||type==='fk')&&Math.random()<0.6?'behind':'tv';tk.pos.set(x-tk.dir.x*0.7,0,z-tk.dir.z*0.7);
  ball.owner=tk;ball.lastTouch=t;ball.last=tk;tk.hold=0;setTaker=tk;ball.noOff=type==='thr'||type==='corner'||type==='gk';
  for(const p of players){if(p.out)continue;p.vel.set(0,0,0);p.want.set(0,0,0);p.slideT=0;p.boostT=p.kq=null;p.crT=p.rbT=p.wuT=p.jgT=p.dqT=p.airT=p.hhT=p.ftT=p.psT=0;p.stun=0;p.stT=0;p.path=null}
+ tk.acT=tk.poseT=tk.talkT=0;tk.pose=null; // a rúgó már nem reklamál
+ if(type==='fk')fkRoom(t,tk,x,z);
  boxG=null;if(type==='gk')goalKickSetup(t,ad);
  if(type==='corner')cornerSetup(t,tk,ad,Math.sign(z)||1);
  if(type==='pen'){const gk=teams[1-t][0];gk.pos.set(gx-ad*0.3,0,0);gk.guess=pick([-1,-1,0,1,1]);penSel=null;gk.dvA=gk.diveT=0;if(t===1&&!autoOn&&(!PLK||PLK.role==='GK'))gk.guess=0;tk.lean=Math.random()<0.5?-1:1;

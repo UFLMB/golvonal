@@ -1190,6 +1190,15 @@ test('szimuláció: életszerű arányok, az erősebb keret és a taktika szám�
   });
   console.log('Szimuláció:', JSON.stringify(r)); const { all: a, top: t, ko, att, bus } = r; assert.equal(r.bad, 0); assert.ok((a.a + a.b) / a.n > 2.4 && (a.a + a.b) / a.n < 3.4, 'gólátlag'); assert.ok(a.w / a.n > 0.34 && a.w / a.n < 0.54 && a.d / a.n > 0.17 && a.d / a.n < 0.33, 'arányok'); assert.ok(a.sh / a.n > 20 && a.sh / a.n < 33 && a.red > 0 && a.ij > 0 && a.sub / a.n > 5); assert.ok(t.w / t.n > 0.6, 'esélyes'); assert.ok(ko.pk > 0); assert.ok(att.a + att.b > (bus.a + bus.b) * 1.15, 'taktika'); assert.ok(r.rep && r.off, 'jelentés'); assert.deepEqual(pageErrors, []);
 });
+test('szabadrúgás: a társak helyet hagynak, a rúgó nem reklamál, a bíró nem áll a kamera elé', { timeout: 60000 }, async () => {
+  const r = await touchPage.evaluate(() => {
+    const o = { n: 0, near: 9, ref: 9, act: [] }, rr = ren.render, Q = Math.random; let sd = 9; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; ren.render = () => {}; const au = autoOn; COMP.on = false; TR = null; start(); autoOn = false;
+    for (let k = 0; k < 40; k++) { cine = null; cineQ.length = 0; aft = null; state = 'play'; clock = 9; const x = (k * 13) % 50 - 25, z = (k * 7) % 40 - 20, v = teams[0][5 + k % 5]; for (const p of players) if (p.role !== 'GK') p.pos.set(p.base.x + x * 0.4, 0, p.base.z); teams[0][4].pos.set(x - 1, 0, z + 0.3); v.pos.set(x, 0, z); refs[0].pos.set(x - 5, 0, z); act1(v, 'plead', 1.5); v.talkT = 1; setPiece(0, x, z, 'fk'); o.n++;
+      for (let i = 0; i < 90 && state === 'set'; i++) { update(1 / 60); updCam(1 / 60); const T = setTaker; if (T.acT > 0 && TALKS.has(T.acK)) o.act.push(T.acK); for (const p of act(teams[0])) if (p !== T) o.near = Math.min(o.near, hyp(p.pos.x - T.pos.x, p.pos.z - T.pos.z)); if (setCam === 'behind' && i > 60) o.ref = Math.min(o.ref, hyp(refs[0].pos.x - cam.position.x, refs[0].pos.z - cam.position.z)); } }
+    Math.random = Q; ren.render = rr; autoOn = au; state = 'menu'; tab('home'); return o;
+  });
+  console.log('Szabadrúgás:', JSON.stringify(r)); assert.ok(r.near > 3.4, 'társ a rúgóban ' + r.near); assert.ok(r.ref > 2, 'bíró a kamerában ' + r.ref); assert.deepEqual(r.act, []); assert.deepEqual(pageErrors, []);
+});
 test('eltiltás: piros lap és összegyűlt sárgák után, sorozatonként, a géppel is; helyettes, visszatérés, lejátszott meccs', { timeout: 90000 }, async () => {
   const r = await touchPage.evaluate(() => {
     const o = { bad: [], n: 0, ai: 0, own: 0 }, B = (c, m) => { if (!c && o.bad.length < 8) o.bad.push(m); }, S0 = simMatch, clean = () => !/undefined|NaN/.test($('caB').textContent);

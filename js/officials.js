@@ -60,6 +60,7 @@ function updOfficials(dt){if(!refs.length)return;oT+=dt;const b=ball.pos,R0=refs
  const k=1-Math.exp(-dt*(set?3:2.2));oI.x+=(clamp(x,-HW+6,HW-6)-oI.x)*k;oI.z+=(clamp(z,-HH+3,HH-3)-oI.z)*k;let tx=oI.x,tz=oI.z;
  {const ex=tx-b.x,ez2=tz-b.z,l=hyp(ex,ez2)||1;if(l<7){tx=b.x+ex/l*7;tz=b.z+ez2/l*7}} // nem áll a labda útjába
  for(const p of players){if(p.out||!p.g.visible)continue;const ex=tx-p.pos.x,ez=tz-p.pos.z,l=hyp(ex,ez)||0.1;if(l<1.8){tx+=ex/l*(1.8-l);tz+=ez/l*(1.8-l)}}
+ if(set&&setType==='fk'&&setCam==='behind'){const X=tx-setBall.x,Z=tz-setBall.z,F=setDir0,u=X*F.x+Z*F.z,s=X*F.z-Z*F.x;if(u<2){const c=(R0.pos.x-setBall.x)*F.z-(R0.pos.z-setBall.z)*F.x;[tx,tz]=fkSide(u,c<0?-1:1,Math.max(4.8,Math.abs(s)))}} // a rúgó mögötti kamera útja szabad
  const vx0=R0.vel.x,vz0=R0.vel.z;refGo(R0,tx,tz,dt,mx,f,sl);refApart(dt,vx0,vz0);
  // asszisztensek: végig a lesvonalon; szögletnél, tizenegyesnél az alapvonalon; gól után a felező felé fut
  for(const i of[1,2]){const r=refs[i],s=i===1?1:-1,z0=-s*(HH+1),t=i-1;let ax=clamp(Math.max(offLine[t],b.x*s),0,HW)*s;if(set&&(setType==='corner'||setType==='pen')&&b.x*s>0)ax=HW*s;if(r.gT2>0){r.gT2-=dt;ax=r.gx}if(r.sg&&(r.sg.k==='fup'||r.sg.k==='fwave')&&r.sg.d<3)ax=r.pos.x;refGo(r,ax,z0,dt,7.6,[r.pos.x+clamp((b.x-r.pos.x)*0.25,-6,6),0],0.55)}
